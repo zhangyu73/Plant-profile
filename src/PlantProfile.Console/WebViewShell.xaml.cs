@@ -11,7 +11,7 @@ public partial class WebViewShell : Window
     /// <summary>
     /// 打开 WebView2 (Chromium 内核) 窗口加载指定 HTML。
     /// target 可为本地 HTML 文件绝对路径、file:/// URI 或 https:// URL。
-    /// 为空时默认加载随包输出的 edge-console-prototype.html。
+    /// 为空时默认加载随包输出的 edge-console-unified.html。
     /// </summary>
     public WebViewShell(string? target = null)
     {
@@ -36,7 +36,7 @@ public partial class WebViewShell : Window
         }
 
         // 默认加载随包输出的设计原型
-        var defaultPath = Path.Combine(AppContext.BaseDirectory, "Content", "edge-console-prototype.html");
+        var defaultPath = Path.Combine(AppContext.BaseDirectory, "Content", "edge-console-unified.html");
         return File.Exists(defaultPath) ? new Uri(defaultPath).AbsoluteUri : "about:blank";
     }
 

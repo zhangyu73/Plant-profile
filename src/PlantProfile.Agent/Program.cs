@@ -701,8 +701,8 @@ static string? FindConsolePrototype(IHostEnvironment environment)
 {
     var candidates = new[]
     {
-        Path.Combine(environment.ContentRootPath, "08_桌面控制台", "design", "edge-console-prototype.html"),
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "08_桌面控制台", "design", "edge-console-prototype.html"))
+        Path.Combine(environment.ContentRootPath, "08_桌面控制台", "design", "edge-console-unified.html"),
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "08_桌面控制台", "design", "edge-console-unified.html"))
     };
 
     return candidates.FirstOrDefault(File.Exists);

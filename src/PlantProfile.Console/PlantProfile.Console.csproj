@@ -15,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\08_桌面控制台\design\edge-console-prototype.html">
-      <Link>Content\edge-console-prototype.html</Link>
+    <None Include="..\..\08_桌面控制台\design\edge-console-unified.html">
+      <Link>Content\edge-console-unified.html</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
