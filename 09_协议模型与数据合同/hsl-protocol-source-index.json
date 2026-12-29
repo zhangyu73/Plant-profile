@@ -1,0 +1,329 @@
+{
+  "schemaVersion": "hsl-source-index.v1",
+  "rootUrl": "http://api.hslcommunication.cn/html/c136d3de-eab7-9b0f-4bdf-d891297c8018.htm#!",
+  "capturedAt": "2026-08-06T10:30:00+08:00",
+  "hslPackageVersion": "12.9.1.0",
+  "pages": [
+    {
+      "url": "http://api.hslcommunication.cn/html/c136d3de-eab7-9b0f-4bdf-d891297c8018.htm",
+      "title": "HslCommunication 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": null,
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "根文档；含短/长连接说明、基本读写示例、激活授权说明、各协议类入口链接"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm",
+      "title": "IReadWriteNet 接口",
+      "kind": "class",
+      "relatedProtocolCode": "modbus-tcp,siemens-s7,mitsubishi-mc,omron-fins,allen-bradley,keyence-mc,panasonic-mc",
+      "relatedClassName": "IReadWriteNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "所有 PLC 通信类的统一读写接口；ReadBool/ReadInt16/Read/Write/ConnectServer 等通用方法签名来源"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/d345c980-d488-c83d-72ce-f958039275db.htm",
+      "title": "DeviceCommunication 类",
+      "kind": "class",
+      "relatedProtocolCode": null,
+      "relatedClassName": "DeviceCommunication",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "各协议类的公共基类；WordLength 属性定义（西门子2，三菱/欧姆龙/modbus为1，AB无效）"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/da9ac567-746e-47e5-70e1-b44577d09ce4.htm",
+      "title": "HslCommunication.ModBus 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": "modbus-tcp",
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/8b0255a2-7125-a4ed-7a9c-14314e33603a.htm",
+      "title": "ModbusTcpNet 类",
+      "kind": "class",
+      "relatedProtocolCode": "modbus-tcp",
+      "relatedClassName": "ModbusTcpNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.ModBus；程序集版本 12.9.1.0；地址富文本格式；构造函数 2 个重载"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/398cf01b-bfd9-39bf-f7f7-607733695368.htm",
+      "title": "ModbusTcpNet() 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "modbus-tcp",
+      "relatedClassName": "ModbusTcpNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "无参构造，实例化 Modbus-Tcp 客户端对象"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/88fe58eb-a9dd-895b-d834-646ca26e89b5.htm",
+      "title": "ModbusTcpNet(String, Int32, Byte) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "modbus-tcp",
+      "relatedClassName": "ModbusTcpNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "指定服务器地址、端口、客户端站号初始化"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/d3bc924f-9449-3708-ac13-bdaebf44321c.htm",
+      "title": "HslCommunication.Profinet.Siemens 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/e255b778-7bab-195f-3f07-8f57bf5d8fb7.htm",
+      "title": "SiemensS7Net 类",
+      "kind": "class",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": "SiemensS7Net",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.Profinet.Siemens；程序集版本 12.9.1.0；S7-300/400 需 Rack/Slot，S7-200 需 LocalTSAP/DestTSAP"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/d4e55478-2cc4-fb55-e99c-db2f198d2a74.htm",
+      "title": "SiemensS7Net(SiemensPLCS) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": "SiemensS7Net",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "指定 PLC 型号枚举实例化 S7 通讯对象"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/e2710455-fc47-7e58-8188-52a9c04d524f.htm",
+      "title": "SiemensS7Net(SiemensPLCS, String) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": "SiemensS7Net",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "指定 PLC 型号枚举和 IP 地址实例化 S7 通讯对象"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/02f087a0-3462-0ee9-08e4-f99b136d0e77.htm",
+      "title": "Slot 属性",
+      "kind": "method",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": "SiemensS7Net",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "S7-300/400 PLC 槽号"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/b54ce01d-87af-bcf3-d9c3-c106ccef49d4.htm",
+      "title": "Rack 属性",
+      "kind": "method",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": "SiemensS7Net",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "S7-400 PLC 机架号"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/a75ad826-88b7-0dd0-83a5-a89f9c381b22.htm",
+      "title": "HslCommunication.Profinet.Melsec 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": "mitsubishi-mc",
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/0767d258-53d6-f038-ef35-477c8877d789.htm",
+      "title": "MelsecMcNet 类",
+      "kind": "class",
+      "relatedProtocolCode": "mitsubishi-mc",
+      "relatedClassName": "MelsecMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.Profinet.Melsec；程序集版本 12.9.1.0；QnA兼容3E帧二进制协议；KeyenceMcNet/PanasonicMcNet 的基类"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/8cd0086d-c54e-be53-af9d-16df0bdd26ec.htm",
+      "title": "MelsecMcNet() 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "mitsubishi-mc",
+      "relatedClassName": "MelsecMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/5acd30bd-cf4f-feb7-1765-a65183c8d581.htm",
+      "title": "MelsecMcNet(String, Int32) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "mitsubishi-mc",
+      "relatedClassName": "MelsecMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "指定 IP 和端口实例化"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/cc7e1570-0983-ab07-e73a-494145c71ebb.htm",
+      "title": "HslCommunication.Profinet.Omron 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": "omron-fins",
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/e8e99732-9b55-e5e6-7009-51b107a8bd8b.htm",
+      "title": "OmronFinsNet 类",
+      "kind": "class",
+      "relatedProtocolCode": "omron-fins",
+      "relatedClassName": "OmronFinsNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.Profinet.Omron；程序集版本 12.9.1.0；Fins-Tcp 协议；默认端口 9600"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/1c03fd58-0468-1da0-7da8-a3ea82f1e65a.htm",
+      "title": "OmronFinsNet() 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "omron-fins",
+      "relatedClassName": "OmronFinsNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/2224f801-4d93-bc93-84d2-103536d426b2.htm",
+      "title": "OmronFinsNet(String, Int32) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "omron-fins",
+      "relatedClassName": "OmronFinsNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "指定 IP 和端口实例化"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/fe226e46-d0b0-8ed5-5051-c925f25529d4.htm",
+      "title": "HslCommunication.Profinet.AllenBradley 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": "allen-bradley",
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/149ba939-1936-de99-4987-20ec87ae9c17.htm",
+      "title": "AllenBradleyNet 类",
+      "kind": "class",
+      "relatedProtocolCode": "allen-bradley",
+      "relatedClassName": "AllenBradleyNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.Profinet.AllenBradley；该页面版本 12.5.3.0；CIP 协议；标签读写"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/300df784-b23a-c326-3d09-19226420de40.htm",
+      "title": "AllenBradleyNet() 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "allen-bradley",
+      "relatedClassName": "AllenBradleyNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/f4960233-e85a-02b2-26f8-250f5bf3c252.htm",
+      "title": "AllenBradleyNet(String, Int32) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "allen-bradley",
+      "relatedClassName": "AllenBradleyNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/baaebe57-0dd8-6393-ef35-013cbae668ce.htm",
+      "title": "HslCommunication.Profinet.Keyence 命名空间",
+      "kind": "namespace",
+      "relatedProtocolCode": "keyence-mc",
+      "relatedClassName": null,
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/04bd2a21-7ab0-2fb9-f7f1-e0f0ecaf9227.htm",
+      "title": "KeyenceMcNet 类",
+      "kind": "class",
+      "relatedProtocolCode": "keyence-mc",
+      "relatedClassName": "KeyenceMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.Profinet.Keyence；程序集版本 12.9.1.0；继承自 MelsecMcNet；地址支持三菱格式及基恩士格式"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/30e3da50-0864-931b-4e57-8780975c297f.htm",
+      "title": "KeyenceMcNet() 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "keyence-mc",
+      "relatedClassName": "KeyenceMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/f2c9fa11-2f1c-5004-5f36-b633182fdde6.htm",
+      "title": "KeyenceMcNet(String, Int32) 构造函数",
+      "kind": "method",
+      "relatedProtocolCode": "keyence-mc",
+      "relatedClassName": "KeyenceMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/0653413c-b05c-09c8-dd20-ba8019a910c4.htm",
+      "title": "PanasonicMcNet 类",
+      "kind": "class",
+      "relatedProtocolCode": "panasonic-mc",
+      "relatedClassName": "PanasonicMcNet",
+      "capturedAt": "2026-08-06T10:30:00+08:00",
+      "notes": "命名空间 HslCommunication.Profinet.Panasonic；该页面版本 11.5.2.0（旧版，继承层次为 NetworkDeviceBase）；继承自 MelsecMcNet；重写 McAnalysisAddress"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/4e8d9f3e-f2ef-8ae1-8dfc-278f0fcd067d.htm",
+      "title": "ModbusTcpNet 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "modbus-tcp",
+      "relatedClassName": "ModbusTcpNet",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 65 个，含 ReadCoil/ReadDiscrete/ReadWrite/ReadFile/RegisteredAddressMapping/TranslateToModbusAddress 等；完整方法清单见 hsl-native-methods.json"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/66fc40d6-9e1d-49d5-6129-613601939425.htm",
+      "title": "SiemensS7Net 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "siemens-s7",
+      "relatedClassName": "SiemensS7Net",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 67 个，含 BuildBitReadCommand/BuildReadCommand/BuildWriteBitCommand/ReadByte/ReadDate/ReadDateTime/ReadDTLDataTime/ReadOrderNumber/ReadWString/WriteWString/ColdStart/HotStart/ForceBool/CancelAllForce 等；完整方法清单见 hsl-native-methods.json"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/4daecd3d-73d8-6aaa-c1e7-ed5e5aed808a.htm",
+      "title": "MelsecMcNet 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "mitsubishi-mc",
+      "relatedClassName": "MelsecMcNet",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 46 个，含 McAnalysisAddress/ReadRandom/ReadRandomInt16/ReadRandomUInt16/ReadPlcType/ReadTags/ReadExtend/ReadMemory/ReadSmartModule/WriteRandom/RemoteRun/RemoteStop/RemoteReset 等；完整方法清单见 hsl-native-methods.json"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/182e4168-e2d0-d24d-90fb-061f023f5429.htm",
+      "title": "OmronFinsNet 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "omron-fins",
+      "relatedClassName": "OmronFinsNet",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 30 个，含 Read(多地址)/ReadCpuTime/ReadCpuUnitData/ReadCpuUnitStatus/Run/Stop 等；完整方法清单见 hsl-native-methods.json"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/93428ef1-2413-0ede-8529-67db7f831eda.htm",
+      "title": "AllenBradleyNet 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "allen-bradley",
+      "relatedClassName": "AllenBradleyNet",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 105 个，含 ReadTag/ReadTags/WriteTag/ReadCipFromServer/ReadEipFromServer/ReadBoolArray/ReadSegment/ReadDate/ReadTime/ReadPlcType/BuildReadCommand/BuildWriteCommand/PackCommandService 等；完整方法清单见 hsl-native-methods.json"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/b48ebf81-6f1f-5d90-5f24-0fbec80cecc1.htm",
+      "title": "KeyenceMcNet 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "keyence-mc",
+      "relatedClassName": "KeyenceMcNet",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 6 个，含 McAnalysisAddress(重写)/ReadBool(重写)/Write(重写)；完整方法清单见 hsl-native-methods.json"
+    },
+    {
+      "url": "http://api.hslcommunication.cn/html/1a9a79ba-af60-cae4-816c-d8ff275d5c34.htm",
+      "title": "PanasonicMcNet 方法",
+      "kind": "methods",
+      "relatedProtocolCode": "panasonic-mc",
+      "relatedClassName": "PanasonicMcNet",
+      "capturedAt": "2026-08-06T11:00:00+08:00",
+      "notes": "本类特有方法 3 个，含 McAnalysisAddress(重写)/UnpackResponseContent(重写)；完整方法清单见 hsl-native-methods.json"
+    }
+  ]
+}

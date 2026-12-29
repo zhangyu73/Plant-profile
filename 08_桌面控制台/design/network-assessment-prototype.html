@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工厂数字化体检仪 · 网络监测与评估原型 A0.2</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --panel:#ffffff; --ink:#172033; --ink-soft:#667085; --line:#e4e7ec;
+    --brand:#0ea5e9; --brand-deep:#0369a1; --brand-soft:#e0f2fe;
+    --ok:#07883b; --ok-soft:#dcfce7; --warn:#b54708; --warn-soft:#fef3c7;
+    --bad:#dc2626; --bad-soft:#fee2e2; --idle:#667085; --idle-soft:#e9eef5;
+    --side:#0f172a; --side-soft:#1e293b; --side-ink:#cbd5e1; --side-active:#0ea5e9;
+    --a-level:#07883b; --b-level:#0369a1; --c-level:#b54708;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+
+  /* ========== 4px 半透明青色滚动条 ========== */
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-thumb{background:rgba(14,165,233,.45);border-radius:2px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(14,165,233,.75)}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ========== 顶部共享标题栏 ========== */
+  .topbar{height:56px;background:var(--side);color:#fff;display:flex;align-items:center;padding:0 16px;gap:14px;position:sticky;top:0;z-index:50;border-bottom:1px solid #00000033}
+  .topbar .logo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:.5px;white-space:nowrap;flex:0 0 auto}
+  .topbar .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px var(--brand);flex:0 0 auto}
+  .topbar .logo small{font-size:11px;color:var(--side-ink);font-weight:400;margin-left:6px;white-space:nowrap}
+  .topbar .meta{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:11px;color:var(--side-ink);overflow:hidden;flex:0 1 auto}
+  .topbar .meta .pill{display:inline-flex;align-items:center;gap:6px;background:#1e293b;padding:5px 10px;border-radius:20px;border:1px solid #334155;white-space:nowrap;flex:0 0 auto}
+  .topbar .meta .pill b{color:#fff;font-weight:600}
+  .topbar .meta .pill .led{width:8px;height:8px;border-radius:50%}
+  .led-ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
+  .led-warn{background:#f59e0b;box-shadow:0 0 6px #f59e0b}
+  .led-bad{background:#ef4444;box-shadow:0 0 6px #ef4444}
+  .led-idle{background:#64748b}
+
+  /* ========== 主体布局 ========== */
+  .layout{display:grid;grid-template-columns:208px 1fr;height:calc(100% - 56px)}
+  .side{background:var(--side);color:var(--side-ink);padding:14px 10px;overflow-y:auto}
+  .side .group{font-size:11px;color:#64748b;padding:10px 12px 6px;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+  .side .group .new{background:var(--brand);color:#fff;font-size:9px;padding:1px 6px;border-radius:8px;font-weight:700;letter-spacing:0}
+  .side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--side-ink);text-decoration:none;cursor:pointer;font-size:13px;margin-bottom:2px;transition:.15s}
+  .side a:hover{background:var(--side-soft);color:#fff}
+  .side a.active{background:linear-gradient(90deg,rgba(14,165,233,.18),transparent);color:#fff;border-left:3px solid var(--side-active);padding-left:9px}
+  .side a .ic{width:16px;text-align:center;opacity:.9}
+  .side a .badge{margin-left:auto;background:var(--brand);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600}
+  .side a .dim{margin-left:auto;font-size:10px;color:#64748b}
+  .main{overflow:auto;padding:18px 22px}
+  .page{display:none}
+  .page.active{display:block}
+  .page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .page-head h1{font-size:20px;margin:0;font-weight:600}
+  .page-head .desc{color:var(--ink-soft);font-size:12px;margin-top:3px}
+  .page-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:1400px){ .topbar .meta .pill.opt{display:none} }
+
+  /* ========== 通用组件 ========== */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:13px;transition:.15s;font-family:inherit}
+  .btn:hover{border-color:var(--brand);color:var(--brand-deep)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-deep);color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--bad);border-color:#fecaca}
+  .btn.danger:hover{background:var(--bad-soft)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px #1018280a;min-width:0}
+  .card h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h3 .sub{color:var(--ink-soft);font-size:12px;font-weight:400}
+  .card h3 .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .grid{display:grid;gap:14px}
+  .grid.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;overflow:hidden;min-width:0}
+  .kpi .label{color:var(--ink-soft);font-size:12px}
+  .kpi .value{font-size:26px;font-weight:700;margin-top:6px;line-height:1.1}
+  .kpi .value .u{font-size:13px;font-weight:600;color:var(--ink-soft);margin-left:2px}
+  .kpi .delta{font-size:11px;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+  .kpi .icon{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .kpi.warn .icon{background:var(--warn-soft);color:var(--warn)}
+  .kpi.bad .icon{background:var(--bad-soft);color:var(--bad)}
+  .kpi.ok .icon{background:var(--ok-soft);color:var(--ok)}
+
+  .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+  .tag.ok{background:var(--ok-soft);color:var(--ok)}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .tag.bad{background:var(--bad-soft);color:var(--bad)}
+  .tag.idle{background:var(--idle-soft);color:var(--idle)}
+  .tag.info{background:var(--brand-soft);color:var(--brand-deep)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{background:#f8fafc;color:var(--ink-soft);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+  tbody td{padding:10px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+  tbody td.wrap{white-space:normal;min-width:190px;line-height:1.55}
+  tbody tr:hover{background:#f8fafc}
+  tbody tr.hl-bad{background:#fff5f5}
+  tbody tr.hl-bad:hover{background:#ffecec}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 300px)}
+  .table-wrap.compact{max-height:340px}
+  .tbl-scroll{overflow:auto;max-height:260px}
+  .mono{font-family:"Cascadia Code",Consolas,monospace;font-size:12px}
+
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:5px}
+  .field label .req{color:var(--bad)}
+  .field .hint{font-size:11px;color:var(--ink-soft);margin-top:4px}
+  .ipt,.sel,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+  .ipt:focus,.sel:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+  .row{display:grid;gap:12px}
+  .row.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .row.r5{grid-template-columns:repeat(5,minmax(0,1fr))}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .tabs a{padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;color:var(--ink-soft);font-size:13px;user-select:none}
+  .tabs a.active{color:var(--brand-deep);border-color:var(--brand);font-weight:600}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--ink-soft);margin-top:8px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .state-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .bar{height:6px;background:#eef2f7;border-radius:3px;overflow:hidden;width:96px;display:inline-block;vertical-align:middle}
+  .bar > i{display:block;height:100%;background:var(--brand);border-radius:3px}
+  .bar.warn > i{background:#f59e0b}
+  .bar.bad > i{background:var(--bad)}
+  .empty{text-align:center;padding:30px;color:var(--ink-soft);font-size:12px}
+  .toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px #0f172a40;z-index:120;display:none;border-left:3px solid var(--brand)}
+  .toast.show{display:block;animation:slideIn .25s}
+  @keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+  /* ========== 数据来源等级标记 ========== */
+  .lv{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;font-size:11px;font-weight:700;color:#fff}
+  .lv.a{background:var(--a-level)}
+  .lv.b{background:var(--b-level)}
+  .lv.c{background:var(--c-level)}
+  .lv-txt{font-size:11px;color:var(--ink-soft);margin-left:4px}
+
+  /* ========== 拓扑 ========== */
+  .topo-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}
+  .topo-wrap svg{width:100%;height:auto;display:block}
+  .topo-node{cursor:pointer}
+  .topo-node rect{transition:.15s}
+  .topo-node:hover rect{filter:brightness(.97)}
+  .topo-node.sel rect{stroke-width:2.5}
+  .node-detail .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #eef2f7;font-size:12px}
+  .node-detail .kv:last-child{border-bottom:none}
+  .node-detail .kv .k{color:var(--ink-soft)}
+  .node-detail .kv .v{font-weight:600}
+
+  /* ========== 步骤条 ========== */
+  .stepbar{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;overflow-x:auto}
+  .stepbar .st{display:flex;align-items:center;gap:8px;flex:1;min-width:132px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:.15s}
+  .stepbar .st:hover{background:#f8fafc}
+  .stepbar .st .no{width:22px;height:22px;border-radius:50%;background:var(--idle-soft);color:var(--idle);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 auto}
+  .stepbar .st .tx{font-size:12px;color:var(--ink-soft);line-height:1.3}
+  .stepbar .st.done .no{background:var(--ok-soft);color:var(--ok)}
+  .stepbar .st.done .tx{color:var(--ink)}
+  .stepbar .st.cur{background:var(--brand-soft)}
+  .stepbar .st.cur .no{background:var(--brand);color:#fff}
+  .stepbar .st.cur .tx{color:var(--brand-deep);font-weight:600}
+
+  /* ========== 瓦片选择（问卷） ========== */
+  .q-item{border-bottom:1px solid #f1f5f9;padding:14px 0}
+  .q-item:last-child{border-bottom:none}
+  .q-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .q-head .qno{font-size:11px;color:var(--ink-soft);font-family:monospace}
+  .q-head .qt{font-weight:600;font-size:13px}
+  .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .tile{border:1px solid var(--line);border-radius:9px;padding:9px 10px;cursor:pointer;transition:.15s;background:#fff;text-align:left}
+  .tile:hover{border-color:var(--brand);background:#f8fdff}
+  .tile .tl{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .tile .td{font-size:11px;color:var(--ink-soft);margin-top:3px;line-height:1.4}
+  .tile.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 1px var(--brand) inset}
+  .tile.on .tl{color:var(--brand-deep)}
+  .chk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .chk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;background:#fff;font-size:12px;transition:.15s}
+  .chk:hover{border-color:var(--brand)}
+  .chk input{accent-color:var(--brand);margin:0}
+  .chk.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep);font-weight:600}
+
+  /* ========== 评分 ========== */
+  .score-hero{display:flex;align-items:center;gap:24px}
+  .score-ring{position:relative;width:150px;height:150px;flex:0 0 auto}
+  .score-ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-ring .num b{font-size:34px;line-height:1;color:var(--brand-deep)}
+  .score-ring .num span{font-size:11px;color:var(--ink-soft);margin-top:4px}
+  .score-meta{flex:1}
+  .score-meta .big{font-size:19px;font-weight:700;margin-bottom:4px}
+  .score-meta .sm{font-size:12px;color:var(--ink-soft);line-height:1.9}
+
+  /* ========== 指标库 ========== */
+  .k-tree{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 220px)}
+  .k-tree .node{padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12px}
+  .k-tree .node:hover{background:#f8fafc}
+  .k-tree .node.lv1{font-weight:700;color:var(--ink)}
+  .k-tree .node.lv2{padding-left:28px;color:var(--ink-soft)}
+  .k-tree .node.active{background:var(--brand-soft);color:var(--brand-deep);border-left:3px solid var(--brand);padding-left:11px}
+  .k-tree .node.lv2.active{padding-left:25px}
+
+  /* ========== 报告 ========== */
+  .rep-toc .it{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #eef2f7;font-size:12px}
+  .rep-toc .it:last-child{border-bottom:none}
+  .rep-toc .it .n{width:20px;height:20px;border-radius:6px;background:var(--brand-soft);color:var(--brand-deep);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 auto}
+  .rep-toc .it .t{font-weight:600;color:var(--ink)}
+  .rep-toc .it .d{color:var(--ink-soft);font-size:11px;margin-top:2px}
+
+  .placeholder{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:60px 30px;text-align:center;color:var(--ink-soft)}
+  .placeholder .ttl{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部共享标题栏 ================= -->
+<div class="topbar">
+  <div class="logo">
+    <span class="dot"></span>
+    工厂数字化体检仪
+    <small>网络监测与数字化评估 · 设计稿 A0.2</small>
+  </div>
+  <div class="meta">
+    <span class="pill"><span class="led led-ok"></span>评估模式 <b>便携只读</b></span>
+    <span class="pill">授权网段 <b>192.168.10.0/24</b></span>
+    <span class="pill">实测覆盖率 <b>68%</b></span>
+    <span class="pill opt">当前等级 <b>二级 · 规范级</b></span>
+    <span class="pill opt">客户 <b>SME-DEMO / F-HEFEI-01</b></span>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- ================= 左侧一级菜单 ================= -->
+  <aside class="side">
+    <div class="group">运行总览</div>
+    <a data-page="net-overview" class="active"><span class="ic">◎</span>网络总览</a>
+
+    <div class="group">网络监测<span class="new">NEW</span></div>
+    <a data-page="topology"><span class="ic">⛁</span>网络拓扑</a>
+    <a data-page="assets"><span class="ic">▤</span>资产盘点<span class="badge">3</span></a>
+    <a data-page="metrics"><span class="ic">◫</span>网络指标</a>
+
+    <div class="group">数字化评估<span class="new">NEW</span></div>
+    <a data-page="workbench"><span class="ic">✓</span>评估工作台</a>
+    <a data-page="indicators"><span class="ic">≡</span>指标库</a>
+    <a data-page="reports"><span class="ic">▦</span>报告中心</a>
+
+    <div class="group">采集配置</div>
+    <a data-page="legacy"><span class="ic">▣</span>协议管理<span class="dim">V0.5</span></a>
+    <a data-page="legacy"><span class="ic">⚙</span>边缘设备<span class="dim">V0.5</span></a>
+    <a data-page="legacy"><span class="ic">•</span>点位配置<span class="dim">V0.5</span></a>
+
+    <div class="group">数据上报</div>
+    <a data-page="legacy"><span class="ic">≡</span>MQTT 服务器<span class="dim">V0.5</span></a>
+    <a data-page="legacy"><span class="ic">↗</span>数据上报<span class="dim">V0.5</span></a>
+
+    <div class="group">运维</div>
+    <a data-page="legacy"><span class="ic">≡</span>诊断日志<span class="dim">V0.5</span></a>
+  </aside>
+
+  <!-- ================= 主内容区 ================= -->
+  <main class="main">
+
+    <!-- ============ 1. 网络总览 ============ -->
+    <section class="page active" id="page-net-overview">
+      <div class="page-head">
+        <div>
+          <h1>网络总览</h1>
+          <div class="desc">工业网络基础设施健康度、资产合规状态与本次评估实测进度</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已刷新网络状态')">刷新</button>
+          <button class="btn primary" onclick="go('workbench')">开始评估</button>
+        </div>
+      </div>
+
+      <div class="grid cols-5" style="margin-bottom:14px">
+        <div class="kpi ok">
+          <div class="label">网络设备</div>
+          <div class="value">18<span class="u">台</span></div>
+          <div class="delta"><span class="tag ok">16 在线</span><span class="tag bad">2 离线</span></div>
+          <div class="icon">⛁</div>
+        </div>
+        <div class="kpi">
+          <div class="label">已纳管资产</div>
+          <div class="value">47<span class="u">台</span></div>
+          <div class="delta"><span class="tag info">SNMP 可管 18</span><span class="tag idle">仅 ARP 29</span></div>
+          <div class="icon">▤</div>
+        </div>
+        <div class="kpi warn">
+          <div class="label">未登记设备</div>
+          <div class="value">3<span class="u">台</span></div>
+          <div class="delta"><span class="tag warn">需现场确认</span></div>
+          <div class="icon">!</div>
+        </div>
+        <div class="kpi bad">
+          <div class="label">活动告警</div>
+          <div class="value">2<span class="u">项</span></div>
+          <div class="delta"><span class="tag bad">1 严重</span><span class="tag warn">1 关注</span></div>
+          <div class="icon">▲</div>
+        </div>
+        <div class="kpi">
+          <div class="label">实测覆盖率</div>
+          <div class="value">68<span class="u">%</span></div>
+          <div class="delta"><span class="tag info">A 级证据 42 项</span></div>
+          <div class="icon">✓</div>
+        </div>
+      </div>
+
+      <div class="grid cols-2" style="margin-bottom:14px">
+        <div class="card">
+          <h3>核心链路带宽趋势 <span class="sub">近 24 小时 · CORE-SW-01 上联口</span></h3>
+          <svg viewBox="0 0 560 170" style="width:100%;height:170px">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity=".28"/>
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#eef2f7" stroke-width="1">
+              <line x1="40" y1="20" x2="545" y2="20"/><line x1="40" y1="55" x2="545" y2="55"/>
+              <line x1="40" y1="90" x2="545" y2="90"/><line x1="40" y1="125" x2="545" y2="125"/>
+              <line x1="40" y1="145" x2="545" y2="145"/>
+            </g>
+            <g fill="#98a2b3" font-size="9" font-family="Segoe UI">
+              <text x="8" y="24">80%</text><text x="8" y="59">60%</text>
+              <text x="8" y="94">40%</text><text x="8" y="129">20%</text><text x="8" y="149">0</text>
+            </g>
+            <path d="M40,118 L82,112 L124,120 L166,96 L208,88 L250,102 L292,74 L334,58 L376,72 L418,52 L460,64 L502,44 L545,50 L545,145 L40,145 Z" fill="url(#g1)"/>
+            <polyline points="40,118 82,112 124,120 166,96 208,88 250,102 292,74 334,58 376,72 418,52 460,64 502,44 545,50"
+                      fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="502" cy="44" r="3.5" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+            <g fill="#98a2b3" font-size="9" font-family="Segoe UI">
+              <text x="36" y="162">00:00</text><text x="130" y="162">06:00</text>
+              <text x="228" y="162">12:00</text><text x="326" y="162">18:00</text><text x="424" y="162">24:00</text>
+            </g>
+          </svg>
+          <div class="legend">
+            <span><span class="state-dot" style="background:var(--brand)"></span>上联口利用率</span>
+            <span>峰值 71%（18:40）</span>
+            <span>均值 42%</span>
+            <span><span class="tag ok">无拥塞</span></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>活动告警 <span class="sub">按影响等级排序</span>
+            <span class="right"><button class="btn sm" onclick="toast('已全部标记为已知悉')">全部知悉</button></span>
+          </h3>
+          <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr><th style="width:64px">等级</th><th>对象</th><th>告警内容</th><th style="width:80px">持续</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl-bad">
+                <td><span class="tag bad">严重</span></td>
+                <td class="mono">ACC-SW-B1</td>
+                <td class="wrap">端口 Gi1/0/14 错包激增 512 个，疑似网线或光模块故障</td>
+                <td>2h 14m</td>
+              </tr>
+              <tr>
+                <td><span class="tag warn">关注</span></td>
+                <td class="mono">AGG-SW-A</td>
+                <td class="wrap">上联口带宽利用率持续高于 60%，建议评估扩容</td>
+                <td>5h 02m</td>
+              </tr>
+              <tr>
+                <td><span class="tag idle">提示</span></td>
+                <td class="mono">192.168.10.105</td>
+                <td class="wrap">发现未登记设备 HMI-A1，MAC 厂商为 Advantech</td>
+                <td>1d 03h</td>
+              </tr>
+              <tr>
+                <td><span class="tag idle">提示</span></td>
+                <td class="mono">ACC-A1</td>
+                <td class="wrap">9 个端口长期 DOWN，排查是否存在闲置端口未清理</td>
+                <td>7d 11h</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="legend"><span>共 4 条 · 严重 1 / 关注 1 / 提示 2</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>网段概览 <span class="sub">按子网聚合</span></h3>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr>
+                <th>网段</th><th>用途</th><th>设备数</th><th>在线</th><th>SNMP 可管</th>
+                <th>平均带宽利用率</th><th>错包总数</th><th>健康度</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">192.168.10.0/24</td><td>车间A 注塑区</td><td>14</td><td>13</td><td>5</td>
+                <td><span class="bar"><i style="width:23%"></i></span> 23%</td><td>0</td>
+                <td><span class="tag ok">健康</span></td>
+              </tr>
+              <tr>
+                <td class="mono">192.168.20.0/24</td><td>车间A 包装区</td><td>11</td><td>11</td><td>4</td>
+                <td><span class="bar"><i style="width:18%"></i></span> 18%</td><td>0</td>
+                <td><span class="tag ok">健康</span></td>
+              </tr>
+              <tr>
+                <td class="mono">192.168.30.0/24</td><td>车间B 装配区</td><td>16</td><td>14</td><td>6</td>
+                <td><span class="bar bad"><i style="width:77%"></i></span> 77%</td><td>512</td>
+                <td><span class="tag bad">告警</span></td>
+              </tr>
+              <tr>
+                <td class="mono">192.168.40.0/24</td><td>办公与服务器区</td><td>6</td><td>6</td><td>3</td>
+                <td><span class="bar warn"><i style="width:61%"></i></span> 61%</td><td>128</td>
+                <td><span class="tag warn">关注</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. 网络拓扑 ============ -->
+    <section class="page" id="page-topology">
+      <div class="page-head">
+        <div>
+          <h1>网络拓扑</h1>
+          <div class="desc">基于 LLDP 邻居关系自动发现，无 LLDP 时降级为 ARP 与子网推断</div>
+        </div>
+        <div class="acts">
+          <select class="sel" style="width:150px"><option>全部网段</option><option>192.168.10.0/24</option><option>192.168.30.0/24</option></select>
+          <button class="btn" onclick="toast('已导出拓扑图 SVG')">导出拓扑</button>
+          <button class="btn primary" onclick="toast('已发起拓扑重算（LLDP + ARP）')">重新发现</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px">
+        <div class="topo-wrap">
+          <svg viewBox="0 0 880 520">
+            <!-- 边 -->
+            <g fill="none" stroke-width="2" stroke-linecap="round">
+              <path d="M440,66 L440,110" stroke="#07883b"/>
+              <path d="M440,162 L440,188" stroke="#07883b"/>
+              <path d="M440,188 L240,188 L240,210" stroke="#07883b"/>
+              <path d="M440,188 L640,188 L640,210" stroke="#b54708" stroke-width="2.5"/>
+              <path d="M240,256 L240,282 L125,282 L125,306" stroke="#07883b"/>
+              <path d="M240,256 L240,282 L355,282 L355,306" stroke="#07883b"/>
+              <path d="M640,256 L640,282 L640,306" stroke="#dc2626" stroke-width="2.5"/>
+              <path d="M640,256 L640,282 L790,282 L790,306" stroke="#07883b"/>
+              <path d="M125,352 L125,382 L75,382 L75,420" stroke="#07883b"/>
+              <path d="M125,352 L125,382 L210,382 L210,420" stroke="#07883b"/>
+              <path d="M355,352 L355,382 L345,382 L345,420" stroke="#07883b"/>
+              <path d="M355,352 L355,382 L480,382 L480,420" stroke="#07883b"/>
+              <path d="M640,352 L640,382 L615,382 L615,420" stroke="#b54708" stroke-dasharray="5 4"/>
+              <path d="M640,352 L640,382 L755,382 L755,420" stroke="#b54708" stroke-dasharray="5 4"/>
+            </g>
+
+            <!-- 外网 / 防火墙 -->
+            <g class="topo-node" data-node="fw">
+              <rect x="378" y="22" width="124" height="44" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.6"/>
+              <text x="440" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">FW-01</text>
+              <text x="440" y="56" text-anchor="middle" font-size="9.5" fill="#667085">工业防火墙 · 10.254</text>
+            </g>
+
+            <!-- 核心 -->
+            <g class="topo-node" data-node="core">
+              <rect x="370" y="110" width="140" height="52" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+              <text x="440" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">CORE-SW-01</text>
+              <text x="440" y="148" text-anchor="middle" font-size="9.5" fill="#0369a1">核心交换机 · H3C S5560X</text>
+            </g>
+
+            <!-- 汇聚 -->
+            <g class="topo-node" data-node="agga">
+              <rect x="180" y="210" width="120" height="46" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.6"/>
+              <text x="240" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">AGG-SW-A</text>
+              <text x="240" y="245" text-anchor="middle" font-size="9.5" fill="#667085">汇聚 · .10.2</text>
+            </g>
+            <g class="topo-node" data-node="aggb">
+              <rect x="580" y="210" width="120" height="46" rx="9" fill="#fff" stroke="#b54708" stroke-width="1.6"/>
+              <text x="640" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">AGG-SW-B</text>
+              <text x="640" y="245" text-anchor="middle" font-size="9.5" fill="#667085">汇聚 · .10.3</text>
+            </g>
+
+            <!-- 接入 -->
+            <g class="topo-node" data-node="acca1">
+              <rect x="65" y="306" width="120" height="46" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.6"/>
+              <text x="125" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">ACC-A1</text>
+              <text x="125" y="341" text-anchor="middle" font-size="9.5" fill="#667085">接入 · 注塑区</text>
+            </g>
+            <g class="topo-node" data-node="acca2">
+              <rect x="295" y="306" width="120" height="46" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.6"/>
+              <text x="355" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">ACC-A2</text>
+              <text x="355" y="341" text-anchor="middle" font-size="9.5" fill="#667085">接入 · 包装区</text>
+            </g>
+            <g class="topo-node" data-node="accb1">
+              <rect x="580" y="306" width="120" height="46" rx="9" fill="#fff" stroke="#dc2626" stroke-width="2.2"/>
+              <text x="640" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">ACC-SW-B1</text>
+              <text x="640" y="341" text-anchor="middle" font-size="9.5" fill="#dc2626">接入 · 装配区 ⚠</text>
+            </g>
+            <g class="topo-node" data-node="ap">
+              <rect x="730" y="306" width="120" height="46" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.6"/>
+              <text x="790" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">AP-A1</text>
+              <text x="790" y="341" text-anchor="middle" font-size="9.5" fill="#667085">无线 AP · 18 客户端</text>
+            </g>
+
+            <!-- 终端设备 -->
+            <g class="topo-node" data-node="plc1">
+              <rect x="15" y="420" width="120" height="44" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.4"/>
+              <text x="75" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#172033">PLC-S7-001</text>
+              <text x="75" y="453" text-anchor="middle" font-size="9" fill="#667085">西门子 S7-1200</text>
+            </g>
+            <g class="topo-node" data-node="plc2">
+              <rect x="150" y="420" width="120" height="44" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.4"/>
+              <text x="210" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#172033">PLC-MB-002</text>
+              <text x="210" y="453" text-anchor="middle" font-size="9" fill="#667085">Modbus TCP</text>
+            </g>
+            <g class="topo-node" data-node="plc3">
+              <rect x="285" y="420" width="120" height="44" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.4"/>
+              <text x="345" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#172033">PLC-FINS-003</text>
+              <text x="345" y="453" text-anchor="middle" font-size="9" fill="#667085">欧姆龙 FINS</text>
+            </g>
+            <g class="topo-node" data-node="meter">
+              <rect x="420" y="420" width="120" height="44" rx="9" fill="#fff" stroke="#07883b" stroke-width="1.4"/>
+              <text x="480" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#172033">METER-004</text>
+              <text x="480" y="453" text-anchor="middle" font-size="9" fill="#667085">能源电表</text>
+            </g>
+            <g class="topo-node" data-node="robot">
+              <rect x="555" y="420" width="120" height="44" rx="9" fill="#fff" stroke="#b54708" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <text x="615" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#172033">ROBOT-MC-005</text>
+              <text x="615" y="453" text-anchor="middle" font-size="9" fill="#b54708">三菱 MC · 仅 ARP</text>
+            </g>
+            <g class="topo-node" data-node="hmi">
+              <rect x="695" y="420" width="120" height="44" rx="9" fill="#fff" stroke="#b54708" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <text x="755" y="439" text-anchor="middle" font-size="10.5" font-weight="600" fill="#172033">HMI-A1</text>
+              <text x="755" y="453" text-anchor="middle" font-size="9" fill="#b54708">未登记设备</text>
+            </g>
+
+            <!-- 层标签 -->
+            <g fill="#98a2b3" font-size="9.5" font-family="Segoe UI">
+              <text x="8" y="140">核心层</text>
+              <text x="8" y="238">汇聚层</text>
+              <text x="8" y="334">接入层</text>
+              <text x="8" y="446">设备层</text>
+            </g>
+          </svg>
+          <div class="legend" style="padding:0 6px 4px">
+            <span><span class="state-dot" style="background:var(--ok)"></span>链路正常</span>
+            <span><span class="state-dot" style="background:#f59e0b"></span>关注</span>
+            <span><span class="state-dot" style="background:var(--bad)"></span>告警</span>
+            <span>虚线：无 SNMP，仅 ARP 推断</span>
+            <span>点击节点查看详情</span>
+          </div>
+        </div>
+
+        <!-- 节点详情 -->
+        <div class="card node-detail" id="node-detail">
+          <h3>节点详情 <span class="sub">CORE-SW-01</span></h3>
+          <div class="kv"><span class="k">管理 IP</span><span class="v mono">192.168.10.1</span></div>
+          <div class="kv"><span class="k">MAC 地址</span><span class="v mono">3C-8C-40-1A-2F-00</span></div>
+          <div class="kv"><span class="k">厂商 / 型号</span><span class="v">H3C S5560X-30C</span></div>
+          <div class="kv"><span class="k">设备类型</span><span class="v">核心交换机</span></div>
+          <div class="kv"><span class="k">SNMP 状态</span><span class="v"><span class="tag ok">v2c 可读</span></span></div>
+          <div class="kv"><span class="k">端口 UP / 总</span><span class="v">31 / 48</span></div>
+          <div class="kv"><span class="k">上联带宽利用率</span><span class="v">42%（峰值 71%）</span></div>
+          <div class="kv"><span class="k">错包 / 丢弃</span><span class="v">12 / 3</span></div>
+          <div class="kv"><span class="k">接入终端</span><span class="v">44 台</span></div>
+          <div class="kv"><span class="k">登记状态</span><span class="v"><span class="tag ok">已登记</span></span></div>
+          <div class="kv"><span class="k">最后发现</span><span class="v mono">14:32:18</span></div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn sm" onclick="toast('已打开 SNMP 端口明细')">端口明细</button>
+            <button class="btn sm" onclick="toast('已定位到该节点资产记录')">资产记录</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. 资产盘点 ============ -->
+    <section class="page" id="page-assets">
+      <div class="page-head">
+        <div>
+          <h1>资产盘点</h1>
+          <div class="desc">IP-MAC-厂商-端口 四维台账，识别未登记设备与 MAC 漂移</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已导出资产台账 Excel')">导出台账</button>
+          <button class="btn primary" onclick="toast('已发起增量扫描（ARP + ICMP）')">重新扫描</button>
+        </div>
+      </div>
+
+      <div class="grid cols-4" style="margin-bottom:14px">
+        <div class="kpi ok">
+          <div class="label">已登记设备</div>
+          <div class="value">44<span class="u">台</span></div>
+          <div class="delta"><span class="tag ok">台账完整</span></div>
+          <div class="icon">✓</div>
+        </div>
+        <div class="kpi warn">
+          <div class="label">未登记设备</div>
+          <div class="value">3<span class="u">台</span></div>
+          <div class="delta"><span class="tag warn">影响 技术-信息安全</span></div>
+          <div class="icon">!</div>
+        </div>
+        <div class="kpi bad">
+          <div class="label">MAC 漂移</div>
+          <div class="value">1<span class="u">项</span></div>
+          <div class="delta"><span class="tag bad">疑似私接</span></div>
+          <div class="icon">⇄</div>
+        </div>
+        <div class="kpi">
+          <div class="label">SNMP 可管率</div>
+          <div class="value">38<span class="u">%</span></div>
+          <div class="delta"><span class="tag info">18 / 47</span></div>
+          <div class="icon">⛁</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="row r4">
+          <div class="field" style="margin-bottom:0"><label>网段</label><select class="sel"><option>全部网段</option><option>192.168.10.0/24</option><option>192.168.30.0/24</option></select></div>
+          <div class="field" style="margin-bottom:0"><label>设备类型</label><select class="sel"><option>全部类型</option><option>交换机</option><option>PLC</option><option>仪表</option><option>主机</option></select></div>
+          <div class="field" style="margin-bottom:0"><label>登记状态</label><select class="sel"><option>全部</option><option>已登记</option><option>未登记</option></select></div>
+          <div class="field" style="margin-bottom:0"><label>关键字</label><input class="ipt" placeholder="IP / MAC / 设备名"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>资产台账 <span class="sub">共 47 条 · 3 条未登记需现场确认</span>
+          <span class="right">
+            <span class="lv a">A</span><span class="lv-txt">实测</span>
+            <span class="lv b">B</span><span class="lv-txt">对接</span>
+            <span class="lv c">C</span><span class="lv-txt">问卷</span>
+          </span>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>状态</th><th>IP 地址</th><th>MAC 地址</th><th>厂商</th><th>设备名称</th>
+                <th>类型</th><th>所属网段</th><th>上联交换机 / 端口</th><th>SNMP</th>
+                <th>首次发现</th><th>最后发现</th><th>来源</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.1</td><td class="mono">3C-8C-40-1A-2F-00</td>
+                <td>H3C</td><td>CORE-SW-01</td><td>交换机</td><td class="mono">.10.0/24</td><td class="mono">— / 本机</td>
+                <td><span class="tag ok">v2c</span></td><td>2026-12-29</td><td class="mono">14:32:18</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.2</td><td class="mono">3C-8C-40-1A-2F-11</td>
+                <td>H3C</td><td>AGG-SW-A</td><td>交换机</td><td class="mono">.10.0/24</td><td class="mono">CORE-SW-01 / Gi1/0/2</td>
+                <td><span class="tag ok">v2c</span></td><td>2026-12-29</td><td class="mono">14:32:17</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.30.21</td><td class="mono">3C-8C-40-2B-07-4A</td>
+                <td>H3C</td><td>ACC-SW-B1</td><td>交换机</td><td class="mono">.30.0/24</td><td class="mono">AGG-SW-B / Gi1/0/1</td>
+                <td><span class="tag ok">v2c</span></td><td>2026-12-29</td><td class="mono">14:32:16</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.101</td><td class="mono">00-1B-1B-3C-22-01</td>
+                <td>Siemens</td><td>PLC-S7-001</td><td>PLC</td><td class="mono">.10.0/24</td><td class="mono">ACC-A1 / Gi1/0/5</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:18</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.102</td><td class="mono">00-0C-29-AA-BB-02</td>
+                <td>Schneider</td><td>PLC-MB-002</td><td>PLC</td><td class="mono">.10.0/24</td><td class="mono">ACC-A1 / Gi1/0/8</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:18</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.103</td><td class="mono">00-0C-29-AA-BB-03</td>
+                <td>Omron</td><td>PLC-FINS-003</td><td>PLC</td><td class="mono">.10.0/24</td><td class="mono">ACC-A2 / Gi1/0/3</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:31:50</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.104</td><td class="mono">00-11-22-33-44-04</td>
+                <td>Schneider</td><td>METER-004</td><td>仪表</td><td class="mono">.10.0/24</td><td class="mono">ACC-A2 / Gi1/0/9</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:17</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr class="hl-bad">
+                <td><span class="tag warn">未登记</span></td><td class="mono">192.168.10.105</td><td class="mono">00-D0-C9-77-11-05</td>
+                <td>Advantech</td><td>HMI-A1</td><td>主机</td><td class="mono">.10.0/24</td><td class="mono">ACC-A1 / Gi1/0/14</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:11</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr class="hl-bad">
+                <td><span class="tag warn">未登记</span></td><td class="mono">192.168.30.88</td><td class="mono">B8-27-EB-4C-88-01</td>
+                <td>Raspberry Pi</td><td>—</td><td>主机</td><td class="mono">.30.0/24</td><td class="mono">ACC-SW-B1 / Gi1/0/22</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:30:05</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr class="hl-bad">
+                <td><span class="tag bad">MAC 漂移</span></td><td class="mono">192.168.30.71</td><td class="mono">AC-1F-6B-90-71-02</td>
+                <td>Apple</td><td>—</td><td>主机</td><td class="mono">.30.0/24</td><td class="mono">ACC-SW-B1 / Gi1/0/18</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-27</td><td class="mono">14:29:44</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.30.101</td><td class="mono">00-0C-29-CC-DD-05</td>
+                <td>Mitsubishi</td><td>ROBOT-MC-005</td><td>PLC</td><td class="mono">.30.0/24</td><td class="mono">ACC-SW-B1 / Gi1/0/14</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:20:31</td><td><span class="lv a">A</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.40.10</td><td class="mono">3C-8C-40-5E-90-01</td>
+                <td>H3C</td><td>MES-APP-01</td><td>主机</td><td class="mono">.40.0/24</td><td class="mono">AGG-SW-B / Gi1/0/7</td>
+                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:19</td><td><span class="lv b">B</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span>扫描耗时 00:03:42</span><span>发包数 1,284</span><span>累计发现 47 台</span>
+          <span>未登记 3 台已进入差距清单（技术-信息安全）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. 网络指标 ============ -->
+    <section class="page" id="page-metrics">
+      <div class="page-head">
+        <div>
+          <h1>网络指标</h1>
+          <div class="desc">L1 工控链路质量来自采集 Agent，L2 网络基础设施来自 SNMP 只读采集</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已导出指标 CSV')">导出指标</button>
+          <button class="btn primary" onclick="toast('已刷新指标（采集窗口 5 分钟）')">采集一轮</button>
+        </div>
+      </div>
+
+      <div class="tabs" data-tabs="metrics">
+        <a class="active" data-tab="l1">L1 工控链路质量</a>
+        <a data-tab="l2">L2 网络基础设施</a>
+      </div>
+
+      <!-- L1 -->
+      <div class="tab-body active" data-body="l1">
+        <div class="grid cols-4" style="margin-bottom:14px">
+          <div class="kpi ok"><div class="label">平均设备可用率</div><div class="value">97.8<span class="u">%</span></div><div class="delta"><span class="tag ok">5 台设备</span></div><div class="icon">◎</div></div>
+          <div class="kpi"><div class="label">采集成功率</div><div class="value">96.6<span class="u">%</span></div><div class="delta"><span class="tag info">12,841 点/时</span></div><div class="icon">◫</div></div>
+          <div class="kpi warn"><div class="label">RTT P95</div><div class="value">142<span class="u">ms</span></div><div class="delta"><span class="tag warn">PLC-FINS-003</span></div><div class="icon">⏱</div></div>
+          <div class="kpi bad"><div class="label">协议错误</div><div class="value">37<span class="u">次</span></div><div class="delta"><span class="tag bad">ConnectionRefused 22</span></div><div class="icon">▲</div></div>
+        </div>
+        <div class="card">
+          <h3>L1 指标明细 <span class="sub">按设备聚合 · 采集窗口 5 分钟</span>
+            <span class="right"><span class="lv a">A</span><span class="lv-txt">全部为实测</span></span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>设备编码</th><th>协议</th><th>可用率</th><th>采集成功率</th>
+                  <th>RTT P50</th><th>RTT P95</th><th>RTT P99</th>
+                  <th>超时率</th><th>重连次数</th><th>主要错误</th><th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">PLC-S7-001</td><td>Siemens S7</td>
+                  <td>99.8%</td><td>99.6%</td><td>18 ms</td><td>38 ms</td><td>52 ms</td>
+                  <td>0.2%</td><td>0</td><td>—</td><td><span class="tag ok">优</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">PLC-MB-002</td><td>Modbus TCP</td>
+                  <td>99.5%</td><td>99.1%</td><td>11 ms</td><td>24 ms</td><td>31 ms</td>
+                  <td>0.5%</td><td>1</td><td>—</td><td><span class="tag ok">优</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">PLC-FINS-003</td><td>Omron FINS</td>
+                  <td>97.2%</td><td>95.8%</td><td>62 ms</td><td>142 ms</td><td>286 ms</td>
+                  <td>2.8%</td><td>4</td><td class="mono">ReadTimeout</td><td><span class="tag warn">关注</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">METER-004</td><td>Modbus TCP</td>
+                  <td>99.9%</td><td>99.9%</td><td>8 ms</td><td>18 ms</td><td>22 ms</td>
+                  <td>0.1%</td><td>0</td><td>—</td><td><span class="tag ok">优</span></td>
+                </tr>
+                <tr class="hl-bad">
+                  <td class="mono">ROBOT-MC-005</td><td>Mitsubishi MC</td>
+                  <td>92.4%</td><td>88.6%</td><td>118 ms</td><td>268 ms</td><td>612 ms</td>
+                  <td>7.6%</td><td>9</td><td class="mono">ConnectionRefused</td><td><span class="tag bad">差</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span>说明：ROBOT-MC-005 所在 ACC-SW-B1 存在严重错包，建议先排查物理层再判定 PLC 故障</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- L2 -->
+      <div class="tab-body" data-body="l2">
+        <div class="grid cols-4" style="margin-bottom:14px">
+          <div class="kpi"><div class="label">网络设备</div><div class="value">18<span class="u">台</span></div><div class="delta"><span class="tag ok">SNMP 可读 16</span></div><div class="icon">⛁</div></div>
+          <div class="kpi"><div class="label">端口 UP 率</div><div class="value">64<span class="u">%</span></div><div class="delta"><span class="tag idle">96 / 150</span></div><div class="icon">◫</div></div>
+          <div class="kpi warn"><div class="label">高利用率链路</div><div class="value">2<span class="u">条</span></div><div class="delta"><span class="tag warn">&gt; 60%</span></div><div class="icon">▲</div></div>
+          <div class="kpi bad"><div class="label">累计错包</div><div class="value">652<span class="u">个</span></div><div class="delta"><span class="tag bad">ACC-SW-B1 占 78%</span></div><div class="icon">!</div></div>
+        </div>
+        <div class="card">
+          <h3>L2 设备指标 <span class="sub">SNMP v2c 只读 · 采集间隔 60 秒</span>
+            <span class="right"><span class="lv a">A</span><span class="lv-txt">全部为实测</span></span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>设备名称</th><th>IP</th><th>型号</th><th>层级</th>
+                  <th>端口 UP / 总</th><th>上联速率</th><th>带宽利用率</th>
+                  <th>入错包</th><th>出丢弃</th><th>CPU</th><th>内存</th><th>运行时长</th><th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CORE-SW-01</td><td class="mono">.10.1</td><td>H3C S5560X-30C</td><td>核心</td>
+                  <td>31 / 48</td><td>10G</td>
+                  <td><span class="bar"><i style="width:42%"></i></span> 42%</td>
+                  <td>12</td><td>3</td><td>18%</td><td>46%</td><td>142d</td><td><span class="tag ok">正常</span></td>
+                </tr>
+                <tr>
+                  <td>AGG-SW-A</td><td class="mono">.10.2</td><td>H3C S5130-28S</td><td>汇聚</td>
+                  <td>18 / 24</td><td>10G</td>
+                  <td><span class="bar warn"><i style="width:61%"></i></span> 61%</td>
+                  <td>128</td><td>46</td><td>34%</td><td>58%</td><td>142d</td><td><span class="tag warn">关注</span></td>
+                </tr>
+                <tr>
+                  <td>AGG-SW-B</td><td class="mono">.10.3</td><td>H3C S5130-28S</td><td>汇聚</td>
+                  <td>21 / 24</td><td>10G</td>
+                  <td><span class="bar"><i style="width:55%"></i></span> 55%</td>
+                  <td>64</td><td>18</td><td>29%</td><td>51%</td><td>142d</td><td><span class="tag ok">正常</span></td>
+                </tr>
+                <tr>
+                  <td>ACC-A1</td><td class="mono">.10.11</td><td>H3C S5024PV3</td><td>接入</td>
+                  <td>9 / 24</td><td>1G</td>
+                  <td><span class="bar"><i style="width:23%"></i></span> 23%</td>
+                  <td>0</td><td>0</td><td>12%</td><td>37%</td><td>88d</td><td><span class="tag ok">正常</span></td>
+                </tr>
+                <tr>
+                  <td>ACC-A2</td><td class="mono">.10.12</td><td>H3C S5024PV3</td><td>接入</td>
+                  <td>6 / 24</td><td>1G</td>
+                  <td><span class="bar"><i style="width:18%"></i></span> 18%</td>
+                  <td>0</td><td>0</td><td>9%</td><td>33%</td><td>88d</td><td><span class="tag ok">正常</span></td>
+                </tr>
+                <tr class="hl-bad">
+                  <td>ACC-SW-B1</td><td class="mono">.30.21</td><td>H3C S5024PV3</td><td>接入</td>
+                  <td>14 / 24</td><td>1G</td>
+                  <td><span class="bar bad"><i style="width:77%"></i></span> 77%</td>
+                  <td>512</td><td>210</td><td>41%</td><td>62%</td><td>88d</td><td><span class="tag bad">告警</span></td>
+                </tr>
+                <tr>
+                  <td>AP-A1</td><td class="mono">.10.31</td><td>H3C WA6320</td><td>无线</td>
+                  <td>18 客户端</td><td>1G</td>
+                  <td><span class="bar"><i style="width:31%"></i></span> 31%</td>
+                  <td>0</td><td>0</td><td>22%</td><td>44%</td><td>61d</td><td><span class="tag ok">正常</span></td>
+                </tr>
+                <tr>
+                  <td>FW-01</td><td class="mono">.10.254</td><td>Sangfor AF-1000</td><td>边界</td>
+                  <td>4 / 8</td><td>1G</td>
+                  <td><span class="bar"><i style="width:26%"></i></span> 26%</td>
+                  <td>0</td><td>0</td><td>16%</td><td>39%</td><td>205d</td><td><span class="tag ok">正常</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span>ACC-SW-B1 端口 Gi1/0/14 错包 512 个，连接 ROBOT-MC-005，建议更换网线或光模块</span>
+            <span>2 台设备 SNMP 不可达（ROBOT-MC-005 网段内交换机、AP-B2）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. 评估工作台 ============ -->
+    <section class="page" id="page-workbench">
+      <div class="page-head">
+        <div>
+          <h1>评估工作台</h1>
+          <div class="desc">按 GB/T 39116-2020 智能制造能力成熟度模型执行单厂评估，全部步骤可中断续做</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已保存当前进度，可断点续做')">保存进度</button>
+          <button class="btn primary" onclick="toast('已生成评估报告草稿并跳转报告中心')">生成报告</button>
+        </div>
+      </div>
+
+      <div class="stepbar">
+        <div class="st done"><span class="no">1</span><span class="tx">授权与准备</span></div>
+        <div class="st done"><span class="no">2</span><span class="tx">确认扫描范围</span></div>
+        <div class="st done"><span class="no">3</span><span class="tx">资产发现</span></div>
+        <div class="st done"><span class="no">4</span><span class="tx">SNMP 采集</span></div>
+        <div class="st done"><span class="no">5</span><span class="tx">链路质量采样</span></div>
+        <div class="st done"><span class="no">6</span><span class="tx">工控设备测试</span></div>
+        <div class="st cur"><span class="no">7</span><span class="tx">问卷填报</span></div>
+        <div class="st"><span class="no">8</span><span class="tx">评分与报告</span></div>
+      </div>
+
+      <div class="tabs" data-tabs="wb">
+        <a data-tab="auth">授权与范围</a>
+        <a active data-tab="survey">问卷填报</a>
+        <a data-tab="score">评分结果</a>
+      </div>
+
+      <!-- 授权 -->
+      <div class="tab-body" data-body="auth">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>授权信息 <span class="sub">越界扫描将被拒绝并记录审计</span></h3>
+            <div class="row r2">
+              <div class="field"><label>授权单号</label><input class="ipt" value="AUTH-2026-1229-001" readonly></div>
+              <div class="field"><label>客户名称</label><input class="ipt" value="SME-DEMO 合肥工厂" readonly></div>
+            </div>
+            <div class="field"><label>授权网段</label><input class="ipt mono" value="192.168.10.0/24, 192.168.30.0/24, 192.168.40.0/24" readonly></div>
+            <div class="row r2">
+              <div class="field"><label>有效期</label><input class="ipt" value="2026-12-29 ~ 2026-12-31" readonly></div>
+              <div class="field"><label>签署人</label><input class="ipt" value="张工 / 信息部" readonly></div>
+            </div>
+            <div class="field"><label>签字件哈希</label><input class="ipt mono" value="sha256: 9f2a...c71e" readonly><div class="hint">签字件随报告一并归档</div></div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <span class="tag ok">授权有效</span><span class="tag info">只读模式</span><span class="tag idle">未发生越界请求</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>扫描约束 <span class="sub">全部为产品级承诺，不可关闭</span></h3>
+            <table>
+              <thead><tr><th>约束项</th><th>当前值</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>SNMP 写操作</td><td>不实现</td><td><span class="tag ok">已保证</span></td></tr>
+                <tr><td>口令爆破</td><td>不实现</td><td><span class="tag ok">已保证</span></td></tr>
+                <tr><td>漏洞扫描</td><td>不实现</td><td><span class="tag ok">已保证</span></td></tr>
+                <tr><td>流量内容还原</td><td>不实现</td><td><span class="tag ok">已保证</span></td></tr>
+                <tr><td>越界扫描</td><td>直接拒绝</td><td><span class="tag ok">已保证</span></td></tr>
+                <tr><td>ICMP 并发上限</td><td>32</td><td><span class="tag info">保守</span></td></tr>
+                <tr><td>TCP 探测并发上限</td><td>16</td><td><span class="tag info">保守</span></td></tr>
+              </tbody>
+            </table>
+            <div class="legend"><span>审计日志：本网段共 4 条扫描记录，累计发包 3,842</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 问卷 -->
+      <div class="tab-body active" data-body="survey">
+        <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px">
+          <div class="k-tree">
+            <div class="node lv1 active">人员 <span class="tag c" style="background:var(--c-level)">C</span></div>
+            <div class="node lv2">组织战略</div>
+            <div class="node lv2">人员技能</div>
+            <div class="node lv1">技术</div>
+            <div class="node lv2">数据</div>
+            <div class="node lv2">集成</div>
+            <div class="node lv2">信息安全</div>
+            <div class="node lv1">资源</div>
+            <div class="node lv2">装备</div>
+            <div class="node lv2">网络</div>
+            <div class="node lv1">制造</div>
+            <div class="node lv2">设计</div>
+            <div class="node lv2">生产</div>
+            <div class="node lv2">物流</div>
+            <div class="node lv2">销售</div>
+            <div class="node lv2">服务</div>
+          </div>
+
+          <div class="card">
+            <h3>人员 · 组织战略 <span class="sub">成熟度 1~5 级，单选</span>
+              <span class="right"><span class="lv c">C</span><span class="lv-txt">问卷来源，报告中标注待核实</span></span>
+            </h3>
+
+            <div class="q-item">
+              <div class="q-head"><span class="qno">Q1.1</span><span class="qt">企业是否已制定数字化转型战略规划？</span></div>
+              <div class="tiles">
+                <button class="tile" onclick="pickTile(this)"><div class="tl">1 规划级</div><div class="td">尚未制定</div></button>
+                <button class="tile" onclick="pickTile(this)"><div class="tl">2 规范级</div><div class="td">有初步设想，未成文</div></button>
+                <button class="tile on" onclick="pickTile(this)"><div class="tl">3 集成级</div><div class="td">已成文并年度评审</div></button>
+                <button class="tile" onclick="pickTile(this)"><div class="tl">4 优化级</div><div class="td">与经营目标联动，有投入预算</div></button>
+                <button class="tile" onclick="pickTile(this)"><div class="tl">5 引领级</div><div class="td">行业标杆，对外输出经验</div></button>
+              </div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-head"><span class="qno">Q1.2</span><span class="qt">是否设有专职数字化推进组织与责任人？</span></div>
+              <div class="tiles">
+                <button class="tile" onclick="pickTile(this)"><div class="tl">1 规划级</div><div class="td">无</div></button>
+                <button class="tile on" onclick="pickTile(this)"><div class="tl">2 规范级</div><div class="td">兼职负责</div></button>
+                <button class="tile" onclick="pickTile(this)"><div class="tl">3 集成级</div><div class="td">有专职岗</div></button>
+                <button class="tile" onclick="pickTile(this)"><div class="tl">4 优化级</div><div class="td">跨部门委员会</div></button>
+                <button class="tile" onclick="pickTile(this)"><div class="tl">5 引领级</div><div class="td">一把手工程 + 考核</div></button>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+              <h3>资源 · 装备 <span class="sub">本项可由实测数据印证，请勾选现场具备的采集能力</span>
+                <span class="right"><span class="lv a">A</span><span class="lv-txt">实测可验证</span><span class="lv c">C</span><span class="lv-txt">客户自述</span></span>
+              </h3>
+              <div class="chk-grid" style="margin-top:6px">
+                <label class="chk on"><input type="checkbox" checked onchange="toggleChk(this)">PLC 已联网并开放采集端口</label>
+                <label class="chk on"><input type="checkbox" checked onchange="toggleChk(this)">关键设备已部署数据采集</label>
+                <label class="chk"><input type="checkbox" onchange="toggleChk(this)">仪表类设备具备数字通讯</label>
+                <label class="chk"><input type="checkbox" onchange="toggleChk(this)">设备数据已进入统一平台</label>
+                <label class="chk on"><input type="checkbox" checked onchange="toggleChk(this)">采集点位已建立台账</label>
+                <label class="chk"><input type="checkbox" onchange="toggleChk(this)">具备预测性维护能力</label>
+                <label class="chk"><input type="checkbox" onchange="toggleChk(this)">设备状态可实时可视化</label>
+                <label class="chk"><input type="checkbox" onchange="toggleChk(this)">设备联网率超过 80%</label>
+              </div>
+              <div class="legend">
+                <span>提示：勾选后系统将与实测资产台账交叉校验，实测不通过的项自动降级并在报告中标注</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+              <button class="btn" onclick="toast('已跳转到上一项')">上一项</button>
+              <button class="btn primary" onclick="toast('已保存并进入下一项：技术-数据')">保存并下一项</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 评分 -->
+      <div class="tab-body" data-body="score">
+        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
+          <div class="card">
+            <h3>成熟度评分 <span class="sub">GB/T 39116-2020 · 四能力要素</span></h3>
+            <div class="score-hero">
+              <div class="score-ring">
+                <svg viewBox="0 0 150 150" style="width:150px;height:150px">
+                  <circle cx="75" cy="75" r="62" fill="none" stroke="#eef2f7" stroke-width="13"/>
+                  <circle cx="75" cy="75" r="62" fill="none" stroke="#0ea5e9" stroke-width="13"
+                          stroke-linecap="round" stroke-dasharray="389.6"
+                          stroke-dashoffset="187.0" transform="rotate(-90 75 75)"/>
+                </svg>
+                <div class="num"><b>2.6</b><span>综合得分 / 5.0</span></div>
+              </div>
+              <div class="score-meta">
+                <div class="big">二级 · 规范级</div>
+                <div class="sm">
+                  实测覆盖率 <b>68%</b>（A 级 42 项）<br>
+                  待核实项 <b>11 项</b>（C 级问卷）<br>
+                  距三级（集成级）差 <b>0.4 分</b>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                  <span class="tag info">A 实测 42</span>
+                  <span class="tag idle">B 对接 6</span>
+                  <span class="tag warn">C 问卷 11</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>四要素雷达 <span class="sub">对比行业均值</span></h3>
+            <svg viewBox="0 0 300 230" style="width:100%;height:230px">
+              <!-- 网格 -->
+              <g fill="none" stroke="#eef2f7" stroke-width="1">
+                <polygon points="150,35 215,100 150,165 85,100"/>
+                <polygon points="150,48 202,100 150,152 98,100"/>
+                <polygon points="150,61 189,100 150,139 111,100"/>
+                <polygon points="150,74 176,100 150,126 124,100"/>
+                <polygon points="150,87 163,100 150,113 137,100"/>
+              </g>
+              <g stroke="#eef2f7" stroke-width="1">
+                <line x1="150" y1="35" x2="150" y2="165"/>
+                <line x1="85" y1="100" x2="215" y2="100"/>
+              </g>
+              <!-- 行业均值 -->
+              <polygon points="150,72 178,100 150,128 122,100"
+                       fill="rgba(102,112,133,.08)" stroke="#98a2b3" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- 本厂 -->
+              <polygon points="150,76 175,100 150,132 110,100"
+                       fill="rgba(14,165,233,.22)" stroke="#0ea5e9" stroke-width="2"/>
+              <g fill="#0ea5e9">
+                <circle cx="150" cy="76" r="3.5"/><circle cx="175" cy="100" r="3.5"/>
+                <circle cx="150" cy="132" r="3.5"/><circle cx="110" cy="100" r="3.5"/>
+              </g>
+              <g font-size="10.5" font-family="Segoe UI" fill="#172033" font-weight="600">
+                <text x="150" y="22" text-anchor="middle">人员 2.1</text>
+                <text x="258" y="103" text-anchor="middle">技术 2.8</text>
+                <text x="150" y="186" text-anchor="middle">资源 3.2</text>
+                <text x="42" y="103" text-anchor="middle">制造 2.4</text>
+              </g>
+            </svg>
+            <div class="legend" style="justify-content:center">
+              <span><span class="state-dot" style="background:var(--brand)"></span>本厂得分</span>
+              <span><span class="state-dot" style="background:#98a2b3"></span>行业均值</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>差距清单 <span class="sub">按「影响等级 × 改造成本」排序 · 共 9 项</span>
+            <span class="right"><button class="btn sm" onclick="toast('已导出差距清单 Excel')">导出清单</button></span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:52px">序号</th><th>能力要素</th><th>能力域</th><th>差距描述</th>
+                  <th>影响</th><th>改造成本</th><th>数据来源</th><th>建议动作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hl-bad">
+                  <td>1</td><td>技术</td><td>信息安全</td>
+                  <td>发现 3 台未登记设备接入生产网，其中 1 台为 MAC 漂移</td>
+                  <td><span class="tag bad">高</span></td><td><span class="tag ok">低</span></td>
+                  <td><span class="lv a">A</span></td>
+                  <td>启用 IP-MAC 绑定，补登记台账</td>
+                </tr>
+                <tr class="hl-bad">
+                  <td>2</td><td>资源</td><td>装备</td>
+                  <td>ROBOT-MC-005 采集可用率 92.4%，所在交换机错包 512 个</td>
+                  <td><span class="tag bad">高</span></td><td><span class="tag ok">低</span></td>
+                  <td><span class="lv a">A</span></td>
+                  <td>更换 Gi1/0/14 网线或光模块后复测</td>
+                </tr>
+                <tr>
+                  <td>3</td><td>资源</td><td>网络</td>
+                  <td>ACC-SW-B1 上联利用率 77%，存在拥塞风险</td>
+                  <td><span class="tag bad">高</span></td><td><span class="tag warn">中</span></td>
+                  <td><span class="lv a">A</span></td>
+                  <td>评估上联口聚合或链路扩容</td>
+                </tr>
+                <tr>
+                  <td>4</td><td>资源</td><td>网络</td>
+                  <td>47 台资产中仅 18 台 SNMP 可管，网络设备纳管率 38%</td>
+                  <td><span class="tag warn">中</span></td><td><span class="tag ok">低</span></td>
+                  <td><span class="lv a">A</span></td>
+                  <td>补齐交换机 SNMP 配置，纳入统一监控</td>
+                </tr>
+                <tr>
+                  <td>5</td><td>技术</td><td>数据</td>
+                  <td>仅 5 台设备建立采集点位，设备联网率约 32%</td>
+                  <td><span class="tag bad">高</span></td><td><span class="tag warn">中</span></td>
+                  <td><span class="lv a">A</span></td>
+                  <td>扩展采集范围至关键产线设备</td>
+                </tr>
+                <tr>
+                  <td>6</td><td>技术</td><td>集成</td>
+                  <td>MES 与设备层未建立直接数据通道</td>
+                  <td><span class="tag warn">中</span></td><td><span class="tag bad">高</span></td>
+                  <td><span class="lv b">B</span></td>
+                  <td>规划边缘采集与 MES 对接方案</td>
+                </tr>
+                <tr>
+                  <td>7</td><td>人员</td><td>组织战略</td>
+                  <td>数字化战略已成文，但无专职推进岗位</td>
+                  <td><span class="tag warn">中</span></td><td><span class="tag ok">低</span></td>
+                  <td><span class="lv c">C</span></td>
+                  <td>设立专职岗位并明确考核</td>
+                </tr>
+                <tr>
+                  <td>8</td><td>制造</td><td>生产</td>
+                  <td>生产计划排程仍为人工，无系统支撑</td>
+                  <td><span class="tag warn">中</span></td><td><span class="tag bad">高</span></td>
+                  <td><span class="lv c">C</span></td>
+                  <td>纳入下一阶段 APS 建设规划</td>
+                </tr>
+                <tr>
+                  <td>9</td><td>资源</td><td>装备</td>
+                  <td>9 个接入端口长期 DOWN，未纳入清理流程</td>
+                  <td><span class="tag idle">低</span></td><td><span class="tag ok">低</span></td>
+                  <td><span class="lv a">A</span></td>
+                  <td>清理闲置端口，收敛攻击面</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span>1 / 2 / 5 项为实测发现，具备原厂数据支撑，说服力最强</span>
+            <span>第 7 / 8 项为 C 级问卷，报告中标注「待核实」</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. 指标库 ============ -->
+    <section class="page" id="page-indicators">
+      <div class="page-head">
+        <div>
+          <h1>指标库</h1>
+          <div class="desc">指标、公式、权重与数据来源全部配置化，支持国标 / 地方口径 / 客户自定义切换</div>
+        </div>
+        <div class="acts">
+          <select class="sel" style="width:220px">
+            <option>GB/T 39116-2020 智能制造能力成熟度</option>
+            <option>安徽省数字化转型水平评价</option>
+            <option>客户自定义口径</option>
+          </select>
+          <button class="btn" onclick="toast('已导出指标库 JSON')">导出定义</button>
+          <button class="btn primary" onclick="toast('已新增指标（草稿）')">新增指标</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;border-left:3px solid var(--warn)">
+        <h3 style="margin-bottom:6px">权重未回填 <span class="tag warn">待核对</span></h3>
+        <div style="font-size:12px;color:var(--ink-soft);line-height:1.8">
+          能力域清单与各级权重必须与国标原文和当地评估机构口径核对后再回填，当前全部为待定状态。
+          在权重确认前，系统按等权计算并明确标注「非最终评分」，避免先写死再返工。
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px">
+        <div class="k-tree">
+          <div class="node lv1">全部指标 <span class="tag info">24</span></div>
+          <div class="node lv1 active">资源</div>
+          <div class="node lv2 active">网络</div>
+          <div class="node lv2">装备</div>
+          <div class="node lv1">技术</div>
+          <div class="node lv2">数据</div>
+          <div class="node lv2">集成</div>
+          <div class="node lv2">信息安全</div>
+          <div class="node lv1">人员</div>
+          <div class="node lv2">组织战略</div>
+          <div class="node lv2">人员技能</div>
+          <div class="node lv1">制造</div>
+          <div class="node lv2">设计</div>
+          <div class="node lv2">生产</div>
+        </div>
+
+        <div class="card">
+          <h3>资源 · 网络 <span class="sub">指标 6 项 · 权重待回填</span>
+            <span class="right"><span class="lv a">A</span><span class="lv-txt">可实测</span><span class="lv c">C</span><span class="lv-txt">需问卷</span></span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>指标编码</th><th>指标名称</th><th>定义</th><th>计算公式</th>
+                  <th>来源</th><th>权重</th><th>成熟度映射</th><th>证据要求</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">RES-NET-001</td>
+                  <td>工业网络设备监控覆盖率</td>
+                  <td>纳入监控的网络设备数 / 网络设备总数</td>
+                  <td class="mono">monitored / total</td>
+                  <td><span class="lv a">A</span></td>
+                  <td><span class="tag idle">待定</span></td>
+                  <td>1→0 / 3→0.6 / 5→0.95</td>
+                  <td class="mono">snmp_scan, inventory</td>
+                </tr>
+                <tr>
+                  <td class="mono">RES-NET-002</td>
+                  <td>网络可用性</td>
+                  <td>链路可用时长 / 统计周期</td>
+                  <td class="mono">uptime / period</td>
+                  <td><span class="lv a">A</span></td>
+                  <td><span class="tag idle">待定</span></td>
+                  <td>1→0 / 3→0.9 / 5→0.99</td>
+                  <td class="mono">snmp_poll</td>
+                </tr>
+                <tr>
+                  <td class="mono">RES-NET-003</td>
+                  <td>核心链路带宽冗余度</td>
+                  <td>1 − 峰值带宽利用率</td>
+                  <td class="mono">1 - peak_util</td>
+                  <td><span class="lv a">A</span></td>
+                  <td><span class="tag idle">待定</span></td>
+                  <td>1→0 / 3→0.3 / 5→0.5</td>
+                  <td class="mono">ifHCInOctets</td>
+                </tr>
+                <tr>
+                  <td class="mono">RES-NET-004</td>
+                  <td>物理层健康度</td>
+                  <td>1 − 错包率，按端口加权</td>
+                  <td class="mono">1 - err_rate</td>
+                  <td><span class="lv a">A</span></td>
+                  <td><span class="tag idle">待定</span></td>
+                  <td>1→0 / 3→0.9 / 5→0.99</td>
+                  <td class="mono">ifInErrors</td>
+                </tr>
+                <tr>
+                  <td class="mono">RES-NET-005</td>
+                  <td>无线覆盖率</td>
+                  <td>AP 数量 / 需覆盖作业面积</td>
+                  <td class="mono">ap_count / area</td>
+                  <td><span class="lv a">A</span></td>
+                  <td><span class="tag idle">待定</span></td>
+                  <td>1→0 / 3→0.5 / 5→0.8</td>
+                  <td class="mono">snmp_ap, 现场确认</td>
+                </tr>
+                <tr>
+                  <td class="mono">RES-NET-006</td>
+                  <td>网络变更留痕</td>
+                  <td>是否有网络变更审批与记录流程</td>
+                  <td class="mono">—</td>
+                  <td><span class="lv c">C</span></td>
+                  <td><span class="tag idle">待定</span></td>
+                  <td>1→0 / 3→0.6 / 5→1.0</td>
+                  <td class="mono">问卷 + 制度文件</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span>指标库为纯计算库，公式全部可单元测试</span>
+            <span>权重为空时按等权计算，报告标注「非最终评分」</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7. 报告中心 ============ -->
+    <section class="page" id="page-reports">
+      <div class="page-head">
+        <div>
+          <h1>报告中心</h1>
+          <div class="desc">报告章节结构固定，含数据来源声明与局限性说明，避免结论被质疑</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已生成 HTML 报告，可在浏览器打印为 PDF')">导出 PDF</button>
+          <button class="btn primary" onclick="toast('已生成新报告草稿')">新建报告</button>
+        </div>
+      </div>
+
+      <div class="grid cols-3" style="margin-bottom:14px">
+        <div class="kpi"><div class="label">累计报告</div><div class="value">3<span class="u">份</span></div><div class="delta"><span class="tag info">全部单厂评估</span></div><div class="icon">▦</div></div>
+        <div class="kpi ok"><div class="label">最新综合得分</div><div class="value">2.6<span class="u">/5</span></div><div class="delta"><span class="tag ok">二级 规范级</span></div><div class="icon">◎</div></div>
+        <div class="kpi warn"><div class="label">待核实项</div><div class="value">11<span class="u">项</span></div><div class="delta"><span class="tag warn">C 级问卷来源</span></div><div class="icon">!</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <h3>报告列表</h3>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr><th>报告编号</th><th>客户 / 工厂</th><th>评估模式</th><th>评估日期</th><th>综合得分</th><th>等级</th><th>实测覆盖率</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">RPT-2026-1229-001</td><td>SME-DEMO / 合肥工厂</td><td>深度模式</td><td>2026-12-29</td>
+                <td>2.6</td><td><span class="tag info">二级 规范级</span></td><td>68%</td>
+                <td><span class="tag ok">已定稿</span></td>
+                <td><button class="btn sm" onclick="toast('已在右侧加载报告预览')">预览</button></td>
+              </tr>
+              <tr>
+                <td class="mono">RPT-2026-1227-001</td><td>SME-DEMO / 合肥工厂</td><td>快速模式</td><td>2026-12-27</td>
+                <td>2.4</td><td><span class="tag idle">二级 规范级</span></td><td>41%</td>
+                <td><span class="tag idle">草稿</span></td>
+                <td><button class="btn sm" onclick="toast('已加载报告预览')">预览</button></td>
+              </tr>
+              <tr>
+                <td class="mono">RPT-2026-1205-001</td><td>客户B / 芜湖工厂</td><td>深度模式</td><td>2026-12-05</td>
+                <td>1.9</td><td><span class="tag warn">一级 规划级</span></td><td>72%</td>
+                <td><span class="tag ok">已定稿</span></td>
+                <td><button class="btn sm" onclick="toast('已加载报告预览')">预览</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:340px minmax(0,1fr)">
+        <div class="card">
+          <h3>章节结构 <span class="sub">RPT-2026-1229-001</span></h3>
+          <div class="rep-toc">
+            <div class="it"><span class="n">1</span><div><div class="t">评估概况</div><div class="d">客户、时间、授权网段、模式、参与人</div></div></div>
+            <div class="it"><span class="n">2</span><div><div class="t">资产盘点</div><div class="d">网络设备、工控设备、系统、未登记设备</div></div></div>
+            <div class="it"><span class="n">3</span><div><div class="t">网络健康</div><div class="d">L1 + L2 指标实测结果与趋势</div></div></div>
+            <div class="it"><span class="n">4</span><div><div class="t">成熟度评分</div><div class="d">四要素雷达、能力域得分、等级判定</div></div></div>
+            <div class="it"><span class="n">5</span><div><div class="t">差距清单</div><div class="d">按影响 × 成本排序的 9 项问题</div></div></div>
+            <div class="it"><span class="n">6</span><div><div class="t">改进建议</div><div class="d">分阶段改造路线与工作量区间</div></div></div>
+            <div class="it"><span class="n">7</span><div><div class="t">数据来源声明</div><div class="d">A/B/C 统计、实测覆盖率、局限性</div></div></div>
+            <div class="it"><span class="n">8</span><div><div class="t">附录</div><div class="d">扫描记录哈希、授权书、时间戳</div></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>报告预览 <span class="sub">第 7 章 · 数据来源声明</span>
+            <span class="right"><span class="tag ok">不可省略章节</span></span>
+          </h3>
+          <div style="font-size:12.5px;line-height:2;color:var(--ink)">
+            <p style="margin-top:0"><b>7.1 数据来源分级统计</b></p>
+            <table style="margin-bottom:14px">
+              <thead><tr><th>来源等级</th><th>定义</th><th>指标项数</th><th>占比</th></tr></thead>
+              <tbody>
+                <tr><td><span class="lv a">A</span> 实测</td><td>本产品扫描或采集直接得出，附原始数据时间戳</td><td>42</td><td>68%</td></tr>
+                <tr><td><span class="lv b">B</span> 系统对接</td><td>与客户 MES/ERP 等系统接口确认后写入</td><td>6</td><td>10%</td></tr>
+                <tr><td><span class="lv c">C</span> 问卷访谈</td><td>客户自述，未经核实</td><td>11</td><td>22%</td></tr>
+              </tbody>
+            </table>
+            <p><b>7.2 局限性说明</b></p>
+            <p style="margin:6px 0 0;color:var(--ink-soft)">
+              本次评估在授权网段 192.168.10.0/24、192.168.30.0/24、192.168.40.0/24 内执行单点探针采集，
+              未覆盖授权范围外的网络区域。C 级指标 11 项来源于客户自述，未经独立核实，
+              不计入实测覆盖率分母。全部扫描为只读操作，未对客户网络产生配置变更。
+            </p>
+            <p><b>7.3 审计归档</b></p>
+            <p style="margin:6px 0 0;color:var(--ink-soft)">
+              授权单号 AUTH-2026-1229-001，签字件哈希 sha256:9f2a...c71e；
+              累计扫描记录 4 条，发包 3,842 个；原始扫描数据哈希随报告归档。
+            </p>
+          </div>
+          <div class="legend" style="border-top:1px solid var(--line);padding-top:12px">
+            <span>结论：本报告 68% 的指标具备实测支撑，可直接对外引用</span>
+            <span>建议：C 级 11 项在商务沟通中标注为「待核实」</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 占位页 ============ -->
+    <section class="page" id="page-legacy">
+      <div class="page-head">
+        <div>
+          <h1>已有页面</h1>
+          <div class="desc">V0.5 控制台已实现，本次设计评审不重复展开</div>
+        </div>
+      </div>
+      <div class="placeholder">
+        <div class="ttl">该页面属于 V0.5 已交付范围</div>
+        <div>本次原型仅覆盖「网络监测」与「数字化评估」两组新增能力，已有采集配置与上报页面请参考 edge-console-prototype.html。</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 页面切换 ---------- */
+  function go(page){
+    var target=document.getElementById('page-'+page);
+    if(!target) return;
+    document.querySelectorAll('.side a[data-page]').forEach(function(a){
+      a.classList.toggle('active', a.dataset.page===page);
+    });
+    document.querySelectorAll('.page').forEach(function(p){
+      p.classList.toggle('active', p===target);
+    });
+    document.querySelector('.main').scrollTop=0;
+    if(location.hash!=='#'+page) history.replaceState(null,'','#'+page);
+  }
+  window.go=go;
+
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('.side a[data-page]');
+    if(!a) return;
+    e.preventDefault();
+    go(a.dataset.page||'net-overview');
+  });
+
+  window.addEventListener('hashchange',function(){
+    var h=(location.hash||'').replace('#','');
+    if(h) go(h);
+  });
+
+  /* ---------- Tab 切换 ---------- */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest && e.target.closest('.tabs a');
+    if(!t) return;
+    var box=t.closest('.tabs');
+    if(!box) return;
+    var scope=t.closest('.page')||document;
+    box.querySelectorAll('a').forEach(function(x){ x.classList.toggle('active', x===t); });
+    scope.querySelectorAll('.tab-body').forEach(function(b){
+      b.classList.toggle('active', b.dataset.body===t.dataset.tab);
+    });
+  });
+
+  /* ---------- Toast ---------- */
+  var timer=null;
+  window.toast=function(msg){
+    var el=document.getElementById('toast');
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(timer);
+    timer=setTimeout(function(){ el.classList.remove('show'); },2200);
+  };
+
+  /* ---------- 瓦片单选 ---------- */
+  window.pickTile=function(el){
+    var group=el.closest('.tiles');
+    if(!group) return;
+    group.querySelectorAll('.tile').forEach(function(x){ x.classList.remove('on'); });
+    el.classList.add('on');
+  };
+
+  /* ---------- 复选卡片 ---------- */
+  window.toggleChk=function(input){
+    var box=input.closest('.chk');
+    if(box) box.classList.toggle('on', input.checked);
+  };
+
+  /* ---------- 拓扑节点详情 ---------- */
+  var NODES={
+    fw:{n:'FW-01',ip:'192.168.10.254',mac:'3C-8C-40-1A-2F-FE',model:'Sangfor AF-1000',type:'工业防火墙',snmp:'v2c 可读',ports:'4 / 8',bw:'26%（峰值 44%）',err:'0 / 0',term:'44 台',reg:'已登记',last:'14:32:18'},
+    core:{n:'CORE-SW-01',ip:'192.168.10.1',mac:'3C-8C-40-1A-2F-00',model:'H3C S5560X-30C',type:'核心交换机',snmp:'v2c 可读',ports:'31 / 48',bw:'42%（峰值 71%）',err:'12 / 3',term:'44 台',reg:'已登记',last:'14:32:18'},
+    agga:{n:'AGG-SW-A',ip:'192.168.10.2',mac:'3C-8C-40-1A-2F-11',model:'H3C S5130-28S',type:'汇聚交换机',snmp:'v2c 可读',ports:'18 / 24',bw:'61%（峰值 78%）',err:'128 / 46',term:'25 台',reg:'已登记',last:'14:32:17'},
+    aggb:{n:'AGG-SW-B',ip:'192.168.10.3',mac:'3C-8C-40-1A-2F-12',model:'H3C S5130-28S',type:'汇聚交换机',snmp:'v2c 可读',ports:'21 / 24',bw:'55%（峰值 69%）',err:'64 / 18',term:'19 台',reg:'已登记',last:'14:32:17'},
+    acca1:{n:'ACC-A1',ip:'192.168.10.11',mac:'3C-8C-40-2B-07-11',model:'H3C S5024PV3',type:'接入交换机',snmp:'v2c 可读',ports:'9 / 24',bw:'23%（峰值 38%）',err:'0 / 0',term:'8 台',reg:'已登记',last:'14:32:16'},
+    acca2:{n:'ACC-A2',ip:'192.168.10.12',mac:'3C-8C-40-2B-07-12',model:'H3C S5024PV3',type:'接入交换机',snmp:'v2c 可读',ports:'6 / 24',bw:'18%（峰值 29%）',err:'0 / 0',term:'6 台',reg:'已登记',last:'14:32:16'},
+    accb1:{n:'ACC-SW-B1',ip:'192.168.30.21',mac:'3C-8C-40-2B-07-4A',model:'H3C S5024PV3',type:'接入交换机',snmp:'v2c 可读',ports:'14 / 24',bw:'77%（峰值 91%）',err:'512 / 210',term:'14 台',reg:'已登记',last:'14:32:16'},
+    ap:{n:'AP-A1',ip:'192.168.10.31',mac:'3C-8C-40-5E-90-31',model:'H3C WA6320',type:'无线 AP',snmp:'v2c 可读',ports:'18 客户端',bw:'31%（峰值 52%）',err:'0 / 0',term:'18 台',reg:'已登记',last:'14:32:15'},
+    plc1:{n:'PLC-S7-001',ip:'192.168.10.101',mac:'00-1B-1B-3C-22-01',model:'Siemens S7-1200',type:'PLC',snmp:'不支持',ports:'—',bw:'—',err:'—',term:'—',reg:'已登记',last:'14:32:18'},
+    plc2:{n:'PLC-MB-002',ip:'192.168.10.102',mac:'00-0C-29-AA-BB-02',model:'Schneider M241',type:'PLC',snmp:'不支持',ports:'—',bw:'—',err:'—',term:'—',reg:'已登记',last:'14:32:18'},
+    plc3:{n:'PLC-FINS-003',ip:'192.168.10.103',mac:'00-0C-29-AA-BB-03',model:'Omron CJ2M',type:'PLC',snmp:'不支持',ports:'—',bw:'—',err:'—',term:'—',reg:'已登记',last:'14:31:50'},
+    meter:{n:'METER-004',ip:'192.168.10.104',mac:'00-11-22-33-44-04',model:'Schneider PM5560',type:'能源电表',snmp:'不支持',ports:'—',bw:'—',err:'—',term:'—',reg:'已登记',last:'14:32:17'},
+    robot:{n:'ROBOT-MC-005',ip:'192.168.30.101',mac:'00-0C-29-CC-DD-05',model:'Mitsubishi FX5U',type:'PLC',snmp:'不支持',ports:'—',bw:'—',err:'—',term:'—',reg:'已登记',last:'14:20:31'},
+    hmi:{n:'HMI-A1',ip:'192.168.10.105',mac:'00-D0-C9-77-11-05',model:'Advantech TPC-1251',type:'主机',snmp:'不支持',ports:'—',bw:'—',err:'—',term:'—',reg:'未登记',last:'14:32:11'}
+  };
+
+  document.addEventListener('click',function(e){
+    var g=e.target.closest && e.target.closest('.topo-node');
+    if(!g) return;
+    var key=g.dataset.node;
+    var d=NODES[key];
+    if(!d) return;
+
+    document.querySelectorAll('.topo-node').forEach(function(x){ x.classList.remove('sel'); });
+    g.classList.add('sel');
+
+    var box=document.getElementById('node-detail');
+    if(!box) return;
+    var regTag = d.reg==='未登记' ? '<span class="tag warn">未登记</span>' : '<span class="tag ok">已登记</span>';
+    var snmpTag = d.snmp==='不支持' ? '<span class="tag idle">不支持</span>' : '<span class="tag ok">'+d.snmp+'</span>';
+    box.innerHTML =
+      '<h3>节点详情 <span class="sub">'+d.n+'</span></h3>'+
+      '<div class="kv"><span class="k">管理 IP</span><span class="v mono">'+d.ip+'</span></div>'+
+      '<div class="kv"><span class="k">MAC 地址</span><span class="v mono">'+d.mac+'</span></div>'+
+      '<div class="kv"><span class="k">厂商 / 型号</span><span class="v">'+d.model+'</span></div>'+
+      '<div class="kv"><span class="k">设备类型</span><span class="v">'+d.type+'</span></div>'+
+      '<div class="kv"><span class="k">SNMP 状态</span><span class="v">'+snmpTag+'</span></div>'+
+      '<div class="kv"><span class="k">端口 UP / 总</span><span class="v">'+d.ports+'</span></div>'+
+      '<div class="kv"><span class="k">带宽利用率</span><span class="v">'+d.bw+'</span></div>'+
+      '<div class="kv"><span class="k">错包 / 丢弃</span><span class="v">'+d.err+'</span></div>'+
+      '<div class="kv"><span class="k">接入终端</span><span class="v">'+d.term+'</span></div>'+
+      '<div class="kv"><span class="k">登记状态</span><span class="v">'+regTag+'</span></div>'+
+      '<div class="kv"><span class="k">最后发现</span><span class="v mono">'+d.last+'</span></div>'+
+      '<div style="display:flex;gap:8px;margin-top:14px">'+
+        '<button class="btn sm" onclick="toast(\'已打开 SNMP 端口明细\')">端口明细</button>'+
+        '<button class="btn sm" onclick="toast(\'已定位到该节点资产记录\')">资产记录</button>'+
+      '</div>';
+  });
+
+  /* ---------- 指标库树 ---------- */
+  document.addEventListener('click',function(e){
+    var n=e.target.closest && e.target.closest('.k-tree .node');
+    if(!n) return;
+    var tree=n.closest('.k-tree');
+    tree.querySelectorAll('.node').forEach(function(x){ x.classList.remove('active'); });
+    n.classList.add('active');
+  });
+
+  /* ---------- 初始化 ---------- */
+  document.addEventListener('DOMContentLoaded',function(){
+    var h=(location.hash||'').replace('#','');
+    if(h && document.getElementById('page-'+h)) go(h);
+    var core=document.querySelector('.topo-node[data-node="core"]');
+    if(core) core.classList.add('sel');
+  });
+})();
+</script>
+</body>
+</html>

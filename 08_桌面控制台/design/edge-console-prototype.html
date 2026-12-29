@@ -1,0 +1,939 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>边缘采集控制台· 设计原型 V0.5</title><style>  :root{    --bg:#f4f7fb; --panel:#ffffff; --ink:#172033; --ink-soft:#667085; --line:#e4e7ec;    --brand:#0ea5e9; --brand-deep:#0369a1; --brand-soft:#e0f2fe;    --ok:#07883b; --ok-soft:#dcfce7; --warn:#b54708; --warn-soft:#fef3c7;    --bad:#dc2626; --bad-soft:#fee2e2; --idle:#667085; --idle-soft:#e9eef5;    --side:#0f172a; --side-soft:#1e293b; --side-ink:#cbd5e1; --side-active:#0ea5e9;  }  *{box-sizing:border-box}  html,body{margin:0;height:100%}  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:13px}  /* 4px 半透明青色滚动—*/  ::-webkit-scrollbar{width:4px;height:4px}  ::-webkit-scrollbar-thumb{background:rgba(14,165,233,.45);border-radius:2px}  ::-webkit-scrollbar-thumb:hover{background:rgba(14,165,233,.75)}  ::-webkit-scrollbar-track{background:transparent}  /* ========== 顶部共享标题—========== */  .topbar{height:56px;background:var(--side);color:#fff;display:flex;align-items:center;padding:0 20px;gap:20px;position:sticky;top:0;z-index:50;border-bottom:1px solid #00000033}  .topbar .logo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:.5px}  .topbar .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px var(--brand)}  .topbar .logo small{font-size:11px;color:var(--side-ink);font-weight:400;margin-left:6px}  .topbar .meta{display:flex;align-items:center;gap:18px;margin-left:auto;font-size:12px;color:var(--side-ink)}  .topbar .meta .pill{display:inline-flex;align-items:center;gap:6px;background:#1e293b;padding:6px 12px;border-radius:20px;border:1px solid #334155}  .topbar .meta .pill b{color:#fff;font-weight:600}  .topbar .meta .pill .led{width:8px;height:8px;border-radius:50%}  .led-ok{background:#22c55e;box-shadow:0 0 6px #22c55e}  .led-warn{background:#f59e0b;box-shadow:0 0 6px #f59e0b}  .led-bad{background:#ef4444;box-shadow:0 0 6px #ef4444}  .led-idle{background:#64748b}  /* ========== 主体布局 ========== */  .layout{display:grid;grid-template-columns:208px 1fr;height:calc(100% - 56px)}  .side{background:var(--side);color:var(--side-ink);padding:14px 10px;overflow-y:auto}  .side .group{font-size:11px;color:#64748b;padding:10px 12px 6px;letter-spacing:1px}  .side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--side-ink);text-decoration:none;cursor:pointer;font-size:13px;margin-bottom:2px;transition:.15s}  .side a:hover{background:var(--side-soft);color:#fff}  .side a.active{background:linear-gradient(90deg,rgba(14,165,233,.18),transparent);color:#fff;border-left:3px solid var(--side-active);padding-left:9px}  .side a .ic{width:16px;text-align:center;opacity:.9}  .side a .badge{margin-left:auto;background:var(--brand);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600}  .main{overflow:auto;padding:18px 22px}  .page{display:none}  .page.active{display:block}  .page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}  .page-head h1{font-size:20px;margin:0;font-weight:600}  .page-head .desc{color:var(--ink-soft);font-size:12px}  .page-head .acts{margin-left:auto;display:flex;gap:8px}  /* ========== 通用组件 ========== */  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:13px;transition:.15s}  .btn:hover{border-color:var(--brand);color:var(--brand-deep)}  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}  .btn.primary:hover{background:var(--brand-deep);color:#fff}  .btn.ghost{background:transparent}  .btn.danger{color:var(--bad);border-color:#fecaca}  .btn.danger:hover{background:var(--bad-soft)}  .btn.sm{padding:5px 10px;font-size:12px}  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px #1018280a}  .card h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px}  .card h3 .sub{color:var(--ink-soft);font-size:12px;font-weight:400}  .grid{display:grid;gap:14px}  .grid.cols-4{grid-template-columns:repeat(4,1fr)}  .grid.cols-3{grid-template-columns:repeat(3,1fr)}  .grid.cols-2{grid-template-columns:repeat(2,1fr)}  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;overflow:hidden}  .kpi .label{color:var(--ink-soft);font-size:12px}  .kpi .value{font-size:26px;font-weight:700;margin-top:6px}  .kpi .delta{font-size:11px;margin-top:6px}  .kpi .icon{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);display:flex;align-items:center;justify-content:center;font-size:16px}  .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}  .tag.ok{background:var(--ok-soft);color:var(--ok)}  .tag.warn{background:var(--warn-soft);color:var(--warn)}  .tag.bad{background:var(--bad-soft);color:var(--bad)}  .tag.idle{background:var(--idle-soft);color:var(--idle)}  .tag.info{background:var(--brand-soft);color:var(--brand-deep)}  table{width:100%;border-collapse:collapse;font-size:13px}  thead th{background:#f8fafc;color:var(--ink-soft);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}  tbody td{padding:10px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}  tbody tr:hover{background:#f8fafc}  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 280px)}  .table-wrap.compact{max-height:380px}  .field{margin-bottom:12px}  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:5px}  .field label .req{color:var(--bad)}  .field .hint{font-size:11px;color:var(--ink-soft);margin-top:4px}  .ipt,.sel,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}  .ipt:focus,.sel:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,165,233,.15)}  .row{display:grid;gap:12px}  .row.r2{grid-template-columns:1fr 1fr}  .row.r3{grid-template-columns:1fr 1fr 1fr}  .row.r4{grid-template-columns:1fr 1fr 1fr 1fr}  /* 抽屉 */  .drawer-mask{position:fixed;inset:0;background:#0f172a99;z-index:80;display:none}  .drawer-mask.show{display:block}  .drawer{position:fixed;right:0;top:0;height:100%;width:460px;background:#fff;z-index:90;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column;box-shadow:-8px 0 24px #0f172a1a}  .drawer.show{transform:translateX(0)}  .drawer .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center}  .drawer .hd h2{font-size:16px;margin:0}  .drawer .hd .close{margin-left:auto;cursor:pointer;color:var(--ink-soft);font-size:20px}  .drawer .bd{padding:20px;overflow-y:auto;flex:1}  .drawer .ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}  /* 状态点 */  .state-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}  /* 双列布局 */  .split{display:grid;grid-template-columns:280px 1fr;gap:14px}  .dev-list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 220px)}  .dev-list .item{padding:12px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:10px}  .dev-list .item:hover{background:#f8fafc}  .dev-list .item.active{background:var(--brand-soft);border-left:3px solid var(--brand);padding-left:11px}  .dev-list .item .name{font-weight:600;font-size:13px}  .dev-list .item .meta{font-size:11px;color:var(--ink-soft);margin-top:2px}  /* Toast */  .toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px #0f172a40;z-index:120;display:none;border-left:3px solid var(--brand)}  .toast.show{display:block;animation:slideIn .25s}  @keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}  /* 日志—*/  .log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font-family:"Cascadia Code",Consolas,monospace;font-size:12px;line-height:1.7;max-height:calc(100vh - 280px);overflow:auto}  .log .ts{color:#64748b}  .log .lv-info{color:#38bdf8}  .log .lv-warn{color:#fbbf24}  .log .lv-err{color:#f87171}  .log .lv-debug{color:#94a3b8}  /* 进度—*/  .bar{height:6px;background:#eef2f7;border-radius:3px;overflow:hidden;width:120px;display:inline-block;vertical-align:middle}  .bar > i{display:block;height:100%;background:var(--brand);border-radius:3px}  .switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer}  .switch input{display:none}  .switch .track{width:34px;height:18px;background:#cbd5e1;border-radius:20px;position:relative;transition:.2s}  .switch .track::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:.2s}  .switch input:checked + .track{background:var(--brand)}  .switch input:checked + .track::after{left:18px}  .legend{display:flex;gap:14px;font-size:11px;color:var(--ink-soft);margin-top:8px;flex-wrap:wrap}  .legend span{display:inline-flex;align-items:center;gap:5px}  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}  .tabs a{padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;color:var(--ink-soft);font-size:13px}  .tabs a.active{color:var(--brand-deep);border-color:var(--brand);font-weight:600}  .empty{text-align:center;padding:30px;color:var(--ink-soft);font-size:12px}</style></head><body><!-- ========== 顶部共享标题—========== --><div class="topbar">  <div class="logo"><span class="dot"></span>边缘采集控制台<small>V0.5 · 设计原型</small></div>  <div class="meta">    <span class="pill"><span class="led led-ok"></span>Agent <b>在线</b></span>    <span class="pill">配置版本 <b>v128</b></span>    <span class="pill">租户 <b>SME-DEMO</b></span>    <span class="pill">工厂 <b>F-HEFEI-01</b></span>  </div></div><div class="layout">  <!-- ========== 左侧一级菜—========== -->  <nav class="side">    <div class="group">运行总览</div>    <a href="#overview" data-page="overview" class="active"><span class="ic">•</span>总览仪表板</a>    <div class="group">采集配置</div>    <a href="#protocols" data-page="protocols"><span class="ic">•</span>协议管理</a>    <a href="#devices" data-page="devices"><span class="ic">•</span>边缘设备</a>    <a href="#points" data-page="points"><span class="ic">•</span>点位配置<span class="badge">42</span></a>    <a href="#collect" data-page="collect"><span class="ic">•</span>采集监控</a>    <div class="group">数据上报</div>    <a href="#mqtt" data-page="mqtt"><span class="ic">•</span>MQTT 服务器</a>    <a href="#outbox" data-page="outbox"><span class="ic">•</span>数据上报<span class="badge">7</span></a>    <div class="group">运维</div>    <a href="#diag" data-page="diag"><span class="ic">•</span>诊断日志</a>  </nav><script id="side-nav-guard">
+(function(){
+  function activate(page){
+    if(!page) page='overview';
+    var target=document.getElementById('page-'+page);
+    if(!target) return false;
+    document.querySelectorAll('.side a[data-page]').forEach(function(a){ a.classList.toggle('active', a.dataset.page===page); });
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.toggle('active', p===target); });
+    return true;
+  }
+  window.edgeSwitchPage=activate;
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('.side a[data-page]');
+    if(!a) return;
+    e.preventDefault();
+    var page=a.dataset.page || 'overview';
+    if(location.hash !== '#'+page) history.replaceState(null,'','#'+page);
+    activate(page);
+  }, true);
+  window.addEventListener('hashchange', function(){ activate((location.hash||'#overview').slice(1)); });
+  document.addEventListener('DOMContentLoaded', function(){ activate((location.hash||'#overview').slice(1)); });
+})();
+</script>  <!-- ========== 主内容区 ========== -->  <main class="main">    <!-- ============ 1. 总览仪表板============ -->    <section class="page active" id="page-overview">      <div class="page-head">        <div><h1>总览仪表板</h1><div class="desc">本机边缘节点运行状态、采集链路健康度与上报流量概况</div></div>        <div class="acts">          <button class="btn" onclick="toast('已刷新运行状态')">—刷新</button>          <button class="btn primary" onclick="toast('已下发全量配置到 Agent')">—同步配置</button>        </div>      </div>      <div class="grid cols-4" style="margin-bottom:14px">        <div class="kpi"><div class="label">边缘设备</div><div class="value">6</div><div class="delta"><span class="tag ok">5 在线</span> <span class="tag idle">1 离线</span></div><div class="icon">•</div></div>        <div class="kpi"><div class="label">采集任务</div><div class="value">5 / 6</div><div class="delta"><span class="tag ok">运行中</span> <span class="tag idle">已停止</span></div><div class="icon">•</div></div>        <div class="kpi"><div class="label">MQTT 上报</div><div class="value">已连接</div><div class="delta"><span class="tag ok">QoS1</span> <span class="tag info">broker.sme.io:8883</span></div><div class="icon">•</div></div>        <div class="kpi"><div class="label">Outbox 待发</div><div class="value">7</div><div class="delta"><span class="tag warn">2 重试</span> <span class="tag bad">1 死信</span></div><div class="icon">•</div></div>      </div>      <div class="grid cols-2" style="margin-bottom:14px">        <div class="card">          <h3>今日采集质量 <span class="sub">按小时聚合</span></h3>          <div id="chart-quality" style="height:160px"></div>          <div class="legend">            <span><span class="state-dot" style="background:var(--ok)"></span>Good 96.2%</span>            <span><span class="state-dot" style="background:var(--warn)"></span>Uncertain 2.8%</span>            <span><span class="state-dot" style="background:var(--bad)"></span>Bad 1.0%</span>          </div>        </div>        <div class="card">          <h3>今日上报流量 <span class="sub">消息数 / 小时</span></h3>          <div id="chart-flow" style="height:160px"></div>          <div class="legend">            <span>累计上报 <b>128,432</b></span>            <span>平均延迟 <b>82ms</b></span>            <span>错误率 <b>0.4%</b></span>          </div>        </div>      </div>      <div class="card">        <h3>设备采集状态 <span class="sub">实时</span></h3>        <div class="table-wrap compact">          <table>            <thead><tr><th>设备编码</th><th>名称</th><th>协议</th><th>主机</th><th>采集状态</th><th>最近采样</th><th>采样数</th><th>质量</th><th>操作</th></tr></thead>            <tbody>              <tr><td>PLC-S7-001</td><td>1#注塑机主控</td><td><span class="tag info">SiemensS7</span></td><td>192.168.10.11</td><td><span class="tag ok">—运行</span></td><td>2026-08-05 14:32:18</td><td>12,841</td><td><span class="bar"><i style="width:98%"></i></span> 98%</td><td><button class="btn sm">停止</button></td></tr>              <tr><td>PLC-MB-002</td><td>2#空压机仪表</td><td><span class="tag info">ModbusTcp</span></td><td>192.168.10.21</td><td><span class="tag ok">—运行</span></td><td>2026-08-05 14:32:18</td><td>9,302</td><td><span class="bar"><i style="width:95%"></i></span> 95%</td><td><button class="btn sm">停止</button></td></tr>              <tr><td>PLC-FINS-003</td><td>3#包装线 PLC</td><td><span class="tag info">OmronFins</span></td><td>192.168.10.31</td><td><span class="tag warn">—不确定</span></td><td>2026-08-05 14:31:50</td><td>6,118</td><td><span class="bar"><i style="width:72%;background:var(--warn)"></i></span> 72%</td><td><button class="btn sm">停止</button></td></tr>              <tr><td>PLC-MB-004</td><td>能源计量电表</td><td><span class="tag info">ModbusTcp</span></td><td>192.168.10.41</td><td><span class="tag ok">—运行</span></td><td>2026-08-05 14:32:17</td><td>3,508</td><td><span class="bar"><i style="width:99%"></i></span> 99%</td><td><button class="btn sm">停止</button></td></tr>              <tr><td>PLC-S7-005</td><td>5#注塑机主控</td><td><span class="tag info">SiemensS7</span></td><td>192.168.10.51</td><td><span class="tag idle">—已停</span></td><td></td><td>0</td><td><span class="bar"><i style="width:0%"></i></span> </td><td><button class="btn sm primary">启动</button></td></tr>              <tr><td>PLC-MC-006</td><td>6#机械手三菱</td><td><span class="tag info">MitsubishiMc</span></td><td>192.168.10.61</td><td><span class="tag bad">—连接失败</span></td><td></td><td>0</td><td><span class="bar"><i style="width:0%"></i></span> </td><td><button class="btn sm primary">重连</button></td></tr>            </tbody>          </table>        </div>      </div>    </section>    <!-- ============ 协议管理 ============ -->    <section class="page" id="page-protocols">      <div class="page-head">        <div><h1>协议管理</h1><div class="desc">统一维护协议能力、适配状态、连接参数模板、地址格式与点位类型，供设备和点位配置复用</div></div>        <div class="acts">          <button class="btn" onclick="loadProtocols()">—刷新</button>          <button class="btn primary" onclick="toast('新增协议模板将在插件 SDK 阶段开放；当前版本先维护内置能力目录')">+ 新增协议模板</button>        </div>      </div>      <div class="grid cols-4" style="margin-bottom:14px">        <div class="kpi"><div class="label">协议总数</div><div class="value" id="protocol-total">7</div><div class="delta" id="protocol-impl-delta"><span class="tag ok">2 已实现</span> <span class="tag warn">2 POC</span></div><div class="icon">•</div></div>        <div class="kpi"><div class="label">可用于设备配置</div><div class="value" id="protocol-enabled">3</div><div class="delta"><span class="tag info">Modbus / S7 / FINS</span></div><div class="icon">•</div></div>        <div class="kpi"><div class="label">待许可证确认</div><div class="value" id="protocol-license">1</div><div class="delta"><span class="tag warn">HslCommunication</span></div><div class="icon">!</div></div>        <div class="kpi"><div class="label">插件化阶段</div><div class="value" id="protocol-plugin-version">V1.1</div><div class="delta"><span class="tag idle">当前只做能力模板</span></div><div class="icon">•</div></div>      </div>      <div class="grid cols-2" style="margin-bottom:14px">        <div class="card">          <h3>协议能力定位 <span class="sub">V0.3 基础能力</span></h3>          <p style="line-height:1.8;color:var(--ink-soft);margin:0">协议管理不直接编辑驱动代码，而是维护现场配置需要的协议能力：默认端口、连接参数、支持的数据类型、地址格式、字节序、测试连接方式和启停状态。新增设备和新增点位页面都从这里读取模板</p>        </div>        <div class="card">          <h3>版本边界 <span class="sub">从模板到插件</span></h3>          <div class="legend" style="font-size:12px;line-height:1.8">            <span><span class="tag ok">V0.3</span> 协议列表、模板、校验、连接测试</span>            <span><span class="tag info">V0.5</span> 控制台页面和现场配置闭环</span>            <span><span class="tag idle">V1.1</span> 协议插件 SDK、独立安装与多工厂权限</span>          </div>        </div>      </div>      <div class="card">        <h3>协议能力矩阵 <span class="sub">设计稿数据</span></h3>        <div class="table-wrap">          <table>            <thead><tr><th>协议编码</th><th>名称</th><th>厂家/类型</th><th>默认端口</th><th>实现状态</th><th>可用</th><th>连接参数</th><th>数据类型</th><th>地址格式</th><th>落地版本</th><th>操作</th></tr></thead>            <tbody id="tb-protocols">              <tr><td><b>modbus-tcp</b></td><td>Modbus TCP</td><td>通用</td><td>502</td><td><span class="tag ok">已实现</span></td><td><span class="tag ok">启用</span></td><td>host, port, unitId</td><td>Bool / Int16 / UInt16 / Int32 / UInt32 / Float32</td><td>hr:0, ir:0, coil:0, di:0, 4xxxx</td><td>V0.2</td><td><button class="btn sm">查看</button></td></tr>              <tr><td><b>siemens-s7</b></td><td>Siemens S7</td><td>西门</td><td>102</td><td><span class="tag warn">POC</span></td><td><span class="tag info">模板可用</span></td><td>host, port, rack, slot</td><td>Bool / Int16 / UInt16 / Int32 / Float32</td><td>DB1.DBX0.0, DB1.DBW4, DB1.DBD8</td><td>V0.3</td><td><button class="btn sm">查看</button></td></tr>              <tr><td><b>omron-fins</b></td><td>Omron FINS</td><td>欧姆</td><td>9600</td><td><span class="tag warn">POC</span></td><td><span class="tag info">模板可用</span></td><td>host, port, sa1, da1</td><td>Bool / Int16 / UInt16 / Int32 / Float32</td><td>D100, CIO0.00, W10</td><td>V0.3</td><td><button class="btn sm">查看</button></td></tr>              <tr><td><b>mitsubishi-mc</b></td><td>Mitsubishi MC</td><td>三菱</td><td>5000</td><td><span class="tag idle">计划</span></td><td><span class="tag idle">禁用</span></td><td>host, port, network, station</td><td>Bool / Int16 / UInt16 / Int32 / Float32</td><td>D100, M100, X0, Y0</td><td>V1.1</td><td><button class="btn sm">查看</button></td></tr>              <tr><td><b>allen-bradley</b></td><td>Allen-Bradley EtherNet/IP</td><td>罗克韦尔</td><td>44818</td><td><span class="tag idle">计划</span></td><td><span class="tag idle">禁用</span></td><td>host, port, slot</td><td>Bool / Int16 / Int32 / Float32 / String</td><td>tag name / array index</td><td>V1.1</td><td><button class="btn sm">查看</button></td></tr>              <tr><td><b>keyence-mc</b></td><td>Keyence MC</td><td>基恩</td><td>5000</td><td><span class="tag idle">计划</span></td><td><span class="tag idle">禁用</span></td><td>host, port</td><td>Bool / Int16 / UInt16 / Int32 / Float32</td><td>DM100, MR0</td><td>V1.1</td><td><button class="btn sm">查看</button></td></tr>              <tr><td><b>none</b></td><td>模拟/空驱</td><td>测试</td><td>0</td><td><span class="tag ok">已实现</span></td><td><span class="tag ok">启用</span></td><td></td><td>示例</td><td>任意</td><td>V0.1</td><td><button class="btn sm">查看</button></td></tr>            </tbody>          </table>        </div>      </div>          <div class="grid cols-2" style="margin-top:14px">        <div class="card" id="protocol-detail">          <h3>协议详情 <span class="sub">选择矩阵中的协议查看</span></h3>          <div class="empty">点击协议行右侧“查看”，这里会展示连接参数、数据类型、地址格式、许可证和版本边界</div>        </div>        <div class="card" id="protocol-validator">          <h3>地址校验 <span class="sub">后端规则</span></h3>          <div class="empty">选择一个协议后，可输入点位地址和数据类型，调用后端校验接口确认是否符合该协议模板</div>        </div>      </div></section>    <!-- ============ 2. 边缘设备管理 ============ -->    <script id="protocol-detail-guard">
+(function(){
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  function tag(text, kind){ return '<span class="tag '+kind+'">'+esc(text)+'</span>'; }
+  function cellsOf(row){ return Array.prototype.slice.call(row ? row.children : []).map(function(td){ return (td.innerText || td.textContent || '').trim(); }); }
+  function renderFromRow(row){
+    var cells=cellsOf(row);
+    var code=cells[0] || '';
+    var name=cells[1] || code;
+    var vendor=cells[2] || '-';
+    var port=cells[3] || '-';
+    var status=cells[4] || '-';
+    var enabled=cells[5] || '-';
+    var params=cells[6] || '-';
+    var dataTypes=cells[7] || '-';
+    var formats=cells[8] || '-';
+    var version=cells[9] || '-';
+    var detail=document.getElementById('protocol-detail');
+    var validator=document.getElementById('protocol-validator');
+    if(!detail || !validator || !code) return false;
+    var statusKind = status.indexOf('已实现')>=0 ? 'ok' : status.indexOf('POC')>=0 ? 'warn' : 'idle';
+    detail.innerHTML = '<h3>'+esc(name)+' <span class="sub">'+esc(code)+'</span></h3>'+
+      '<div class="legend" style="margin-bottom:12px"><span>'+tag(status,statusKind)+'</span><span>'+tag(enabled,enabled.indexOf('启用')>=0 || enabled.indexOf('模板')>=0 ? 'ok' : 'idle')+'</span><span class="tag info">'+esc(version)+'</span></div>'+
+      '<div style="line-height:1.9;color:var(--ink-soft)">'+
+        '<div><b>协议编码：</b>'+esc(code)+'</div>'+
+        '<div><b>厂家/类型：</b>'+esc(vendor)+'</div>'+
+        '<div><b>默认端口：</b>'+esc(port)+'</div>'+
+        '<div><b>连接参数：</b>'+esc(params)+'</div>'+
+        '<div><b>数据类型：</b>'+esc(dataTypes)+'</div>'+
+        '<div><b>地址格式：</b>'+esc(formats)+'</div>'+
+        '<div><b>落地版本：</b>'+esc(version)+'</div>'+
+      '</div>'+
+      '<div class="legend" style="margin-top:12px"><span>如果需要查看 HSL 原生方法，请点击下方“胡工物联 HSL 厂商协议矩阵”的方法数量。</span></div>';
+    validator.innerHTML = '<h3>地址校验 <span class="sub">'+esc(code)+'</span></h3>'+
+      '<div class="row r2"><div class="field"><label>测试主机</label><input class="ipt" id="protocol-test-host" value="127.0.0.1"></div><div class="field"><label>端口</label><input class="ipt" id="protocol-test-port" value="'+esc(port)+'"></div></div>'+
+      '<div class="row r2" style="margin-top:14px"><div class="field"><label>点位地址/方法标识</label><input class="ipt" id="protocol-address" value="'+esc((formats.split(',')[0]||formats.split('/')[0]||'').trim())+'"><div class="hint">示例：'+esc(formats)+'</div></div><div class="field"><label>数据类型</label><input class="ipt" id="protocol-data-type" value="'+esc((dataTypes.split('/')[0]||'').trim())+'"></div></div>'+
+      '<div class="empty" id="protocol-check-result" style="margin-top:12px">已选择协议，可继续做连接测试/地址校验联调。</div>';
+    if(window.toast) window.toast('已打开协议详情：'+name);
+    detail.scrollIntoView({behavior:'smooth', block:'start'});
+    return true;
+  }
+  document.addEventListener('click', function(e){
+    var btn=e.target.closest && e.target.closest('#tb-protocols button');
+    if(!btn) return;
+    var row=btn.closest('tr');
+    if(!row) return;
+    e.preventDefault();
+    e.stopPropagation();
+    renderFromRow(row);
+  }, true);
+})();
+</script><script id="protocol-method-workbench-guard">
+(function(){
+  const state={code:null,methods:[],selected:''};
+  const DRAFT_KEY='edge.console.protocol.method.drafts.v1';
+  const CONFIG_KEY='edge.console.protocol.method.configs.v1';
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  function tag(text, kind){ return '<span class="tag '+kind+'">'+esc(text)+'</span>'; }
+  function aliasCodes(code){
+    if(code==='mitsubishi-mc') return ['mitsubishi-mc','melsec-mc'];
+    if(code==='melsec-mc') return ['melsec-mc','mitsubishi-mc'];
+    return [code];
+  }
+  function directionKind(method){
+    const v=String(method.direction||method.category||method.code||'').toLowerCase();
+    if(v.includes('read')) return ['读取','read','ok'];
+    if(v.includes('write')) return ['写入','write','warn'];
+    if(v.includes('parse') || v.includes('extract')) return ['解析','parse','info'];
+    return ['工具/其他','utility','idle'];
+  }
+  function ensurePanel(){
+    let panel=document.getElementById('protocol-method-workbench');
+    if(panel) return panel;
+    const validator=document.getElementById('protocol-validator');
+    const detail=document.getElementById('protocol-detail');
+    if(!validator && !detail) return null;
+    panel=document.createElement('div');
+    panel.id='protocol-method-workbench';
+    panel.className='card';
+    panel.style.marginTop='14px';
+    panel.innerHTML='<h3>封装方法 <span class="sub">选择方法 / 查看入参出参 / Dry-run</span></h3><div class="empty">请先点击协议能力矩阵中的“查看”。</div>';
+    (validator||detail).parentNode.insertBefore(panel,(validator||detail).nextSibling);
+    return panel;
+  }
+  async function fetchMethods(code){
+    const merged=[]; const seen=new Set();
+    for(const c of aliasCodes(code)){
+      try{
+        const r=await fetch('/api/protocols/'+encodeURIComponent(c)+'/methods');
+        if(!r.ok) continue;
+        const data=await r.json();
+        for(const m of (data.methods||[])){
+          const key=String(m.code||m.hslMethod||'').toLowerCase();
+          if(!key || seen.has(key)) continue;
+          seen.add(key);
+          merged.push(Object.assign({sourceProtocol:c},m));
+        }
+      }catch(_){ }
+    }
+    return merged;
+  }
+  function methodKey(m,i){ return String(m?.code || m?.hslMethod || i || ''); }
+  function optionLabel(m){
+    const d=directionKind(m)[0];
+    return (m.displayName||m.code||m.hslMethod||'未命名')+' · '+d;
+  }
+  function renderSelect(){
+    const panel=ensurePanel(); if(!panel) return;
+    const groups={read:[],write:[],parse:[],utility:[]};
+    state.methods.forEach((m,i)=>{ groups[directionKind(m)[1]].push([m,i]); });
+    const groupHtml=[['read','读取'],['write','写入'],['parse','解析'],['utility','工具/其他']].map(([key,label])=>{
+      if(!groups[key].length) return '';
+      return '<optgroup label="'+label+'">'+groups[key].map(([m,i])=>'<option value="'+esc(methodKey(m,i))+'">'+esc(optionLabel(m))+'</option>').join('')+'</optgroup>';
+    }).join('');
+    const counts='<span>'+tag('总数 '+state.methods.length,'info')+'</span><span>'+tag('读取 '+groups.read.length,'ok')+'</span><span>'+tag('写入 '+groups.write.length,'warn')+'</span><span>'+tag('解析 '+groups.parse.length,'info')+'</span><span>'+tag('工具 '+groups.utility.length,'idle')+'</span>';
+    panel.innerHTML='<h3>封装方法 <span class="sub">'+esc(state.code||'')+' / 可选方法</span></h3>'+
+      '<div class="legend" style="margin-bottom:12px">'+counts+'</div>'+
+      '<div class="row r3" style="margin-bottom:12px"><div class="field"><label>封装方法</label><select class="sel" id="protocol-method-choice">'+groupHtml+'</select></div><div class="field"><label>关键词</label><input class="ipt" id="protocol-method-keyword" placeholder="搜索方法名/说明"></div><div class="field"><label>操作</label><div style="display:flex;gap:8px"><button class="btn" id="protocol-method-sample-btn">生成示例</button><button class="btn" id="protocol-method-save-draft-btn">保存草稿</button><button class="btn" id="protocol-method-save-config-btn">生成配置</button><button class="btn primary" id="protocol-method-dryrun-btn">Dry-run 调用</button></div></div></div>'+
+      '<div id="protocol-method-detail"><div class="empty">请选择一个方法。</div></div><div id="protocol-method-drafts" style="margin-top:12px"></div><div id="protocol-method-configs" style="margin-top:12px"></div>'; 
+    const sel=document.getElementById('protocol-method-choice');
+    if(sel){ if(!state.selected && state.methods[0]) state.selected=methodKey(state.methods[0],0); sel.value=String(state.selected||methodKey(state.methods[0],0)); sel.addEventListener('change',()=>{state.selected=sel.value||''; renderSelected();}); }
+    const kw=document.getElementById('protocol-method-keyword');
+    if(kw){ kw.addEventListener('input',()=>filterMethods(kw.value)); }
+    const sample=document.getElementById('protocol-method-sample-btn');
+    if(sample){ sample.addEventListener('click',()=>renderSelected(true)); }
+    const saveDraft=document.getElementById('protocol-method-save-draft-btn');
+    if(saveDraft){ saveDraft.addEventListener('click',saveCurrentDraft); }
+    const saveConfig=document.getElementById('protocol-method-save-config-btn');
+    if(saveConfig){ saveConfig.addEventListener('click',saveCurrentConfig); }
+    const dry=document.getElementById('protocol-method-dryrun-btn');
+    if(dry){ dry.addEventListener('click',dryRunSelected); }
+    renderSelected();
+    renderDrafts();
+    renderConfigs();
+    refreshConfigsFromApi();
+  }
+  function filterMethods(keyword){
+    const kw=String(keyword||'').toLowerCase();
+    const sel=document.getElementById('protocol-method-choice'); if(!sel) return;
+    Array.from(sel.options).forEach(o=>{
+      const m=state.methods.find((item,idx)=>methodKey(item,idx)===o.value);
+      const hay=[m?.code,m?.displayName,m?.hslMethod,m?.direction,m?.category,m?.notes,m?.input,m?.output].join(' ').toLowerCase();
+      o.hidden=!!kw && !hay.includes(kw);
+    });
+  }
+  function currentMethod(){
+    const key=String(state.selected||'');
+    return state.methods.find((m,i)=>methodKey(m,i)===key) || state.methods[Number(state.selected)] || state.methods[0];
+  }
+  function cleanTemplateValue(v,fallback){
+    const text=String(v == null ? '' : v).trim();
+    if(!text) return fallback;
+    const badJoin=String.fromCharCode(39)+'+';
+    if(text.includes('htmlEscapeText(') || text.includes('$'+'{') || text.includes('?{') || text.includes(badJoin)) return fallback;
+    return text;
+  }
+  function protocolMethodDefaults(protocol, method){
+    const p=String(protocol||'').toLowerCase();
+    const m=String(method||'').toLowerCase();
+    const isBool=m.includes('bool') || m.includes('coil');
+    const isFloat=m.includes('float') || m.includes('single') || m.includes('double');
+    const isString=m.includes('string');
+    const dataType=isBool ? 'Bool' : isFloat ? 'Float32' : isString ? 'String' : 'UInt16';
+    const defaults={host:'127.0.0.1', port:'', address:'example', dataType, value:isBool?'true':(isString?'payload':'123')};
+    if(p==='modbus-tcp') return Object.assign(defaults,{port:1502,address:isBool?'coil:0':'hr:0'});
+    if(p==='siemens-s7') return Object.assign(defaults,{port:1102,address:isBool?'M0.0':(isFloat?'MD0':'M0')});
+    if(p==='omron-fins') return Object.assign(defaults,{port:9600,address:isBool?'CIO0.0':'D0'});
+    if(p==='mitsubishi-mc' || p==='melsec-mc') return Object.assign(defaults,{port:6000,address:isBool?'M0':'D0'});
+    if(p==='keyence-mc') return Object.assign(defaults,{port:7000,address:isBool?'M0':'DM0'});
+    if(p==='panasonic-mc') return Object.assign(defaults,{port:6000,address:isBool?'X0':'DT0'});
+    if(p==='allen-bradley') return Object.assign(defaults,{port:44818,address:isBool?'MyBoolTag':'MyTag'});
+    if(p==='hugong-iot') return Object.assign(defaults,{port:443,address:'property:temperature',dataType:'Json'});
+    return defaults;
+  }
+  function buildBody(m){
+    const defaults=protocolMethodDefaults(state.code || m?.sourceProtocol, m?.code || m?.hslMethod);
+    const sample=m?.sampleRequest || {};
+    const host=cleanTemplateValue(document.getElementById('protocol-test-host')?.value, sample.host || defaults.host);
+    const portValue=cleanTemplateValue(document.getElementById('protocol-test-port')?.value, sample.port || defaults.port || '');
+    const address=cleanTemplateValue(document.getElementById('protocol-address')?.value, sample.address || defaults.address);
+    const dtEl=document.getElementById('protocol-data-type');
+    const dataType=dtEl?.value || sample.dataType || defaults.dataType || 'String';
+    const val=document.getElementById('protocol-method-value')?.value || sample.value || defaults.value || 'payload';
+    const body={ method:m?.code || m?.hslMethod || '', dryRun:true, host, address, dataType, value:val, parameters:{} };
+    const port=Number(portValue); if(Number.isFinite(port) && port>0) body.port=port;
+    return body;
+  }
+  function renderSelected(forceSample){
+    const m=currentMethod();
+    const box=document.getElementById('protocol-method-detail'); if(!box) return;
+    if(!m){ box.innerHTML='<div class="empty">该协议暂无可选方法。</div>'; return; }
+    const [label,,kind]=directionKind(m);
+    const body=buildBody(m);
+    const req=JSON.stringify(body,null,2);
+    const resp=JSON.stringify(m.sampleResponse || { success:true, method:m.code, dryRun:true, message:'本地 dry-run 示例' },null,2);
+    box.innerHTML='<div class="grid cols-2" style="margin-bottom:12px"><div class="card" style="box-shadow:none"><h3>'+esc(m.displayName||m.code)+' <span class="sub">'+esc(m.code||'')+'</span></h3><div class="legend"><span>'+tag(label,kind)+'</span><span>'+tag(m.category||'未分类','info')+'</span><span>'+tag(m.sourceProtocol||state.code,'idle')+'</span></div><div style="line-height:1.9;color:var(--ink-soft);margin-top:8px"><div><b>HSL 方法：</b>'+esc(m.hslMethod||'-')+'</div><div><b>输入：</b>'+esc(m.input||'-')+'</div><div><b>输出：</b>'+esc(m.output||'-')+'</div><div><b>说明：</b>'+esc(m.notes||'-')+'</div></div><div class="field" style="margin-top:12px"><label>写入/调用值</label><input class="ipt" id="protocol-method-value" value="'+esc(body.value)+'" placeholder="payload / 1 / true / 3.14"></div></div><div class="card" style="box-shadow:none"><h3>调用结果 <span class="sub">Dry-run</span></h3><div id="protocol-method-result" class="empty">等待调用</div></div></div><div class="grid cols-2"><div class="field"><label>示例请求 JSON</label><textarea class="ipt" id="protocol-method-request" rows="9">'+esc(req)+'</textarea></div><div class="field"><label>示例响应 JSON</label><textarea class="ipt" id="protocol-method-response" rows="9" readonly>'+esc(resp)+'</textarea></div></div>';
+  }
+  function readDrafts(){
+    try{ return JSON.parse(localStorage.getItem(DRAFT_KEY)||'[]').filter(Boolean); }catch(_){ return []; }
+  }
+  function writeDrafts(list){ localStorage.setItem(DRAFT_KEY, JSON.stringify(list.slice(0,30))); }
+  function requestBodyFromEditor(m){
+    const req=document.getElementById('protocol-method-request');
+    if(req?.value.trim()){
+      try{ return JSON.parse(req.value); }catch(_){ }
+    }
+    return buildBody(m);
+  }
+  function saveCurrentDraft(){
+    const m=currentMethod(); if(!m) return;
+    const request=requestBodyFromEditor(m);
+    const draft={
+      id:String(Date.now()),
+      protocol:state.code || m.sourceProtocol || '',
+      method:m.code || m.hslMethod || '',
+      displayName:m.displayName || m.code || m.hslMethod || '',
+      direction:directionKind(m)[0],
+      address:request.address || '',
+      dataType:request.dataType || '',
+      request,
+      createdAt:new Date().toLocaleString('zh-CN', {hour12:false})
+    };
+    const list=readDrafts().filter(x=>!(x.protocol===draft.protocol && x.method===draft.method && x.address===draft.address));
+    list.unshift(draft);
+    writeDrafts(list);
+    renderDrafts();
+    const result=document.getElementById('protocol-method-result');
+    if(result) result.innerHTML=tag('草稿已保存','ok')+' '+esc(draft.protocol+' / '+draft.method);
+  }
+  function renderDrafts(){
+    const box=document.getElementById('protocol-method-drafts'); if(!box) return;
+    const list=readDrafts();
+    if(!list.length){ box.innerHTML='<div class="empty">暂无封装草稿。选择方法后可保存为本地草稿，后续接保存接口。</div>'; return; }
+    const rows=list.slice(0,8).map(d=>'<tr><td><b>'+esc(d.protocol)+'</b><div class="muted">'+esc(d.createdAt||'')+'</div></td><td>'+esc(d.displayName||d.method)+'<div class="muted">'+esc(d.method||'')+'</div></td><td>'+esc(d.direction||'-')+'</td><td>'+esc(d.address||'-')+'</td><td>'+esc(d.dataType||'-')+'</td><td><button class="btn sm" data-draft-restore="'+esc(d.id)+'">恢复</button> <button class="btn sm" data-draft-promote="'+esc(d.id)+'">转正式</button> <button class="btn sm" data-draft-delete="'+esc(d.id)+'">删除</button></td></tr>').join('');
+    box.innerHTML='<h3>封装草稿 <span class="sub">本地暂存 / 待后端保存接口</span></h3><table><thead><tr><th>协议</th><th>方法</th><th>方向</th><th>地址</th><th>类型</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+  async function restoreDraft(id){
+    const draft=readDrafts().find(x=>x.id===id); if(!draft) return;
+    await openWorkbenchMethod(draft.protocol,draft.method);
+    const req=document.getElementById('protocol-method-request');
+    if(req) req.value=JSON.stringify(draft.request||{},null,2);
+    const result=document.getElementById('protocol-method-result');
+    if(result) result.innerHTML=tag('草稿已恢复','info')+' '+esc(draft.protocol+' / '+draft.method);
+  }
+  function deleteDraft(id){
+    writeDrafts(readDrafts().filter(x=>x.id!==id));
+    renderDrafts();
+  }
+  function readConfigs(){
+    try{ return JSON.parse(localStorage.getItem(CONFIG_KEY)||'[]').filter(Boolean); }catch(_){ return []; }
+  }
+  function writeConfigs(list){ localStorage.setItem(CONFIG_KEY, JSON.stringify(list.slice(0,80))); }
+  function parseConfigRequest(config){
+    if(config?.request) return config.request;
+    if(config?.requestJson){ try{ return JSON.parse(config.requestJson); }catch(_){ return {}; } }
+    return {};
+  }
+  function normalizeConfig(config){
+    const request=parseConfigRequest(config);
+    return {
+      id:config.id || config.configId || ('cfg_'+Date.now()),
+      protocol:config.protocol || '',
+      method:config.method || request.method || '',
+      displayName:config.displayName || config.method || request.method || '',
+      direction:config.direction || '',
+      address:config.address || request.address || '',
+      dataType:config.dataType || request.dataType || '',
+      host:config.host || request.host || '',
+      port:config.port || request.port || '',
+      enabled:config.enabled !== false,
+      request,
+      requestJson:config.requestJson || JSON.stringify(request),
+      sourceDraftId:config.sourceDraftId || '',
+      createdAt:config.createdAt || config.createdAtUtc || '',
+      updatedAt:config.updatedAt || config.updatedAtUtc || ''
+    };
+  }
+  async function refreshConfigsFromApi(){
+    try{
+      const r=await fetch('/api/protocol-method-configs');
+      if(!r.ok) return;
+      const list=(await r.json()).map(normalizeConfig);
+      writeConfigs(list);
+      renderConfigs();
+    }catch(_){ }
+  }
+  function configFromPayload(payload, sourceDraftId){
+    const request=payload.request || {};
+    const method=payload.method || request.method || '';
+    const protocol=payload.protocol || state.code || '';
+    return applyProtocolRuntimeDefaults({
+      id:payload.configId || payload.id || ('cfg_'+Date.now()+'_'+Math.random().toString(16).slice(2,6)),
+      protocol,
+      method,
+      displayName:payload.displayName || method,
+      direction:payload.direction || '',
+      address:request.address || payload.address || '',
+      dataType:request.dataType || payload.dataType || '',
+      host:request.host || payload.host || '127.0.0.1',
+      port:request.port || payload.port || '',
+      enabled:payload.enabled !== false,
+      request:Object.assign({}, request, { method }),
+      sourceDraftId:sourceDraftId || payload.sourceDraftId || '',
+      createdAt:payload.createdAt || new Date().toLocaleString('zh-CN', {hour12:false}),
+      updatedAt:new Date().toLocaleString('zh-CN', {hour12:false})
+    });
+  }
+  function isModbusTcpConfig(config){
+    return String(config?.protocol || '').toLowerCase() === 'modbus-tcp';
+  }
+  function isAutoDefaultAddress(address){
+    const v=String(address||'').trim().toLowerCase();
+    return !v || v==='example';
+  }
+  function applyProtocolRuntimeDefaults(config){
+    const protocol=String(config?.protocol || '').toLowerCase();
+    if(!protocol) return config;
+    const method=config.method || config.request?.method || '';
+    const defaults=protocolMethodDefaults(protocol, method);
+    const address=String(config.address || config.request?.address || '').trim();
+    const dataType=String(config.dataType || config.request?.dataType || '').trim();
+    const request=Object.assign({}, config.request || {});
+    const next=Object.assign({}, config);
+    next.host=String(config.host || request.host || defaults.host || '127.0.0.1').trim() || '127.0.0.1';
+    next.port=Number(config.port || request.port || defaults.port || 0) || null;
+    next.address=isAutoDefaultAddress(address) ? defaults.address : address;
+    next.dataType=(!dataType || dataType.toLowerCase()==='string' || isAutoDefaultAddress(address)) ? defaults.dataType : dataType;
+    next.request=Object.assign(request, { method:config.method || request.method || '', host:next.host, address:next.address, dataType:next.dataType });
+    if(next.port) next.request.port=next.port;
+    if(request.value == null) next.request.value=defaults.value;
+    return next;
+  }
+  function upsertConfigLocal(config){
+    const list=readConfigs().filter(x=>!(x.protocol===config.protocol && x.method===config.method && x.address===config.address));
+    list.unshift(config);
+    writeConfigs(list);
+    renderConfigs();
+    return config;
+  }
+  async function upsertConfig(config){
+    config=applyProtocolRuntimeDefaults(config);
+    const payload={
+      protocol:config.protocol,
+      method:config.method,
+      displayName:config.displayName,
+      direction:config.direction,
+      address:config.address || '',
+      dataType:config.dataType || 'String',
+      host:config.host || config.request?.host || null,
+      port:config.port ? Number(config.port) : (config.request?.port || null),
+      enabled:config.enabled !== false,
+      request:config.request || {},
+      sourceDraftId:config.sourceDraftId || null
+    };
+    try{
+      const r=await fetch('/api/console/protocol-method-configs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(!r.ok) throw new Error((await r.text()) || r.statusText);
+      const saved=normalizeConfig(await r.json());
+      upsertConfigLocal(saved);
+      return saved;
+    }catch(_){
+      return upsertConfigLocal(config);
+    }
+  }
+  async function saveCurrentConfig(){
+    const m=currentMethod(); if(!m) return;
+    const request=requestBodyFromEditor(m);
+    const config=await upsertConfig(configFromPayload({
+      protocol:state.code || m.sourceProtocol || '',
+      method:m.code || m.hslMethod || '',
+      displayName:m.displayName || m.code || m.hslMethod || '',
+      direction:directionKind(m)[0],
+      address:request.address || '',
+      dataType:request.dataType || '',
+      request
+    }));
+    const result=document.getElementById('protocol-method-result');
+    if(result) result.innerHTML=tag('正式配置已生成','ok')+' '+esc(config.protocol+' / '+config.method+' / '+(config.address||'-'));
+  }
+  async function promoteDraft(id){
+    const draft=readDrafts().find(x=>x.id===id); if(!draft) return;
+    const config=await upsertConfig(configFromPayload(draft,id));
+    const result=document.getElementById('protocol-method-result');
+    if(result) result.innerHTML=tag('草稿已转正式配置','ok')+' '+esc(config.protocol+' / '+config.method);
+  }
+  function renderConfigs(){
+    const box=document.getElementById('protocol-method-configs'); if(!box) return;
+    const list=readConfigs();
+    if(!list.length){ box.innerHTML='<div class="empty">暂无正式封装配置。可从草稿“转正式”，或直接点击“生成配置”。</div>'; return; }
+    const enabledCount=list.filter(x=>x.enabled!==false).length;
+    const rows=list.slice(0,12).map(c=>{
+      const stateTag=c.enabled!==false ? tag('启用','ok') : tag('停用','idle');
+      const toggle=c.enabled!==false ? '停用' : '启用';
+      return '<tr><td><b>'+esc(c.protocol)+'</b><div class="muted">'+esc(c.updatedAt||c.createdAt||'')+'</div></td><td>'+esc(c.displayName||c.method)+'<div class="muted">'+esc(c.method||'')+'</div></td><td>'+stateTag+'</td><td>'+esc(c.address||'-')+'</td><td>'+esc(c.dataType||'-')+'</td><td>'+esc((c.host||'-')+(c.port?':'+c.port:''))+'</td><td><button class="btn sm" data-config-toggle="'+esc(c.id)+'">'+toggle+'</button> <button class="btn sm" data-config-bind="'+esc(c.id)+'">绑定点位</button> <button class="btn sm" data-config-restore="'+esc(c.id)+'">恢复</button> <button class="btn sm" data-config-delete="'+esc(c.id)+'">删除</button></td></tr>';
+    }).join('');
+    box.innerHTML='<h3>正式封装配置 <span class="sub">'+enabledCount+' 启用 / '+list.length+' 总数 / 本地配置台</span></h3><table><thead><tr><th>协议</th><th>方法</th><th>状态</th><th>地址</th><th>类型</th><th>连接</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+  async function restoreConfig(id){
+    const config=readConfigs().find(x=>x.id===id); if(!config) return;
+    await openWorkbenchMethod(config.protocol,config.method);
+    const req=document.getElementById('protocol-method-request');
+    if(req) req.value=JSON.stringify(config.request||{},null,2);
+    const result=document.getElementById('protocol-method-result');
+    if(result) result.innerHTML=tag('配置已恢复','info')+' '+esc(config.protocol+' / '+config.method);
+  }
+  async function toggleConfig(id){
+    const current=readConfigs().find(x=>x.id===id);
+    const nextEnabled=current?.enabled===false;
+    try{
+      const r=await fetch('/api/console/protocol-method-configs/'+encodeURIComponent(id)+'/enabled',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:nextEnabled})});
+      if(!r.ok) throw new Error(await r.text());
+      const saved=normalizeConfig(await r.json());
+      upsertConfigLocal(saved);
+      return;
+    }catch(_){ }
+    const list=readConfigs().map(x=>x.id===id ? Object.assign({},x,{enabled:nextEnabled,updatedAt:new Date().toLocaleString('zh-CN',{hour12:false})}) : x);
+    writeConfigs(list);
+    renderConfigs();
+  }
+  async function bindConfigToPoint(id){
+    let config=readConfigs().find(x=>x.id===id);
+    const result=document.getElementById('protocol-method-result');
+    try{
+      if(config){
+        const normalized=applyProtocolRuntimeDefaults(config);
+        if(JSON.stringify(normalized)!==JSON.stringify(config)){
+          if(result) result.innerHTML=tag('已自动修正协议参数','info')+' '+esc((normalized.host||'')+':'+(normalized.port||'')+' / '+normalized.address+' / '+normalized.dataType);
+          config=await upsertConfig(normalized);
+          id=config.id;
+        }
+      }
+      const bindBody={scanIntervalMs:1000,enabled:true};
+      if(config?.host) bindBody.host=config.host;
+      if(config?.port) bindBody.port=Number(config.port);
+      const r=await fetch('/api/console/protocol-method-configs/'+encodeURIComponent(id)+'/bind-point',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(bindBody)});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.error || r.statusText);
+      const msg='设备 '+(data.device?.code||'-')+' / 点位 '+(data.point?.code||'-')+(data.deviceCreated?' · 新建设备':' · 复用设备')+(data.pointCreated?' · 新建点位':' · 复用点位');
+      renderBoundRuntimeActions(data,msg);
+      await refreshDevicesAfterBinding();
+    }catch(e){
+      if(result) result.innerHTML=tag('绑定失败','bad')+' '+esc(e.message || e);
+      if(!config) return;
+    }
+  }
+  function renderBoundRuntimeActions(data,msg){
+    const result=document.getElementById('protocol-method-result'); if(!result) return;
+    const device=data?.device||{};
+    const point=data?.point||{};
+    const protocol=String(data?.config?.protocol || device.protocol || '').toLowerCase();
+    const simulator=protocolSimulatorInfo(protocol);
+    const simulatorButtons=simulator ? '<button class="btn" data-protocol-simulator-start="'+esc(protocol)+'">启动 '+esc(simulator.name)+' 模拟器</button><button class="btn" data-protocol-simulator-status="'+esc(protocol)+'">模拟器状态</button><button class="btn" data-protocol-simulator-stop="'+esc(protocol)+'">停止模拟器</button>' : '';
+    result.innerHTML=tag('绑定成功','ok')+' '+esc(msg)+
+      '<div class="card" style="box-shadow:none;margin-top:12px;text-align:left">'+
+      '<h3>运行态操作 <span class="sub">设备点位已生成，可进入采集链路</span></h3>'+
+      '<div class="legend"><span>'+tag('设备 '+(device.code||'-'),'info')+'</span><span>'+tag('点位 '+(point.code||'-'),'ok')+'</span><span>'+tag(point.address||'-','idle')+'</span></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+      simulatorButtons+
+      '<button class="btn primary" data-bound-start="'+esc(device.id||'')+'">启动采集器</button>'+
+      '<button class="btn" data-bound-stop="'+esc(device.id||'')+'">停止采集器</button>'+
+      '<button class="btn" data-bound-latest="'+esc(device.id||'')+'" data-bound-code="'+esc(device.code||'')+'">查看最新值</button>'+
+      '<button class="btn" data-open-collect="'+esc(device.id||'')+'">打开采集监控</button>'+
+      '</div><div id="protocol-runtime-result" class="empty" style="margin-top:12px">等待运行态操作。</div></div>';
+  }
+  function runtimeBox(){ return document.getElementById('protocol-runtime-result') || document.getElementById('protocol-method-result'); }
+  function protocolSimulatorInfo(protocol){
+    const p=String(protocol||'').toLowerCase();
+    if(p==='modbus-tcp') return {name:'Modbus', port:1502};
+    if(p==='siemens-s7') return {name:'Siemens S7', port:1102};
+    return null;
+  }
+  async function refreshProtocolSimulatorStatus(protocol){
+    const box=runtimeBox(); const sim=protocolSimulatorInfo(protocol); if(!sim) return;
+    try{
+      const data=await fetch('/api/simulators/'+encodeURIComponent(protocol)).then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));
+      if(box) box.innerHTML=tag(data.running?'模拟器运行中':'模拟器未运行',data.running?'ok':'idle')+' '+esc((data.host||'127.0.0.1')+':'+(data.port||sim.port))+(data.pid?' · PID '+esc(data.pid):'');
+      return data;
+    }catch(e){ if(box) box.innerHTML=tag('模拟器状态失败','bad')+' '+esc(e.message||e); }
+  }
+  async function startProtocolSimulator(protocol){
+    const box=runtimeBox(); const sim=protocolSimulatorInfo(protocol); if(!sim) return;
+    if(box) box.innerHTML=tag('正在启动模拟器...','info');
+    try{
+      const r=await fetch('/api/console/simulators/'+encodeURIComponent(protocol)+'/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({port:sim.port})});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.error || r.statusText);
+      if(box) box.innerHTML=tag('模拟器已启动','ok')+' '+esc((data.host||'127.0.0.1')+':'+(data.port||sim.port))+(data.pid?' · PID '+esc(data.pid):'');
+    }catch(e){ if(box) box.innerHTML=tag('模拟器启动失败','bad')+' '+esc(e.message||e); }
+  }
+  async function stopProtocolSimulator(protocol){
+    const box=runtimeBox(); const sim=protocolSimulatorInfo(protocol); if(!sim) return;
+    try{
+      const r=await fetch('/api/console/simulators/'+encodeURIComponent(protocol)+'/stop',{method:'POST'});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.error || r.statusText);
+      if(box) box.innerHTML=tag('模拟器已停止','idle')+' '+esc((data.host||'127.0.0.1')+':'+(data.port||sim.port));
+    }catch(e){ if(box) box.innerHTML=tag('模拟器停止失败','bad')+' '+esc(e.message||e); }
+  }
+  async function startBoundDevice(id){
+    const box=runtimeBox(); if(!id){ if(box) box.innerHTML=tag('启动失败','bad')+' 缺少设备 ID'; return; }
+    if(box) box.innerHTML=tag('启动中...','info');
+    try{
+      const r=await fetch('/api/collectors/'+encodeURIComponent(id)+'/start',{method:'POST'});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.error || r.statusText);
+      if(box) box.innerHTML=tag('采集器已启动','ok')+' 状态：'+esc(data.state||'running');
+      await refreshRuntimePanels(id);
+    }catch(e){ if(box) box.innerHTML=tag('启动失败','bad')+' '+esc(e.message||e); }
+  }
+  async function stopBoundDevice(id){
+    const box=runtimeBox(); if(!id) return;
+    try{
+      const r=await fetch('/api/collectors/'+encodeURIComponent(id)+'/stop',{method:'POST'});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.error || r.statusText);
+      if(box) box.innerHTML=tag('采集器已停止','idle')+' 状态：'+esc(data.state||'stopped');
+      await refreshRuntimePanels(id);
+    }catch(e){ if(box) box.innerHTML=tag('停止失败','bad')+' '+esc(e.message||e); }
+  }
+  async function latestBoundDevice(id,code){
+    const box=runtimeBox(); if(!id) return;
+    try{
+      const rows=await fetch('/api/devices/'+encodeURIComponent(id)+'/latest').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));
+      if(!rows.length){ if(box) box.innerHTML=tag('暂无最新值','warn')+' 请先启动采集器，或确认 PLC/模拟器可连接。'; return; }
+      const table='<table><thead><tr><th>点位</th><th>地址</th><th>类型</th><th>值</th><th>质量</th><th>时间</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.pointCode)+'</b></td><td>'+esc(x.address)+'</td><td>'+esc(x.dataType)+'</td><td><b>'+esc(x.value)+'</b></td><td>'+esc(x.quality)+'</td><td>'+esc(x.eventTimeUtc)+'</td></tr>').join('')+'</tbody></table>';
+      if(box) box.innerHTML=tag('最新值','ok')+' '+esc(code||'')+table;
+      await refreshRuntimePanels(id);
+    }catch(e){ if(box) box.innerHTML=tag('最新值失败','bad')+' '+esc(e.message||e); }
+  }
+  async function openCollectPage(id){
+    if(typeof window.switchPage==='function') window.switchPage('collect');
+    location.hash='#collect';
+    await refreshRuntimePanels(id);
+  }
+  async function refreshRuntimePanels(id){
+    try{ if(typeof window.loadCollectors==='function') await window.loadCollectors(); }catch(_){ }
+    try{ if(id && typeof window.loadLatest==='function') await window.loadLatest(id); }catch(_){ }
+    try{ if(typeof window.loadMqtt==='function') await window.loadMqtt(); }catch(_){ }
+    try{ if(typeof window.loadOutbox==='function') await window.loadOutbox(); }catch(_){ }
+  }
+  async function refreshDevicesAfterBinding(){
+    try{
+      if(typeof window.loadDevices==='function') await window.loadDevices();
+      if(typeof window.renderDevices==='function') window.renderDevices();
+    }catch(_){ }
+  }
+  async function deleteConfig(id){
+    try{ await fetch('/api/console/protocol-method-configs/'+encodeURIComponent(id),{method:'DELETE'}); }catch(_){ }
+    writeConfigs(readConfigs().filter(x=>x.id!==id));
+    renderConfigs();
+  }
+  async function dryRunSelected(){
+    const m=currentMethod(); if(!m) return;
+    const result=document.getElementById('protocol-method-result');
+    const req=document.getElementById('protocol-method-request');
+    let body=buildBody(m);
+    try{ if(req?.value.trim()) body=JSON.parse(req.value); }catch(e){ if(result) result.innerHTML=tag('请求 JSON 无效','bad')+' '+esc(e.message); return; }
+    if(result) result.innerHTML=tag('调用中...','info');
+    try{
+      const invokeCode = state.code || m.sourceProtocol;
+      const r=await fetch('/api/protocols/'+encodeURIComponent(invokeCode)+'/invoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data=await r.json().catch(()=>({error:r.statusText}));
+      if(!r.ok) throw new Error(data.error || r.statusText);
+      if(result) result.innerHTML=tag('Dry-run 成功','ok')+' <pre style="white-space:pre-wrap;text-align:left">'+esc(JSON.stringify(data,null,2))+'</pre>';
+      const resp=document.getElementById('protocol-method-response'); if(resp) resp.value=JSON.stringify(data,null,2);
+    }catch(e){ if(result) result.innerHTML=tag('Dry-run 失败','bad')+' '+esc(e.message); }
+  }
+  async function openWorkbench(code){
+    state.code=code; state.methods=[]; state.selected='';
+    const panel=ensurePanel(); if(panel) panel.innerHTML='<h3>封装方法 <span class="sub">'+esc(code)+'</span></h3><div class="empty">正在加载方法清单...</div>';
+    state.methods=await fetchMethods(code);
+    renderSelect();
+  }
+  document.addEventListener('click', function(e){
+    const restoreBtn=e.target.closest && e.target.closest('[data-draft-restore]');
+    if(restoreBtn){ e.preventDefault(); restoreDraft(restoreBtn.dataset.draftRestore); return; }
+    const promoteBtn=e.target.closest && e.target.closest('[data-draft-promote]');
+    if(promoteBtn){ e.preventDefault(); promoteDraft(promoteBtn.dataset.draftPromote); return; }
+    const configToggle=e.target.closest && e.target.closest('[data-config-toggle]');
+    if(configToggle){ e.preventDefault(); toggleConfig(configToggle.dataset.configToggle); return; }
+    const configRestore=e.target.closest && e.target.closest('[data-config-restore]');
+    if(configRestore){ e.preventDefault(); restoreConfig(configRestore.dataset.configRestore); return; }
+    const configBind=e.target.closest && e.target.closest('[data-config-bind]');
+    if(configBind){ e.preventDefault(); bindConfigToPoint(configBind.dataset.configBind); return; }
+    const simulatorStart=e.target.closest && e.target.closest('[data-protocol-simulator-start]');
+    if(simulatorStart){ e.preventDefault(); startProtocolSimulator(simulatorStart.dataset.protocolSimulatorStart); return; }
+    const simulatorStatus=e.target.closest && e.target.closest('[data-protocol-simulator-status]');
+    if(simulatorStatus){ e.preventDefault(); refreshProtocolSimulatorStatus(simulatorStatus.dataset.protocolSimulatorStatus); return; }
+    const simulatorStop=e.target.closest && e.target.closest('[data-protocol-simulator-stop]');
+    if(simulatorStop){ e.preventDefault(); stopProtocolSimulator(simulatorStop.dataset.protocolSimulatorStop); return; }
+    const boundStart=e.target.closest && e.target.closest('[data-bound-start]');
+    if(boundStart){ e.preventDefault(); startBoundDevice(boundStart.dataset.boundStart); return; }
+    const boundStop=e.target.closest && e.target.closest('[data-bound-stop]');
+    if(boundStop){ e.preventDefault(); stopBoundDevice(boundStop.dataset.boundStop); return; }
+    const boundLatest=e.target.closest && e.target.closest('[data-bound-latest]');
+    if(boundLatest){ e.preventDefault(); latestBoundDevice(boundLatest.dataset.boundLatest,boundLatest.dataset.boundCode); return; }
+    const openCollect=e.target.closest && e.target.closest('[data-open-collect]');
+    if(openCollect){ e.preventDefault(); openCollectPage(openCollect.dataset.openCollect); return; }
+    const configDelete=e.target.closest && e.target.closest('[data-config-delete]');
+    if(configDelete){ e.preventDefault(); deleteConfig(configDelete.dataset.configDelete); return; }
+    const deleteBtn=e.target.closest && e.target.closest('[data-draft-delete]');
+    if(deleteBtn){ e.preventDefault(); deleteDraft(deleteBtn.dataset.draftDelete); return; }
+    const hslBtn=e.target.closest && e.target.closest('#tb-hsl-methods button[data-hsl-method-code]');
+    if(hslBtn){
+      const code=hslBtn.dataset.hslProtocolCode || (window.hslMethodState?.protocol?.code);
+      const method=hslBtn.dataset.hslMethodCode;
+      if(code && method){ e.preventDefault(); setTimeout(()=>openWorkbenchMethod(code,method),0); }
+      return;
+    }
+    const btn=e.target.closest && e.target.closest('#tb-protocols button');
+    if(!btn) return;
+    const row=btn.closest('tr');
+    const code=btn.dataset.protocolCode || row?.querySelector('td b')?.textContent?.trim();
+    if(!code) return;
+    setTimeout(()=>openWorkbench(code),120);
+  }, true);
+  async function openWorkbenchMethod(code, methodCode){
+    await openWorkbench(code);
+    const key=String(methodCode||'').toLowerCase();
+    const idx=state.methods.findIndex(m=>String(m.code||m.hslMethod||'').toLowerCase()===key || String(m.hslMethod||'').toLowerCase()===key);
+    if(idx>=0){
+      state.selected=methodKey(state.methods[idx],idx);
+      const sel=document.getElementById('protocol-method-choice');
+      if(sel) sel.value=state.selected;
+      renderSelected();
+    }
+    const panel=ensurePanel();
+    if(panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  window.openProtocolMethodWorkbench=openWorkbench;
+  window.openProtocolMethodWorkbenchMethod=openWorkbenchMethod;
+})();
+</script><script id="hsl-matrix-standalone-guard">
+(function(){
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function tag(text,kind){ return '<span class="tag '+kind+'">'+esc(text)+'</span>'; }
+  function statusTag(v){ if(v==='implemented') return tag('已实现','ok'); if(v==='poc') return tag('POC','warn'); if(v==='connection-poc') return tag('连接 POC','warn'); return tag('待开发','idle'); }
+  function directionTag(v){ const s=String(v||'').toLowerCase(); if(s.includes('read')) return tag('读取','ok'); if(s.includes('write')) return tag('写入','warn'); if(s.includes('parse')||s.includes('extract')) return tag('解析','info'); return tag('工具','idle'); }
+  function encapsulationTag(v){ if(v==='local-adapter-implemented') return tag('已封装适配器','ok'); if(v==='local-adapter-poc') return tag('封装 POC','warn'); if(v==='local-methods-captured') return tag('已整理本地方法','info'); return tag('未整理','idle'); }
+  function ensureMatrixPanel(){
+    let panel=document.getElementById('hsl-protocol-matrix-panel');
+    if(panel) return panel;
+    const page=document.getElementById('page-protocols'); if(!page) return null;
+    panel=document.createElement('div'); panel.id='hsl-protocol-matrix-panel'; panel.className='card'; panel.style.marginTop='14px';
+    panel.innerHTML='<h3>胡工物联 HSL 厂商协议矩阵 <span class="sub">本地方法库 / 封装状态 / 开发状态</span></h3><div class="grid cols-4" style="margin-bottom:14px"><div class="kpi"><div class="label">HSL 协议</div><div class="value" id="hsl-matrix-total">--</div><div class="delta"><span class="tag info">来自 hsl-native-methods.json</span></div></div><div class="kpi"><div class="label">已整理本地方法</div><div class="value" id="hsl-matrix-captured">--</div><div class="delta"><span class="tag ok">可用于方法查看与映射</span></div></div><div class="kpi"><div class="label">已实现</div><div class="value" id="hsl-matrix-implemented">--</div><div class="delta"><span class="tag ok">可执行读写</span></div></div><div class="kpi"><div class="label">POC / 待开发</div><div class="value" id="hsl-matrix-poc">--</div><div class="delta"><span class="tag warn">现场联调推进</span></div></div></div><div class="table-wrap compact" style="max-height:360px"><table><thead><tr><th>协议编码</th><th>厂商/协议</th><th>HSL 类</th><th>原生方法</th><th>本地封装</th><th>开发状态</th><th>适配器</th><th>版本</th><th>说明</th></tr></thead><tbody id="tb-hsl-protocol-matrix"><tr><td colspan="9">正在加载...</td></tr></tbody></table></div>';
+    const host=document.getElementById('tb-protocols')?.closest('.card');
+    if(host?.parentNode) host.parentNode.insertBefore(panel,host.nextSibling); else page.appendChild(panel);
+    return panel;
+  }
+  function ensureMethodPanel(){
+    let panel=document.getElementById('hsl-method-detail-panel');
+    if(panel) return panel;
+    const matrix=ensureMatrixPanel(); const page=document.getElementById('page-protocols'); if(!page) return null;
+    panel=document.createElement('div'); panel.id='hsl-method-detail-panel'; panel.className='card'; panel.style.marginTop='14px';
+    panel.innerHTML='<h3 id="hsl-method-title">HSL 方法清单 <span class="sub">点击上方协议的方法数查看</span></h3><div class="grid cols-4" style="margin-bottom:14px"><div class="kpi"><div class="label">方法总数</div><div class="value" id="hsl-method-total">--</div><div class="delta"><span class="tag info" id="hsl-method-protocol">未选择协议</span></div></div><div class="kpi"><div class="label">读取方法</div><div class="value" id="hsl-method-read">--</div><div class="delta"><span class="tag ok">Read / ReadAsync</span></div></div><div class="kpi"><div class="label">写入方法</div><div class="value" id="hsl-method-write">--</div><div class="delta"><span class="tag warn">Write / WriteAsync</span></div></div><div class="kpi"><div class="label">解析/工具</div><div class="value" id="hsl-method-util">--</div><div class="delta"><span class="tag idle">Parse / Utility</span></div></div></div><div class="table-wrap compact" style="max-height:420px"><table><thead><tr><th>方法</th><th>方向</th><th>分类</th><th>输入</th><th>输出</th><th>HSL 方法</th><th>说明</th><th>操作</th></tr></thead><tbody id="tb-hsl-methods"><tr><td colspan="8">请选择一个 HSL 协议。</td></tr></tbody></table></div>';
+    if(matrix?.parentNode) matrix.parentNode.insertBefore(panel,matrix.nextSibling); else page.appendChild(panel);
+    return panel;
+  }
+  function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+  async function loadMatrix(){
+    ensureMatrixPanel(); ensureMethodPanel();
+    const tb=document.getElementById('tb-hsl-protocol-matrix'); if(!tb) return;
+    try{
+      const data=await fetch('/api/protocols/hsl-matrix').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));
+      window.hslStandaloneRows=data.protocols||[];
+      setText('hsl-matrix-total',data.total??0); setText('hsl-matrix-captured',data.captured??0); setText('hsl-matrix-implemented',data.implemented??0); setText('hsl-matrix-poc',(data.poc??0)+' / '+(data.notStarted??0));
+      tb.innerHTML=(data.protocols||[]).map(p=>'<tr><td><b>'+esc(p.code)+'</b></td><td>'+esc(p.vendor)+'<div class="sub">'+esc(p.name)+'</div></td><td>'+esc(p.hslClassName||'-')+'</td><td><button class="btn sm" data-hsl-open="'+esc(p.code)+'">'+Number(p.nativeMethodCount||0).toLocaleString()+' 个</button></td><td>'+encapsulationTag(p.encapsulationStatus)+'</td><td>'+statusTag(p.developmentStatus)+'</td><td>'+(p.adapterRegistered?tag('已注册','ok'):tag('未注册','idle'))+'</td><td>'+esc(p.targetVersion||'-')+'</td><td>'+esc(p.note||'')+'</td></tr>').join('') || '<tr><td colspan="9">暂无 HSL 协议矩阵数据</td></tr>';
+    }catch(e){ tb.innerHTML='<tr><td colspan="9">加载 HSL 协议矩阵失败：'+esc(e.message)+'</td></tr>'; }
+  }
+  async function openMethods(code){
+    ensureMethodPanel();
+    const tb=document.getElementById('tb-hsl-methods'); if(!tb) return;
+    setText('hsl-method-protocol',code); tb.innerHTML='<tr><td colspan="8">正在加载方法...</td></tr>';
+    try{
+      const data=await fetch('/api/protocols/'+encodeURIComponent(code)+'/methods').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));
+      const methods=data.methods||[];
+      const isRead=m=>String(m.direction||'').toLowerCase().includes('read'); const isWrite=m=>String(m.direction||'').toLowerCase().includes('write'); const isParse=m=>String(m.direction||'').toLowerCase().includes('parse')||String(m.category||'').toLowerCase().includes('parser');
+      setText('hsl-method-total',methods.length); setText('hsl-method-read',methods.filter(isRead).length); setText('hsl-method-write',methods.filter(isWrite).length); setText('hsl-method-util',methods.filter(m=>isParse(m)||(!isRead(m)&&!isWrite(m))).length);
+      const title=document.getElementById('hsl-method-title'); if(title) title.innerHTML=esc(code)+' 方法清单 <span class="sub">HSL 原生方法 / 可选择封装</span>';
+      tb.innerHTML=methods.map(m=>'<tr><td><b>'+esc(m.displayName||m.code)+'</b><div class="sub">'+esc(m.code||'')+'</div></td><td>'+directionTag(m.direction||m.category||m.code)+'</td><td>'+esc(m.category||'-')+'</td><td>'+esc(m.input||'-')+'</td><td>'+esc(m.output||'-')+'</td><td>'+esc(m.hslMethod||'-')+'</td><td style="white-space:normal;min-width:260px">'+esc(m.notes||'')+'</td><td><button class="btn sm" data-hsl-protocol-code="'+esc(code)+'" data-hsl-method-code="'+esc(m.code||m.hslMethod||'')+'">选择封装</button></td></tr>').join('') || '<tr><td colspan="8">没有匹配的方法。</td></tr>';
+      document.getElementById('hsl-method-detail-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){ tb.innerHTML='<tr><td colspan="8">加载方法失败：'+esc(e.message)+'</td></tr>'; }
+  }
+  document.addEventListener('click',function(e){ const btn=e.target.closest&&e.target.closest('[data-hsl-open]'); if(!btn) return; e.preventDefault(); openMethods(btn.dataset.hslOpen); },true);
+  document.addEventListener('DOMContentLoaded',loadMatrix);
+  window.loadHslStandaloneMatrix=loadMatrix; window.openHslStandaloneMethods=openMethods;
+})();
+</script><section class="page" id="page-devices">      <div class="page-head">        <div><h1>边缘设备管理</h1><div class="desc">手动配置设备信息、厂商与协议,通过测试连接验证可达性后即可读取数据</div></div>        <div class="acts">          <button class="btn">—刷新</button>          <button class="btn primary" onclick="openDrawer('drawer-device')">+ 新增设备</button>        </div>      </div>      <div class="card" style="margin-bottom:14px;padding:12px 16px">        <div class="row r4">          <div class="field" style="margin:0"><label>厂商</label><select class="sel"><option>全部厂商</option><option>西门子?Siemens</option><option>施耐德 Schneider</option><option>欧姆龙?Omron</option><option>三菱 Mitsubishi</option><option>基恩士?Keyence</option><option>通用 Modbus</option></select></div>          <div class="field" style="margin:0"><label>协议</label><select class="sel"><option>全部协议</option><option>Modbus Tcp</option><option>Siemens S7</option><option>Omron FINS</option><option>Mitsubishi MC</option><option>Allen-Bradley</option></select></div>          <div class="field" style="margin:0"><label>状</label><select class="sel"><option>全部</option><option>在线</option><option>离线</option><option>启用</option><option>禁用</option></select></div>          <div class="field" style="margin:0"><label>关键</label><input class="ipt" placeholder="编码 / 名称 / 主机"></div>        </div>      </div>      <div class="table-wrap">        <table>          <thead><tr><th>设备编码</th><th>设备名称</th><th>厂商</th><th>协议</th><th>主机</th><th>端口</th><th>启用</th><th>连接状</th><th>点位</th><th>创建时间</th><th>操作</th></tr></thead>          <tbody id="tb-devices"></tbody>        </table>      </div>    </section>    <!-- ============ 3. 点位配置 ============ -->    <section class="page" id="page-points">      <div class="page-head">        <div><h1>点位配置</h1><div class="desc">为每个设备配置采集点位?地址、数据类型、扫描周期、缩放与单位),配置完成即可读取边缘数据</div></div>        <div class="acts">          <button class="btn">—批量导入</button>          <button class="btn primary" onclick="openDrawer('drawer-point')">+ 新增点位</button>        </div>      </div>      <div class="split">        <div class="dev-list" id="dev-list"></div>        <div>          <div class="card" style="margin-bottom:0">            <h3>当前设备点位 <span class="sub" id="cur-dev-label">请选择左侧设备</span></h3>            <div class="table-wrap compact">              <table>                <thead><tr><th>点位编码</th><th>地址</th><th>数据类型</th><th>扫描周期</th><th>单位</th><th>缩放</th><th>偏移</th><th>启用</th><th>最近</th><th>质量</th><th>操作</th></tr></thead>                <tbody id="tb-points"></tbody>              </table>            </div>          </div>        </div>      </div>    </section>    <!-- ============ 4. 采集监控 ============ -->    <section class="page" id="page-collect">      <div class="page-head">        <div><h1>采集监控</h1><div class="desc">按设备启停采集任务，实时查看最新一次读取的点位值与质量</div></div>        <div class="acts">          <button class="btn" onclick="startAllCollectors()">全部启动</button>          <button class="btn" onclick="stopAllCollectors()">全部停止</button>          <button class="btn primary" onclick="loadCollectors()">—刷新</button>        </div>      </div>      <div class="grid cols-4" style="margin-bottom:14px">        <div class="kpi"><div class="label">运行中任</div><div class="value" id="collect-running">0</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">累计采样</div><div class="value" id="collect-samples">0</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">故障任务</div><div class="value" id="collect-faulted">0</div><div class="icon">!</div></div>        <div class="kpi"><div class="label">最近采样时</div><div class="value" id="collect-last" style="font-size:20px">--</div><div class="icon">•</div></div>      </div>      <div class="grid cols-2">        <div class="card">          <h3>采集任务 <span class="sub">Agent 实时状</span></h3>          <div class="table-wrap compact">            <table>              <thead><tr><th>设备</th><th>协议</th><th>地址</th><th>状</th><th>最近采样</th><th>采样数</th><th>错误</th><th>操作</th></tr></thead>              <tbody id="tb-collectors"><tr><td colspan="8">正在加载采集任务...</td></tr></tbody>            </table>          </div>        </div>        <div class="card">          <h3>实时采集数据 <span class="sub" id="latest-device-label">最近一次读</span></h3>          <div class="table-wrap compact">            <table>              <thead><tr><th>点位</th><th>地址</th><th>类型</th><th>事件时间</th><th></th><th>单位</th><th>质量</th><th>序列</th></tr></thead>              <tbody id="tb-latest"><tr><td colspan="8">请先启动某个采集任务，或点击任务行的“最新值”</td></tr></tbody>            </table>          </div>        </div>      </div>    </section>    <!-- ============ 5. MQTT 服务器配—============ -->    <section class="page" id="page-mqtt">      <div class="page-head">        <div><h1>MQTT 服务器配</h1><div class="desc">配置上报 Broker、TLS、QoS —Topic 前缀；支持?local-simulated 模拟发布和本地?MQTT Broker 真实发布</div></div>        <div class="acts">          <button class="btn" onclick="testMqttConnection()">—测试连接</button>          <button class="btn primary" onclick="saveMqttConfig()">💾 保存配置</button>        </div>      </div>      <div class="grid cols-4" style="margin-bottom:14px">        <div class="kpi"><div class="label">连接状</div><div class="value" id="mqtt-state" style="font-size:22px">--</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">Broker</div><div class="value" id="mqtt-broker" style="font-size:18px">--</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">待发 Outbox</div><div class="value" id="mqtt-pending">0</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">最近发</div><div class="value" id="mqtt-last" style="font-size:18px">--</div><div class="icon">•</div></div>      </div>      <div class="grid cols-2">        <div class="card">          <h3>Broker 连接 <span class="sub">MQTT 5 / 本地预联</span></h3>          <div class="row r2">            <div class="field"><label>Broker 主机 <span class="req">*</span></label><input class="ipt" id="mqtt-host" value="local-simulated"><div class="hint">local-simulated 表示本地模拟；localhost/127.0.0.1 可联调真实?MQTT Broker</div></div>            <div class="field"><label>端口 <span class="req">*</span></label><input class="ipt" id="mqtt-port" value="1883"></div>          </div>          <div class="row r2">            <div class="field"><label>Client ID</label><input class="ipt" id="mqtt-client" value="edge-local-console"></div>            <div class="field"><label>心跳/flush 周期(—</label><input class="ipt" id="mqtt-flush" value="5"></div>          </div>          <div class="row r2">            <div class="field"><label>认证用户</label><input class="ipt" id="mqtt-username" placeholder="可选用户名"></div>            <div class="field"><label>认证密码</label><input class="ipt" id="mqtt-password" type="password" placeholder="留空则保持原密码"><div class="hint" id="mqtt-password-state">未配置密</div></div>          </div>          <div class="field"><label>外部 Broker 白名</label><textarea id="mqtt-allowlist" rows="2" placeholder="每行或逗号分隔，例如 ?mqtt.company.local"></textarea><div class="hint">—local-simulated / localhost / 127.0.0.1 / ::1 —Broker，必须在白名单中才允许测试和发布</div></div>          <label class="switch" style="margin:8px 0 14px"><input id="mqtt-clear-password" type="checkbox"><span class="track"></span> 清除已保存密</label>          <div class="field"><label>Topic 前缀</label><input class="ipt" id="mqtt-topic" value="sme/edge/local/telemetry"></div>          <div class="row r2">            <div class="field"><label>QoS 级别</label><select class="sel" id="mqtt-qos"><option value="0">QoS 0 - 至多一</option><option value="1" selected>QoS 1 - 至少一</option><option value="2">QoS 2 - 恰好一</option></select></div>            <div class="field"><label>批量上报条数</label><input class="ipt" id="mqtt-batch" value="64"></div>          </div>          <div class="field">            <label>开</label>            <div style="display:flex;gap:18px;padding-top:4px;flex-wrap:wrap">              <label class="switch"><input id="mqtt-enabled" type="checkbox"><span class="track"></span> 启用 MQTT 发布</label>              <label class="switch"><input id="mqtt-tls" type="checkbox"><span class="track"></span> TLS</label>              <label class="switch"><input id="mqtt-retain" type="checkbox"><span class="track"></span> Retain</label>              <label class="switch"><input id="mqtt-outbox" type="checkbox" checked><span class="track"></span> 启用 Outbox</label>            </div>          </div>        </div>        <div class="card">          <h3>联调结果 <span class="sub">状—/ 测试 / 发布参数</span></h3>          <div class="empty" id="mqtt-test-result">当前后端已支持?MQTT 配置保存、TCP 连接测试、用户名/密码认证、Outbox 入队、本地模—flush，以及本机或白名单?Broker —MQTT 3.1.1 PUBLISH。密码不会通过 GET 接口回显</div>          <div style="margin-top:14px;line-height:1.9;color:var(--muted)">            <div>消息模型—b>Suite V1.3 - dg_telemetry_normalizer</b></div>            <div>幂等键：<b>device/point/eventTime/sequence</b></div>            <div>可靠性：<b>SQLite Outbox 设计保留，本轮以内存运行时联调页面链</b></div>          </div>        </div>      </div>    </section>    <!-- ============ 6. 数据上报 / Outbox ============ -->    <section class="page" id="page-outbox">      <div class="page-head">        <div><h1>数据上报</h1><div class="desc">本地采集数据进入 MQTT Outbox，支持待发、已发布、重试与死信队列查看</div></div>        <div class="acts">          <button class="btn" onclick="loadOutbox()">—刷新</button>          <button class="btn primary" onclick="flushOutbox()">—立即 flush</button>        </div>      </div>      <div class="grid cols-4" style="margin-bottom:14px">        <div class="kpi"><div class="label">待发队列</div><div class="value" id="outbox-pending">0</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">已上—已模拟发</div><div class="value" id="outbox-published">0</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">重试</div><div class="value" id="outbox-retry" style="color:var(--warn)">0</div><div class="icon">•</div></div>        <div class="kpi"><div class="label">死信</div><div class="value" id="outbox-dead" style="color:var(--bad)">0</div><div class="icon">•</div></div>      </div>      <div class="tabs">        <a class="active" onclick="switchTab(this,'tb-outbox-pending')">待发队列</a>        <a onclick="switchTab(this,'tb-outbox-retry')">重试</a>        <a onclick="switchTab(this,'tb-outbox-dead')">死信</a>        <a onclick="switchTab(this,'tb-outbox-done')">已上</a>      </div>      <div class="table-wrap" id="tb-outbox-pending"><table><thead><tr><th>幂等</th><th>设备</th><th>点位</th><th>事件时间</th><th></th><th>质量</th><th>入队时间</th><th>重试次数</th><th>状</th></tr></thead><tbody id="tbody-outbox-pending"><tr><td colspan="9">正在加载...</td></tr></tbody></table></div>      <div class="table-wrap" id="tb-outbox-retry" style="display:none"><table><thead><tr><th>幂等</th><th>设备</th><th>点位</th><th>事件时间</th><th></th><th>最近错</th><th>更新时间</th><th>重试次数</th></tr></thead><tbody id="tbody-outbox-retry"></tbody></table></div>      <div class="table-wrap" id="tb-outbox-dead" style="display:none"><table><thead><tr><th>幂等</th><th>设备</th><th>点位</th><th>事件时间</th><th></th><th>死信原因</th><th>失败时间</th></tr></thead><tbody id="tbody-outbox-dead"></tbody></table></div>      <div class="table-wrap" id="tb-outbox-done" style="display:none"><table><thead><tr><th>幂等</th><th>设备</th><th>点位</th><th>事件时间</th><th></th><th>质量</th><th>发布时间</th><th>状</th></tr></thead><tbody id="tbody-outbox-published"></tbody></table></div>    </section>    <!-- ============ 7. 诊断日志 ============ -->    <section class="page" id="page-diag">      <div class="page-head">        <div><h1>诊断日志</h1><div class="desc">实时查看 Agent 运行日志、采集异常与上报错误,支持级别筛选与关键字检</div></div>        <div class="acts">          <button class="btn">—暂停</button>          <button class="btn">—导出</button>          <button class="btn primary">—清空</button>        </div>      </div>      <div class="card" style="margin-bottom:14px">        <div class="row r4">          <div class="field" style="margin:0"><label>级别</label><select class="sel"><option>全部</option><option>Info</option><option>Warn</option><option>Error</option><option>Debug</option></select></div>          <div class="field" style="margin:0"><label>设备</label><select class="sel"><option>全部</option><option>PLC-S7-001</option><option>PLC-MB-002</option><option>PLC-FINS-003</option></select></div>          <div class="field" style="margin:0"><label>关联 ID</label><input class="ipt" placeholder="correlationId"></div>          <div class="field" style="margin:0"><label>关键</label><input class="ipt" placeholder="搜索日志内容"></div>        </div>      </div>      <div class="log" id="log-stream">        <div><span class="ts">14:32:18.412</span> <span class="lv-info">[INFO]</span> [PLC-S7-001] read 8 points in 42ms quality=Good seq=12841</div>        <div><span class="ts">14:32:18.108</span> <span class="lv-info">[INFO]</span> [PLC-MB-002] read 6 points in 38ms quality=Good seq=9302</div>        <div><span class="ts">14:32:17.905</span> <span class="lv-info">[INFO]</span> [PLC-MB-004] read 4 points in 51ms quality=Good seq=3508</div>        <div><span class="ts">14:32:17.500</span> <span class="lv-info">[INFO]</span> [MQTT] published batch=64 qos=1 topic=sme/edge/F-HEFEI-01/telemetry</div>        <div><span class="ts">14:31:55.221</span> <span class="lv-warn">[WARN]</span> [PLC-FINS-003] read timeout on D100, retry 1/3</div>        <div><span class="ts">14:31:50.221</span> <span class="lv-info">[INFO]</span> [PLC-FINS-003] read 5 points in 312ms quality=Uncertain seq=6118</div>        <div><span class="ts">14:31:20.118</span> <span class="lv-err">[ERR ]</span> [PLC-MC-006] connect failed: Connection refused 192.168.10.61:5000</div>        <div><span class="ts">14:30:00.000</span> <span class="lv-info">[INFO]</span> [Agent] heartbeat ok uptime=12m configVersion=128</div>        <div><span class="ts">14:28:42.330</span> <span class="lv-debug">[DBG]</span> [Outbox] flush 64 messages in 18ms pending=7</div>      </div>    </section>  </main></div><!-- ========== 新增设备抽屉 ========== --><div class="drawer-mask" id="mask-device" onclick="closeDrawer('drawer-device')"></div><div class="drawer" id="drawer-device">  <div class="hd"><h2>新增边缘设备</h2><span class="close" onclick="closeDrawer('drawer-device')">×</span></div>  <div class="bd">    <div class="field"><label>设备编码 <span class="req">*</span></label><input class="ipt" id="device-code" placeholder="—PLC-S7-007"><div class="hint">全局唯一,上报时作为?deviceCode</div></div>    <div class="field"><label>设备名称 <span class="req">*</span></label><input class="ipt" id="device-name" placeholder="—7#注塑机主控?></div>    <div class="field"><label>厂商 <span class="req">*</span></label><select class="sel" id="vendor-sel" onchange="syncProtocol()">      <option value="">请选择厂商</option>      <option value="siemens">西门子?Siemens</option>      <option value="schneider">施耐德 Schneider</option>      <option value="omron">欧姆龙?Omron</option>      <option value="mitsubishi">三菱 Mitsubishi</option>      <option value="rockwell">罗克韦尔 Allen-Bradley</option>      <option value="keyence">基恩士?Keyence</option>      <option value="generic">通用(支持 Modbus)</option>    </select></div>    <div class="field"><label>协议 <span class="req">*</span></label><select class="sel" id="proto-sel" onchange="syncDeviceProtocolDefaults()">      <option value="">请先选择厂商</option>    </select><div class="hint">协议由厂商决—部分厂商支持多协</div></div>    <div class="row r2">      <div class="field"><label>主机/IP <span class="req">*</span></label><input class="ipt" id="device-host" placeholder="192.168.10.11" value="127.0.0.1"></div>      <div class="field"><label>端口 <span class="req">*</span></label><input class="ipt" id="device-port" placeholder="502" value="502"></div>    </div>    <div class="row r2">      <div class="field"><label>机架/站号</label><input class="ipt" placeholder="—0 / 1"></div>      <div class="field"><label>槽位</label><input class="ipt" placeholder="—0"></div>    </div>    <div class="field"><label>备注</label><textarea rows="3" placeholder="设备位置、负责人—></textarea></div>    <div class="field">      <label>启用状</label>      <label class="switch"><input type="checkbox" id="device-enabled" checked><span class="track"></span> 创建后立即启用采</label>    </div>    <div class="card" style="background:#f8fafc;border-style:dashed">      <h3 style="margin:0">🔗 测试连接</h3>      <div class="hint" id="device-protocol-hint" style="margin-top:6px">保存前可先测试设备是否可用?并读取一个示例点位验证协议参</div>      <button class="btn primary sm" style="margin-top:10px" onclick="testDeviceConnection()">—测试连接</button>    </div>  </div>  <div class="ft">    <button class="btn ghost" onclick="closeDrawer('drawer-device')">取消</button>    <button class="btn primary" onclick="saveDevice()">保存设备</button>  </div></div><!-- ========== 新增点位抽屉 ========== --><div class="drawer-mask" id="mask-point" onclick="closeDrawer('drawer-point')"></div><div class="drawer" id="drawer-point">  <div class="hd"><h2>新增采集点位</h2><span class="close" onclick="closeDrawer('drawer-point')">×</span></div>  <div class="bd">    <div class="field"><label>所属设</label><select class="sel" id="point-device-sel" onchange="selectDevById(this.value)"></select></div>    <div class="field"><label>点位编码 <span class="req">*</span></label><input class="ipt" id="point-code" placeholder="—Temperature_01"><div class="hint">上报时作为?pointCode</div></div>    <div class="field"><label>地址 <span class="req">*</span></label><input class="ipt" id="point-address" placeholder="—hr:0 / DB1.DBX0.0 / D100"><div class="hint" id="point-address-hint">格式由协议决</div></div>    <div class="row r2">      <div class="field"><label>数据类型 <span class="req">*</span></label><select class="sel" id="point-data-type"><option>Bool</option><option>Int16</option><option>UInt16</option><option>Int32</option><option>UInt32</option><option>Float32</option><option>Double</option><option>String</option></select></div>      <div class="field"><label>扫描周期(ms) <span class="req">*</span></label><input class="ipt" id="point-scan" value="1000"></div>    </div>    <div class="row r3">      <div class="field"><label>单位</label><input class="ipt" id="point-unit" placeholder="—/ bar / rpm"></div>      <div class="field"><label>缩放系数</label><input class="ipt" id="point-scale" value="1"></div>      <div class="field"><label>偏移</label><input class="ipt" id="point-offset" value="0"></div>    </div>    <div class="row r2">      <div class="field"><label>字节</label><select class="sel"><option>ABCD(默认)</option><option>BADC</option><option>CDAB</option><option>DCBA</option></select></div>      <div class="field"><label>枚举映射</label><input class="ipt" placeholder="0=停止,1=运行,2=报警"></div>    </div>    <div class="field">      <label>启用状</label>      <label class="switch"><input type="checkbox" id="point-enabled" checked><span class="track"></span> 启用该点位采</label>    </div>  </div>  <div class="ft">    <button class="btn ghost" onclick="closeDrawer('drawer-point')">取消</button>    <button class="btn primary" onclick="savePoint()">保存点位</button>  </div></div><div class="toast" id="toast"></div><script>  // ========== 数据 ==========  let loadedProtocols = [];  let loadedProtocolMethods = [];  let currentProtocolCode = '';  let loadedDevices = [];  let loadedPointsByDevice = {};    const fallbackProtocols = [    {      code: 'modbus-tcp',      name: 'Modbus TCP',      vendor: 'Generic',      defaultPort: 502,      implementationStatus: 'implemented',      enabled: true,      parameters: [{name:'host'},{name:'port'},{name:'unitId'}],      dataTypes: ['Bool','Int16','UInt16','Int32','UInt32','Float32'],      addressFormats: ['hr:0','ir:0','coil:0','di:0','4xxxx'],      targetVersion: 'V0.2'    },    {      code: 'siemens-s7',      name: 'Siemens S7',      vendor: 'Siemens',      defaultPort: 102,      implementationStatus: 'poc',      enabled: true,      parameters: [{name:'host'},{name:'port'},{name:'rack'},{name:'slot'}],      dataTypes: ['Bool','Int16','UInt16','Int32','Float32'],      addressFormats: ['DB1.DBX0.0','DB1.DBW4','DB1.DBD8'],      targetVersion: 'V0.3'    },    {      code: 'omron-fins',      name: 'Omron FINS',      vendor: 'Omron',      defaultPort: 9600,      implementationStatus: 'poc',      enabled: true,      parameters: [{name:'host'},{name:'port'},{name:'sa1'},{name:'da1'}],      dataTypes: ['Bool','Int16','UInt16','Int32','Float32'],      addressFormats: ['D100','CIO0.00','W10'],      targetVersion: 'V0.3'    },    {      code: 'mitsubishi-mc',      name: 'Mitsubishi MC',      vendor: 'Mitsubishi',      defaultPort: 6000,      implementationStatus: 'poc',      enabled: true,      parameters: [{name:'host'},{name:'port'},{name:'networkNumber'},{name:'networkStationNumber'}],      dataTypes: ['Bool','Int16','UInt16','Int32','Float32'],      addressFormats: ['D100','M0','X0','Y0','D100.1'],      targetVersion: 'V1.1'    },    {      code: 'allen-bradley',      name: 'Allen-Bradley EtherNet/IP',      vendor: 'Allen-Bradley',      defaultPort: 44818,      implementationStatus: 'poc',      enabled: true,      parameters: [{name:'host'},{name:'port'},{name:'slot'}],      dataTypes: ['Bool','Int16','Int32','Float32','String'],      addressFormats: ['MyTag','MyTag[0]','Program:MainProgram.MyTag'],      targetVersion: 'V1.1'    },    {      code: 'keyence-mc',      name: 'Keyence MC',      vendor: 'Keyence',      defaultPort: 7000,      implementationStatus: 'poc',      enabled: true,      parameters: [{name:'host'},{name:'port'}],      dataTypes: ['Bool','Int16','UInt16','Int32','Float32'],      addressFormats: ['DM100','EM100','R0','ZR0'],      targetVersion: 'V1.1'    },    {      code: 'panasonic-mc',      name: 'Panasonic MC',      vendor: 'Panasonic',      defaultPort: 0,      implementationStatus: 'poc',      enabled: true,      parameters: [{name:'host'},{name:'port'}],      dataTypes: ['Bool','Int16','UInt16','Int32','Float32'],      addressFormats: ['DT100','LD100','SD100','D100','R0'],      targetVersion: 'V1.1'    },    {      code: 'hugong-iot',      name: 'HuGong IoT',      vendor: 'HuGong',      category: 'iot-sdk-gateway',      defaultPort: 443,      implementationStatus: 'poc',      enabled: true,      parameters: [        {name:'endpoint',displayName:'service endpoint',dataType:'string',required:true},        {name:'appKey',displayName:'AppKey',dataType:'string',required:true},        {name:'appSecret',displayName:'AppSecret',dataType:'password',required:true},        {name:'productKey',displayName:'productKey',dataType:'string',required:false},        {name:'deviceSn',displayName:'deviceSn',dataType:'string',required:false},        {name:'timeoutMs',displayName:'timeoutMs(ms)',dataType:'int',required:false,defaultValue:'5000'}      ],      dataTypes: ['Bool','Int16','UInt16','Int32','UInt32','Float32','String','Json'],      addressFormats: ['method:getDeviceStatus','method:readProperty','method:writeCommand','property:temperature','telemetry:payload.value','event:alarm','json:$.data.value'],      targetVersion: 'V0.6',      licenseGate: 'Need HuGong SDK/API credentials',      notes: 'Fallback demo protocol to validate IoT gateway integration and method invocation workflow.',      operations: [        {code:'connect',displayName:'connect gateway',category:'connection',direction:'request',input:'endpoint/appKey/appSecret',output:'connectionStatus'},        {code:'getDeviceStatus',displayName:'get device status',category:'device',direction:'read',input:'deviceSn/productKey',output:'online,status,rawPayload'},        {code:'readProperty',displayName:'read property',category:'telemetry',direction:'read',input:'deviceSn/propertyCode',output:'typedValue/rawPayload'},        {code:'writeCommand',displayName:'write command',category:'command',direction:'write',input:'deviceSn/commandCode/arguments',output:'ack/result/rawPayload'},        {code:'parsePayload',displayName:'parse payload',category:'parser',direction:'parse',input:'rawPayload/jsonPath',output:'normalizedValue/quality'},        {code:'subscribeEvent',displayName:'subscribe event',category:'event',direction:'subscribe',input:'productKey/eventCode',output:'eventPayload'}      ]    },    {      code: 'none',      name: 'Demo Protocol',      vendor: 'Test',      defaultPort: 0,      implementationStatus: 'implemented',      enabled: true,      parameters: [],      dataTypes: ['Demo'],      addressFormats: ['any'],      targetVersion: 'V0.1'    }  ];  function protocolStatusTag(status){    if(status==='implemented') return '<span class="tag ok">已实现</span>';    if(status==='poc') return '<span class="tag warn">POC</span>';    if(status==='candidate') return '<span class="tag info">候</span>';    if(status==='documented') return '<span class="tag info">已采</span>';    return '<span class="tag idle">计划</span>';  }  function renderProtocolSummary(summary,list){    const fallback={total:list.length,enabled:list.filter(p=>p.enabled).length,implemented:list.filter(p=>p.implementationStatus==='implemented').length,poc:list.filter(p=>p.implementationStatus==='poc').length,planned:list.filter(p=>p.implementationStatus==='planned').length,licenseGated:list.filter(p=>p.licenseGate).length};    const s=summary || fallback;    setValue('protocol-total',s.total ?? fallback.total);    setValue('protocol-enabled',s.enabled ?? fallback.enabled);    setValue('protocol-license',s.licenseGated ?? fallback.licenseGated);    setValue('protocol-plugin-version','V1.1');    const delta=document.getElementById('protocol-impl-delta');    if(delta) delta.innerHTML=`<span class="tag ok">${s.implemented ?? fallback.implemented} 已实现</span> <span class="tag warn">${s.poc ?? fallback.poc} POC</span> <span class="tag info">${s.candidate ?? 0} 候</span> <span class="tag idle">${s.planned ?? fallback.planned} 计划</span>`;  }  function renderProtocols(list){    const tb=document.getElementById('tb-protocols');    if(!tb) return;    tb.innerHTML = list.map(p=>{    const params=(p.parameters||[]).map(x=>`<tr><td>${x.name}</td><td>${x.displayName||x.name}</td><td>${x.dataType||'-'}</td><td>${x.required?'Yes':'No'}</td><td>${x.defaultValue??'-'}</td><td>${x.description||'-'}</td></tr>`).join('') || '<tr><td colspan="6">No parameters</td></tr>';      const types=(p.dataTypes||[]).join(' / ');      const formats=(p.addressFormats||[]).join(', ');      return `<tr><td><b>${p.code}</b></td><td>${p.name}</td><td>${p.vendor}</td><td>${p.defaultPort}</td><td>${protocolStatusTag(p.implementationStatus)}</td><td>${p.enabled?'<span class="tag ok">启用</span>':'<span class="tag idle">禁用</span>'}</td><td>${params}</td><td>${types}</td><td>${formats}</td><td>${p.targetVersion}</td><td><button class="btn sm" onclick="showProtocolDetail('${p.code}')">查看</button></td></tr>`;    }).join('');  }  async function loadProtocols(){    let summary=null;    try{      const result=await Promise.all([        fetch('/api/protocols').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText))),        fetch('/api/protocols/summary').then(r=>r.ok?r.json():null).catch(()=>null)      ]);      loadedProtocols = result[0];      summary = result[1];    }catch(e){      loadedProtocols = fallbackProtocols;    }    renderProtocolSummary(summary,loadedProtocols);    renderProtocols(loadedProtocols);    renderDeviceProtocolSelectors();    if(loadedProtocols.length) showProtocolDetail(loadedProtocols[0].code,false);  }  function showProtocolDetail(code,announce=true){    const p=(loadedProtocols.length?loadedProtocols:fallbackProtocols).find(x=>x.code===code);    if(!p) return;    const params=(p.parameters||[]).map(x=>`<tr><td>${x.name}</td><td>${x.displayName||x.name}</td><td>${x.dataType||'-'}</td><td>${x.required?'—:'—}</td><td>${x.defaultValue??'-'}</td><td>${x.description||'-'}</td></tr>`).join('') || '<tr><td colspan="6">无连接参</td></tr>';    const ops=(p.operations||[]).map(x=>`<tr><td>${x.code}</td><td>${x.displayName||x.code}</td><td>${x.category||'-'}</td><td>${x.direction||'-'}</td><td>${x.input||'-'}</td><td>${x.output||'-'}</td></tr>`).join('') || '<tr><td colspan="6">暂无通用方法清单</td></tr>';    const natives=(p.nativeMethods||[]).slice(0,24).map(x=>`<tr><td>${x.name}</td><td>${x.category||'-'}</td><td>${x.description||'-'}</td></tr>`).join('') || '<tr><td colspan="3">暂无本类特有方法</td></tr>';    const hsl=p.hsl||{};    const hslBlock=hsl.className?`<div style="line-height:1.8;color:var(--ink-soft);margin-top:8px"><div><b>HSL 类：</b>${hsl.namespace||'-'}.${hsl.className}</div><div><b>构造摘要：</b>${hsl.constructorSummary||'-'}</div><div><b>类页面：</b>${hsl.sourceUrl?`<a href="${hsl.sourceUrl}" target="_blank">${hsl.sourceUrl}</a>`:'-'}</div><div><b>方法页面</b>${hsl.methodsPageUrl?`<a href="${hsl.methodsPageUrl}" target="_blank">${hsl.methodsPageUrl}</a>`:'-'}</div><div><b>本类特有方法</b>${p.nativeMethodCount ?? (p.nativeMethods||[]).length} 个，表格最多显示前 24 </div></div>`:'';    document.getElementById('protocol-detail').innerHTML=`<h3>${p.name} <span class="sub">${p.code}</span></h3>      <div class="legend" style="margin-bottom:10px"><span>${protocolStatusTag(p.implementationStatus)}</span><span>${p.enabled?'<span class="tag ok">可用于配</span>':'<span class="tag idle">禁用</span>'}</span><span class="tag info">${p.targetVersion}</span></div>      <div style="line-height:1.8;color:var(--ink-soft)"><div><b>厂家/类型</b>${p.vendor} / ${p.category||'-'}</div><div><b>默认端口</b>${p.defaultPort}</div><div><b>许可证：</b>${p.licenseGate||'无特殊限制?}</div><div><b>说明</b>${p.notes||'-'}</div></div>      ${hslBlock}      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>参数</th><th>显示</th><th>类型</th><th>必填</th><th>默认</th><th>说明</th></tr></thead><tbody>${params}</tbody></table></div>      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>通用方法</th><th>名称</th><th>分类</th><th>方向</th><th>输入</th><th>输出</th></tr></thead><tbody>${ops}</tbody></table></div>      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>HSL 本类特有方法</th><th>分类</th><th>说明</th></tr></thead><tbody>${natives}</tbody></table></div>`;    const typeOptions=(p.dataTypes||[]).map(t=>`<option value="${t}">${t}</option>`).join('');    document.getElementById('protocol-validator').innerHTML=`<h3>协议校验 <span class="sub">${p.code}</span></h3>      <div class="row r2"><div class="field"><label>测试主机</label><input class="ipt" id="protocol-test-host" value="127.0.0.1"></div><div class="field"><label>端口</label><input class="ipt" id="protocol-test-port" value="${p.defaultPort}"></div></div>      <button class="btn" onclick="testProtocolConnection('${p.code}')">—测试连接</button>      <div class="row r2" style="margin-top:14px"><div class="field"><label>点位/方法标识</label><input class="ipt" id="protocol-address" value="${(p.addressFormats||[''])[0]}"><div class="hint">示例如 ?{(p.addressFormats||[]).join(', ')}</div></div><div class="field"><label>数据类型</label><select class="sel" id="protocol-data-type">${typeOptions}</select></div></div>      <button class="btn primary" onclick="validateProtocolAddress('${p.code}')">校验地址/方法标识</button>      <div class="empty" id="protocol-check-result" style="margin-top:12px">等待测试</div>      <div class="row r2" style="margin-top:14px"><div class="field"><label>写入</label><input class="ipt" id="protocol-write-value" placeholder="—1 / 3.14 / true / hello"></div><div class="field" style="display:flex;align-items:flex-end;gap:8px"><button class="btn" onclick="readProtocolValue('${p.code}')">📖 读</button><button class="btn" onclick="writeProtocolValue('${p.code}')">✏️ 写</button></div></div>      <div class="empty" id="protocol-rw-result" style="margin-top:12px">等待读写</div>`;    currentProtocolCode = p.code;    renderProtocolMethodPanel();    loadProtocolMethods(p.code);    if(announce) toast(`Ѽ ${p.name} `);  }  // ========== Э鷽 ==========  function renderProtocolMethodPanel() {    const validator = document.getElementById("protocol-validator");    if (!validator) return;    const old = document.getElementById("protocol-method-section");    if (old) old.remove();    const block = document.createElement("div");    block.className = "table-wrap";    block.id = "protocol-method-section";    block.style.marginTop = "14px";    block.innerHTML =      '<div class="hint" id="protocol-method-hint">ط嵥...</div>' +      '<div class="row r2"><div class="field"><label>Э鷽</label><select class="sel" id="protocol-method-sel" onchange="onProtocolMethodChange()"></select></div><div class="field"><label>DRY RUN</label><label class="switch"><input type="checkbox" id="protocol-method-dryrun" checked><span class="track"></span> ģִ</label></div></div>' +      '<div class="field"><label> JSON</label><textarea class="ipt" id="protocol-method-payload" rows="4" style="min-height:110px">{}</textarea></div>' +      '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"><button class="btn primary" id="protocol-invoke-btn">?? ÷</button><button class="btn" onclick="onProtocolMethodChange()">ò</button></div>' +      '<div class="empty" id="protocol-method-result" style="margin-top:10px">ѡ񷽷ִе</div>';    const invokeBtn = block.querySelector('#protocol-invoke-btn');    if (invokeBtn) {      invokeBtn.onclick = function(){        if (currentProtocolCode) invokeProtocolMethod(currentProtocolCode);      };    }    validator.appendChild(block);  }  function safeParseJson(text, fallback) {    if (text === undefined || text === null) return { ok: true, value: fallback };    if (typeof text === 'string' && text.trim() === '') return { ok: true, value: fallback };    try { return { ok: true, value: JSON.parse(text) }; } catch (e) { return { ok: false, error: e.message }; }  }  function toProtocolParameters(payloadObj) {    if (!payloadObj || typeof payloadObj !== 'object' || Array.isArray(payloadObj)) return undefined;    const dict = {};    const reserved = { address: 1, dataType: 1, value: 1 };    Object.keys(payloadObj).forEach(function(k) {      if (!reserved[k] && payloadObj[k] !== undefined && payloadObj[k] !== null) dict[k] = String(payloadObj[k]);    });    return Object.keys(dict).length ? dict : undefined;  }  async function loadProtocolMethods(code) {    const hint = document.getElementById('protocol-method-hint');    const resultEl = document.getElementById('protocol-method-result');    if (hint) hint.textContent = '嵥...';    if (resultEl) resultEl.innerHTML = '<span class="tag info">ڼط...</span>';    loadedProtocolMethods = [];    try {      const r = await fetch('/api/protocols/' + encodeURIComponent(code) + '/methods');      if (!r.ok) {        const err = await r.json().catch(() => ({ error: r.statusText }));        throw new Error(err.error || r.statusText);      }      const payload = await r.json();      const methods = Array.isArray(payload) ? payload : ((payload && payload.methods) || []);      loadedProtocolMethods = methods.map(function(m) {        return {          code: m.code || m.Code || '',          displayName: m.displayName || m.DisplayName || m.code || m.Code || '',          category: m.category || m.Category || '',          direction: m.direction || m.Direction || '',          input: m.input || m.Input || '',          output: m.output || m.Output || '',          notes: m.notes || m.Notes || '',          sampleRequest: m.sampleRequest || m.SampleRequest || null        };      });    } catch (e) {      const protocol = (loadedProtocols.length ? loadedProtocols : fallbackProtocols).find(function(x) { return x.code === code; });      const ops = protocol && protocol.operations ? protocol.operations : [];      loadedProtocolMethods = ops.map(function(o) {        return {          code: o.code,          displayName: o.displayName || o.code,          category: o.category || '',          direction: o.direction || '',          input: o.input || '',          output: o.output || '',          notes: o.notes || '',          sampleRequest: null        };      });      if (hint) hint.textContent = '嵥ʧܣѻʹ';      if (resultEl) resultEl.innerHTML = '<span class="tag warn">' + safeText(e.message || 'ʧ') + '</span>';    }    renderProtocolMethodPicker();  }  function renderProtocolMethodPicker() {    const methodSel = document.getElementById('protocol-method-sel');    const payloadEl = document.getElementById('protocol-method-payload');    const hint = document.getElementById('protocol-method-hint');    const resultEl = document.getElementById('protocol-method-result');    if (!methodSel) return;    if (!loadedProtocolMethods.length) {      methodSel.innerHTML = '<option value="">޿ɵ÷</option>';      if (payloadEl) payloadEl.value = '{}';      if (hint) hint.textContent = 'Э޿ɵ÷';      if (resultEl) resultEl.innerHTML = '<span class="tag warn">Эδؿ÷</span>';      return;    }    methodSel.innerHTML = '<option value="">ѡ񷽷</option>' + loadedProtocolMethods.map(function(m) {      return '<option value="' + m.code + '">' + (m.displayName || m.code) + '</option>';    }).join('');    methodSel.value = loadedProtocolMethods[0].code || '';    if (hint) hint.textContent = ' ' + loadedProtocolMethods.length + ' ';    onProtocolMethodChange();    if (resultEl) resultEl.innerHTML = '';  }  function onProtocolMethodChange() {    const methodSel = document.getElementById('protocol-method-sel');    const payloadEl = document.getElementById('protocol-method-payload');    const hint = document.getElementById('protocol-method-hint');    if (!methodSel || !payloadEl) return;    const code = methodSel.value;    const method = loadedProtocolMethods.find(function(x) { return x.code === code; });    if (!method) {      payloadEl.value = '{}';      if (hint) hint.textContent = code ? 'δҵ' : 'ѡ񷽷';      return;    }    const sample = (method.sampleRequest && typeof method.sampleRequest === 'object' && !Array.isArray(method.sampleRequest)) ? method.sampleRequest : {};    payloadEl.value = JSON.stringify(sample || {}, null, 2);    if (hint) hint.textContent = (method.displayName || method.code) + ' / ' + (method.direction || '') + ' / ' + (method.output || '');  }  async function invokeProtocolMethod(code) {    const methodSel = document.getElementById('protocol-method-sel');    const resultEl = document.getElementById('protocol-method-result');    if (!methodSel || !methodSel.value) {      if (resultEl) resultEl.innerHTML = '<span class="tag warn">ѡ񷽷</span>';      return;    }    const payloadParse = safeParseJson(document.getElementById('protocol-method-payload').value, {});    if (!payloadParse.ok) {      if (resultEl) resultEl.innerHTML = '<span class="tag bad"> JSON Ч</span> ' + safeText(payloadParse.error || '');      return;    }    const payloadObj = (payloadParse.value && typeof payloadParse.value === 'object' && !Array.isArray(payloadParse.value)) ? payloadParse.value : { value: payloadParse.value };    const body = {      Method: methodSel.value,      Host: (document.getElementById('protocol-test-host').value || '127.0.0.1').trim(),      Port: Number(document.getElementById('protocol-test-port').value || 0),      Address: payloadObj.address || (document.getElementById('protocol-address').value || ''),      DataType: payloadObj.dataType || (document.getElementById('protocol-data-type').value || 'String'),      Value: payloadObj.value === undefined ? payloadObj : payloadObj.value,      Parameters: toProtocolParameters(payloadObj),      DryRun: document.getElementById('protocol-method-dryrun') ? !!document.getElementById('protocol-method-dryrun').checked : false    };    if (resultEl) resultEl.innerHTML = '<span class="tag info">...</span>';    try {      const r = await fetch('/api/protocols/' + encodeURIComponent(code) + '/invoke', {        method: 'POST',        headers: { 'Content-Type': 'application/json' },        body: JSON.stringify(body)      });      const result = await r.json();      if (r.ok && result) {        if (result.success) {          const pretty = result.result !== undefined ? '<pre style="white-space:pre-wrap;margin-top:8px">' + safeText(JSON.stringify(result.result, null, 2)) + '</pre>' : '<span class="hint">no result</span>';          resultEl.innerHTML = '<span class="tag ok">óɹ</span> ' + safeText(result.message || '') + ' ' + pretty;        } else {          resultEl.innerHTML = '<span class="tag bad">ʧ</span> ' + safeText(result.error || result.message || '');        }      } else {        resultEl.innerHTML = '<span class="tag bad">ʧ</span> ' + safeText(r.statusText);      }    } catch (e) {      if (resultEl) resultEl.innerHTML = '<span class="tag bad">쳣</span> ' + safeText(e.message || '');    }  }  async function testProtocolConnection(code){    try{      const body={host:document.getElementById('protocol-test-host').value.trim(),port:Number(document.getElementById('protocol-test-port').value||0),deviceCode:'PROTOCOL-PAGE-TEST'};      const r=await fetch(`/api/protocols/${encodeURIComponent(code)}/test-connection`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      const result=await r.json();      document.getElementById('protocol-check-result').innerHTML=result.connected?`<span class="tag ok">连接成功</span> 延迟 ${result.elapsedMs}ms`:`<span class="tag warn">${result.state}</span> ${result.error||'连接未成—}`;    }catch(e){ toast('协议连接测试失败: '+e.message); }  }  async function validateProtocolAddress(code){    try{      const body={address:document.getElementById('protocol-address').value.trim(),dataType:document.getElementById('protocol-data-type').value};      const r=await fetch(`/api/protocols/${encodeURIComponent(code)}/validate-address`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      const result=await r.json();      document.getElementById('protocol-check-result').innerHTML=result.valid?`<span class="tag ok">地址有效</span> 匹配 ${result.matchedFormat}`:`<span class="tag bad">地址无效</span> ${result.error||''}<div class="hint">建议格式—{(result.suggestions||[]).join(', ')}</div>`;    }catch(e){ toast('地址校验失败: '+e.message); }  }  async function readProtocolValue(code){    const el=document.getElementById('protocol-rw-result');    el.innerHTML='<span class="tag info">读取—..</span>';    try{      const body={host:document.getElementById('protocol-test-host').value.trim(),port:Number(document.getElementById('protocol-test-port').value||0),address:document.getElementById('protocol-address').value.trim(),dataType:document.getElementById('protocol-data-type').value};      const r=await fetch(`/api/protocols/${encodeURIComponent(code)}/read-value`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      const result=await r.json();      if(result.quality==='Good') el.innerHTML=`<span class="tag ok">读取成功</span> —<b>${result.value}</b> <span class="hint">质量:${result.quality}</span>`;      else el.innerHTML=`<span class="tag bad">读取失败</span> ${result.error||'未知错误'} <span class="hint">质量:${result.quality}</span>`;    }catch(e){ el.innerHTML=`<span class="tag bad">读取异常</span> ${e.message}`; }  }  async function writeProtocolValue(code){    const el=document.getElementById('protocol-rw-result');    const val=document.getElementById('protocol-write-value').value.trim();    if(!val){ el.innerHTML='<span class="tag warn">请输入写入</span>'; return; }    el.innerHTML='<span class="tag info">写入—..</span>';    try{      const body={host:document.getElementById('protocol-test-host').value.trim(),port:Number(document.getElementById('protocol-test-port').value||0),address:document.getElementById('protocol-address').value.trim(),dataType:document.getElementById('protocol-data-type').value,value:val};      const r=await fetch(`/api/protocols/${encodeURIComponent(code)}/write-value`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      const result=await r.json();      if(result.success) el.innerHTML=`<span class="tag ok">写入成功</span> —<b>${val}</b> <span class="hint">质量:${result.quality}</span>`;      else el.innerHTML=`<span class="tag bad">写入失败</span> ${result.error||'未知错误'} <span class="hint">质量:${result.quality}</span>`;    }catch(e){ el.innerHTML=`<span class="tag bad">写入异常</span> ${e.message}`; }  }  const vendors = {    siemens:['SiemensS7'],    schneider:['ModbusTcp'],    omron:['OmronFins','ModbusTcp'],    mitsubishi:['MitsubishiMc'],    rockwell:['AllenBradley'],    keyence:['KeyenceMc'],    generic:['ModbusTcp','ModbusRtu']  };  const fallbackDevices = [    {code:'PLC-S7-001',name:'1#注塑机主控?,vendor:'西门子?Siemens',proto:'SiemensS7',host:'192.168.10.11',port:102,enabled:true,online:true,points:8,created:'2026-07-12 09:21'},    {code:'PLC-MB-002',name:'2#空压机仪表?,vendor:'通用 Modbus',proto:'ModbusTcp',host:'192.168.10.21',port:502,enabled:true,online:true,points:6,created:'2026-07-12 10:08'},    {code:'PLC-FINS-003',name:'3#包装线 PLC',vendor:'欧姆龙?Omron',proto:'OmronFins',host:'192.168.10.31',port:9600,enabled:true,online:true,points:12,created:'2026-07-13 14:33'},    {code:'PLC-MB-004',name:'能源计量电表',vendor:'施耐德 Schneider',proto:'ModbusTcp',host:'192.168.10.41',port:502,enabled:true,online:true,points:4,created:'2026-07-14 08:55'},    {code:'PLC-S7-005',name:'5#注塑机主控?,vendor:'西门子?Siemens',proto:'SiemensS7',host:'192.168.10.51',port:102,enabled:false,online:false,points:7,created:'2026-07-20 16:40'},    {code:'PLC-MC-006',name:'6#机械手三菱?,vendor:'三菱 Mitsubishi',proto:'MitsubishiMc',host:'192.168.10.61',port:5000,enabled:true,online:false,points:5,created:'2026-08-01 11:12'},  ];  const pointsByDevice = {    'PLC-S7-001':[      {code:'Temperature_01',addr:'DB1.DBX0.0',type:'Float',scan:1000,unit:'—',scale:0.1,offset:0,on:true,val:186.42,q:'Good'},      {code:'Pressure_01',addr:'DB1.DBW4',type:'Int16',scan:1000,unit:'bar',scale:1,offset:0,on:true,val:72,q:'Good'},      {code:'Cycle_Count',addr:'DB1.DBD8',type:'UInt32',scan:5000,unit:'—',scale:1,offset:0,on:true,val:12841,q:'Good'},      {code:'Status_Main',addr:'DB1.DBX12.0',type:'Bool',scan:500,unit:'',scale:1,offset:0,on:true,val:1,q:'Good'},    ],    'PLC-MB-002':[      {code:'Current_A',addr:'HR40001',type:'UInt16',scan:1000,unit:'A',scale:0.1,offset:0,on:true,val:15.8,q:'Good'},      {code:'Voltage_AB',addr:'HR40003',type:'UInt16',scan:1000,unit:'V',scale:0.1,offset:0,on:true,val:380.5,q:'Uncertain'},      {code:'Power_Total',addr:'HR40005',type:'Float',scan:2000,unit:'kW',scale:1,offset:0,on:true,val:42.3,q:'Good'},    ]  };  // ========== 页面切换 ==========  function switchPage(page){    const target=document.getElementById('page-'+page);    if(!target) return;    document.querySelectorAll('.side a').forEach(x=>x.classList.toggle('active',x.dataset.page===page));    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));    if(page==='protocols') loadProtocols();    if(page==='devices') loadDevices();    if(page==='points'){ renderDevList(); renderPointDeviceSelector(); }    if(page==='collect') loadCollectors();    if(page==='mqtt') loadMqtt();    if(page==='outbox') loadOutbox();  }  document.querySelectorAll('.side a').forEach(a=>{    a.addEventListener('click',e=>{      e.preventDefault();      const page=a.dataset.page;      if(!page) return;      if(location.hash !== '#'+page) history.replaceState(null,'','#'+page);      switchPage(page);    });  });  window.addEventListener('hashchange',()=>switchPage((location.hash||'#overview').slice(1)));  // ========== Tab 切换 ==========  function switchTab(el,targetId){    el.parentElement.querySelectorAll('a').forEach(x=>x.classList.remove('active'));    el.classList.add('active');    ['tb-outbox-pending','tb-outbox-retry','tb-outbox-dead','tb-outbox-done'].forEach(id=>{      document.getElementById(id).style.display = id===targetId?'block':'none';    });  }  // ========== 抽屉 ==========  function openDrawer(id){document.getElementById(id).classList.add('show');document.getElementById('mask-'+id.split('-')[1]).classList.add('show')}  function closeDrawer(id){document.getElementById(id).classList.remove('show');document.getElementById('mask-'+id.split('-')[1]).classList.remove('show')}  // ========== Toast ==========  let toastTimer;  function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}  // ========== 厂商联动协议 ==========  function renderDeviceProtocolSelectors(){    const vendorSel=document.getElementById('vendor-sel');    const vendors=[...new Set((loadedProtocols.length?loadedProtocols:fallbackProtocols).map(p=>p.vendor).filter(Boolean))];    vendorSel.innerHTML='<option value="">请选择厂商</option>'+vendors.map(v=>`<option value="${v}">${v}</option>`).join('');    if(vendors.includes('通用')) vendorSel.value='通用';    syncProtocol();  }  function syncProtocol(){    const v=document.getElementById('vendor-sel').value;    const sel=document.getElementById('proto-sel');    const protocols=(loadedProtocols.length?loadedProtocols:fallbackProtocols).filter(p=>!v || p.vendor===v);    sel.innerHTML='<option value="">请选择协议</option>'+protocols.map(p=>`<option value="${p.code}">${p.name} (${p.code})</option>`).join('');    const firstEnabled=protocols.find(p=>p.enabled);    if(firstEnabled) sel.value=firstEnabled.code;    syncDeviceProtocolDefaults();  }  function syncDeviceProtocolDefaults(){    const code=document.getElementById('proto-sel').value;    const protocol=(loadedProtocols.length?loadedProtocols:fallbackProtocols).find(p=>p.code===code);    if(!protocol) return;    document.getElementById('device-port').value=protocol.defaultPort || '';    document.getElementById('device-protocol-hint').textContent=`${protocol.name}: 参数 ${((protocol.parameters||[]).map(x=>x.name).join(', ')||'—)}；地址格式 ${((protocol.addressFormats||[]).slice(0,4).join(', ')||'任意')}`;  }  async function testDeviceConnection(){    const body={      code:document.getElementById('device-code').value || 'DEVICE-TEST',      name:document.getElementById('device-name').value || '连接测试设备',      protocol:document.getElementById('proto-sel').value,      host:document.getElementById('device-host').value,      port:Number(document.getElementById('device-port').value || 0)    };    if(!body.protocol || !body.host || !body.port){ toast('请先填写协议、主机和端口'); return; }    toast('正在测试连接...');    try{      const result=await fetch('/api/devices/test-connection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());      toast(result.connected?`连接成功, 延迟 ${result.elapsedMs}ms`:`连接未成— ${result.error || '协议驱动暂不可用'}`);    }catch(e){ toast('连接测试失败: '+e.message); }  }  // ========== 设备 API 联调 ==========  function getDeviceRows(){ return loadedDevices.length ? loadedDevices : fallbackDevices; }  function normalizeDevice(d){    const protocol=(loadedProtocols.length?loadedProtocols:fallbackProtocols).find(p=>p.code===d.protocol || p.name===d.protocol);    return {      id:d.id, code:d.code, name:d.name, vendor:protocol?.vendor || '未识别?, proto:d.protocol, host:d.host, port:d.port,      enabled:d.enabled, online:false, points:d.pointCount || 0, created:(d.createdAtUtc||'').replace('T',' ').slice(0,16) || '--'    };  }  async function loadDevices(){    try{      const apiDevices=await fetch('/api/devices').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));      loadedDevices=apiDevices.map(normalizeDevice);    }catch(e){      loadedDevices=[];    }    renderDevices();    renderDevList();    renderPointDeviceSelector();    renderCollectors();  }  async function saveDevice(){    const body={      code:document.getElementById('device-code').value.trim(),      name:document.getElementById('device-name').value.trim(),      protocol:document.getElementById('proto-sel').value,      host:document.getElementById('device-host').value.trim(),      port:Number(document.getElementById('device-port').value || 0),      enabled:document.getElementById('device-enabled').checked    };    if(!body.code || !body.name || !body.protocol || !body.host || !body.port){ toast('请先填写设备编码、名称、协议、主机和端口'); return; }    try{      const response=await fetch('/api/console/devices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      if(!response.ok){ const err=await response.json().catch(()=>({error:response.statusText})); throw new Error(err.error || response.statusText); }      const created=await response.json();      closeDrawer('drawer-device');      toast(`设备 ${created.code} 已保存，列表已刷新`);      await loadDevices();    }catch(e){ toast('保存设备失败: '+e.message); }  }  // ========== 采集监控联调 ==========  let loadedCollectorStatuses = [];  function safeText(v){ return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }  function fmtDateTime(value){    if(!value) return '--';    const d=new Date(value);    if(Number.isNaN(d.getTime())) return String(value).replace('T',' ').slice(0,19);    return d.toLocaleString('zh-CN',{hour12:false});  }  function stateTag(state){    if(state==='running') return '<span class="tag ok">运行中</span>';    if(state==='faulted') return '<span class="tag bad">故障</span>';    if(state==='stopped') return '<span class="tag idle">已停止</span>';    return '<span class="tag idle">未启</span>';  }  function qualityTag(q){    const label = q===0 ? 'Good' : q===1 ? 'Bad' : q===2 ? 'Uncertain' : q===3 ? 'NotConnected' : String(q || 'Uncertain');    if(label==='Good') return '<span class="tag ok">Good</span>';    if(label==='Bad') return '<span class="tag bad">Bad</span>';    return '<span class="tag warn">'+safeText(label)+'</span>';  }  function renderCollectors(){    const tb=document.getElementById('tb-collectors');    if(!tb) return;    const statuses=new Map((loadedCollectorStatuses||[]).map(s=>[s.deviceId,s]));    const rows=getDeviceRows().filter(d=>d.id);    const running=loadedCollectorStatuses.filter(s=>s.state==='running').length;    const faulted=loadedCollectorStatuses.filter(s=>s.state==='faulted').length;    const samples=loadedCollectorStatuses.reduce((n,s)=>n+Number(s.samplesRead||0),0);    const last=[...loadedCollectorStatuses].map(s=>s.lastSampleAtUtc).filter(Boolean).sort().pop();    const setText=(id,text)=>{ const el=document.getElementById(id); if(el) el.textContent=text; };    setText('collect-running', running);    setText('collect-faulted', faulted);    setText('collect-samples', samples.toLocaleString());    setText('collect-last', last ? fmtDateTime(last) : '--');    if(!rows.length){ tb.innerHTML='<tr><td colspan="8">暂无后端设备，请先在“边缘设备”中保存设备</td></tr>'; return; }    tb.innerHTML=rows.map(d=>{      const s=statuses.get(d.id) || {state:'idle',samplesRead:0};      return `<tr>        <td><b>${safeText(d.code)}</b><div class="sub">${safeText(d.name)}</div></td>        <td><span class="tag info">${safeText(d.proto)}</span></td>        <td>${safeText(d.host)}:${safeText(d.port)}</td>        <td>${stateTag(s.state)}</td>        <td>${fmtDateTime(s.lastSampleAtUtc)}</td>        <td>${Number(s.samplesRead||0).toLocaleString()}</td>        <td>${s.lastError?'<span class="tag bad">'+safeText(s.lastError)+'</span>':'--'}</td>        <td>          <button class="btn sm" onclick="startCollector('${d.id}')">启动</button>          <button class="btn sm" onclick="stopCollector('${d.id}')">停止</button>          <button class="btn sm" onclick="loadLatest('${d.id}','${safeText(d.code)}')">最新</button>        </td>      </tr>`;    }).join('');  }  async function loadCollectors(){    try{      loadedCollectorStatuses=await fetch('/api/collectors').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));      renderCollectors();    }catch(e){ toast('加载采集任务失败: '+e.message); }  }  async function startCollector(id){    if(!id){ toast('该设备还没有后端 ID，请先保存设备'); return; }    try{      const r=await fetch(`/api/collectors/${id}/start`,{method:'POST'});      if(!r.ok){ const err=await r.json().catch(()=>({error:r.statusText})); throw new Error(err.error || r.statusText); }      toast('采集任务已启动');      await loadCollectors();    await loadMqtt();    await loadOutbox();      await loadLatest(id);    }catch(e){ toast('启动采集失败: '+e.message); }  }  async function stopCollector(id){    if(!id){ toast('该设备还没有后端 ID，请先保存设备'); return; }    try{      const r=await fetch(`/api/collectors/${id}/stop`,{method:'POST'});      if(!r.ok){ const err=await r.json().catch(()=>({error:r.statusText})); throw new Error(err.error || r.statusText); }      toast('采集任务已停止');      await loadCollectors();    await loadMqtt();    await loadOutbox();    }catch(e){ toast('停止采集失败: '+e.message); }  }  async function startAllCollectors(){    const rows=getDeviceRows().filter(d=>d.id && d.enabled);    if(!rows.length){ toast('暂无可启动的后端设备'); return; }    for(const d of rows){ await fetch(`/api/collectors/${d.id}/start`,{method:'POST'}).catch(()=>{}); }    await loadCollectors();    await loadMqtt();    await loadOutbox();    toast(`已启动 ${rows.length} 个采集任务`);  }  async function stopAllCollectors(){    const rows=getDeviceRows().filter(d=>d.id);    for(const d of rows){ await fetch(`/api/collectors/${d.id}/stop`,{method:'POST'}).catch(()=>{}); }    await loadCollectors();    await loadMqtt();    await loadOutbox();    toast(`已停止 ${rows.length} 个采集任务`);  }  async function loadLatest(id, code){    const tb=document.getElementById('tb-latest');    if(!tb || !id) return;    try{      const rows=await fetch(`/api/devices/${id}/latest`).then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));      const device=getDeviceRows().find(d=>d.id===id);      const label=document.getElementById('latest-device-label');      if(label) label.textContent=`${code || device?.code || '设备'} · 最近一次读取`;      if(!rows.length){ tb.innerHTML='<tr><td colspan="8">该设备暂无最新采样；请确认已配置启用点位并启动采集任务</td></tr>'; return; }      tb.innerHTML=rows.map(x=>`<tr>        <td><b>${safeText(x.pointCode)}</b></td>        <td>${safeText(x.address)}</td>        <td>${safeText(x.dataType)}</td>        <td>${fmtDateTime(x.eventTimeUtc)}</td>        <td><b>${safeText(x.value)}</b></td>        <td>${safeText(x.unit || '')}</td>        <td>${qualityTag(x.quality)}</td>        <td>${safeText(x.sequence)}</td>      </tr>`).join('');    }catch(e){ toast('加载最新值失败: '+e.message); }  }  // ========== 渲染设备—==========  function renderDevices(){    const tb=document.getElementById('tb-devices');    tb.innerHTML = getDeviceRows().map(d=>`      <tr>        <td><b>${d.code}</b></td>        <td>${d.name}</td>        <td>${d.vendor}</td>        <td><span class="tag info">${d.proto}</span></td>        <td>${d.host}</td>        <td>${d.port}</td>        <td>${d.enabled?'<span class="tag ok">启用</span>':'<span class="tag idle">禁用</span>'}</td>        <td>${d.online?'<span class="tag ok">—在线</span>':'<span class="tag idle">未测</span>'}</td>        <td>${d.points}</td>        <td>${d.created}</td>        <td>          <button class="btn sm" onclick="toast('已进入点位配置')">点位</button>          <button class="btn sm">编辑</button>          <button class="btn sm ${d.enabled?'':'primary'}">${d.enabled?'停用':'启用'}</button>        </td>      </tr>`).join('');  }  // ========== 渲染设备列表(点位— ==========  let curDev = null;  let curDevId = null;  function renderDevList(){    const list=document.getElementById('dev-list');    list.innerHTML = getDeviceRows().map(d=>`      <div class="item" data-code="${d.code}" data-id="${d.id||''}" onclick="selectDevById('${d.id||''}','${d.code}')">        <span class="state-dot" style="background:${d.online?'#22c55e':'#94a3b8'}"></span>        <div style="flex:1">          <div class="name">${d.code}</div>          <div class="meta">${d.name} · ${d.proto}</div>        </div>        <span class="tag info">${d.points}</span>      </div>`).join('');  }  function renderPointDeviceSelector(){    const sel=document.getElementById('point-device-sel');    if(!sel) return;    sel.innerHTML=getDeviceRows().map(d=>`<option value="${d.id||''}">${d.code} · ${d.name}</option>`).join('');    if(curDevId) sel.value=curDevId;  }  async function selectDevById(id, code){    const row=getDeviceRows().find(d=>(id && d.id===id) || d.code===code) || getDeviceRows()[0];    if(!row) return;    curDev=row.code;    curDevId=row.id || '';    document.querySelectorAll('.dev-list .item').forEach(x=>x.classList.toggle('active',x.dataset.code===row.code));    document.getElementById('cur-dev-label').textContent=`· ${row.code}`;    const sel=document.getElementById('point-device-sel'); if(sel && curDevId) sel.value=curDevId;    await loadPointsForCurrentDevice(row);  }  async function loadPointsForCurrentDevice(row){    let pts=[];    if(row.id){      try{        const apiPoints=await fetch(`/api/devices/${row.id}/points`).then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));        pts=apiPoints.map(p=>({code:p.code,addr:p.address,type:p.dataType,scan:p.scanIntervalMs,unit:p.unit,scale:p.scale,offset:p.offset,on:p.enabled,val:'—',q:'Good'}));        loadedPointsByDevice[row.id]=pts;      }catch(e){ pts=loadedPointsByDevice[row.id]||[]; }    } else {      pts=pointsByDevice[row.code]||[];    }    renderPoints(pts);    syncPointProtocolHints(row);  }  function renderPoints(pts){    const tb=document.getElementById('tb-points');    tb.innerHTML = pts.length?pts.map(p=>`      <tr>        <td><b>${p.code}</b></td>        <td>${p.addr}</td>        <td>${p.type}</td>        <td>${p.scan}ms</td>        <td>${p.unit||'—'}</td>        <td>${p.scale}</td>        <td>${p.offset}</td>        <td>${p.on?'<span class="tag ok">启用</span>':'<span class="tag idle">禁用</span>'}</td>        <td><b>${p.val??'—'}</b></td>        <td><span class="tag ${p.q==='Good'?'ok':p.q==='Uncertain'?'warn':'bad'}">${p.q}</span></td>        <td><button class="btn sm">编辑</button></td>      </tr>`).join(''):'<tr><td colspan="11" class="empty">该设备暂无点位，请点击右上角新增点位</td></tr>';  }  function syncPointProtocolHints(row){    const protocol=(loadedProtocols.length?loadedProtocols:fallbackProtocols).find(p=>p.code===row.proto);    if(!protocol) return;    const typeSel=document.getElementById('point-data-type');    if(typeSel) typeSel.innerHTML=(protocol.dataTypes||[]).map(t=>`<option>${t}</option>`).join('');    const hint=document.getElementById('point-address-hint');    if(hint) hint.textContent=`${protocol.name} 地址示例: ${(protocol.addressFormats||[]).slice(0,5).join(', ')}`;  }  async function savePoint(){    if(!curDevId){ toast('请先选择一个已保存到后端的设备'); return; }    const body={      code:document.getElementById('point-code').value.trim(),      address:document.getElementById('point-address').value.trim(),      dataType:document.getElementById('point-data-type').value,      scanIntervalMs:Number(document.getElementById('point-scan').value || 1000),      unit:document.getElementById('point-unit').value.trim() || null,      scale:Number(document.getElementById('point-scale').value || 1),      offset:Number(document.getElementById('point-offset').value || 0),      enabled:document.getElementById('point-enabled').checked    };    if(!body.code || !body.address || !body.dataType){ toast('请填写点位编码、地址和数据类型'); return; }    try{      const response=await fetch(`/api/console/devices/${curDevId}/points`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      if(!response.ok){ const err=await response.json().catch(()=>({error:response.statusText})); throw new Error(err.error || response.statusText); }      const created=await response.json();      closeDrawer('drawer-point');      toast(`点位 ${created.code} 已保存，列表已刷新`);      const row=getDeviceRows().find(d=>d.id===curDevId);      if(row) await loadPointsForCurrentDevice(row);    }catch(e){ toast('保存点位失败: '+e.message); }  }  // ========== MQTT / Outbox 联调 ==========  function stateLabel(state){    if(state==='local-simulated') return '<span class="tag info">本地模拟</span>';    if(state==='configured') return '<span class="tag ok">已配</span>';    if(state==='disabled') return '<span class="tag idle">未启</span>';    if(state==='tcp-connected') return '<span class="tag ok">TCP 可达</span>';    if(state==='tcp-failed') return '<span class="tag bad">TCP 失败</span>';    if(state==='mqtt-published') return '<span class="tag ok">MQTT 已发</span>';    if(state==='mqtt-partial') return '<span class="tag warn">部分发布</span>';    if(state==='mqtt-failed') return '<span class="tag bad">发布失败</span>';    if(state==='mqtt-blocked') return '<span class="tag warn">外部发布已阻</span>';    return '<span class="tag idle">'+safeText(state||'unknown')+'</span>';  }  function setValue(id,value){ const el=document.getElementById(id); if(el) el.textContent=value; }  async function loadMqtt(){    try{      const [config,status]=await Promise.all([        fetch('/api/mqtt/config').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText))),        fetch('/api/mqtt/status').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)))      ]);      document.getElementById('mqtt-host').value=config.brokerHost || '';      document.getElementById('mqtt-port').value=config.port || 1883;      document.getElementById('mqtt-client').value=config.clientId || '';      document.getElementById('mqtt-topic').value=config.topicPrefix || '';      document.getElementById('mqtt-qos').value=String(config.qos ?? 1);      document.getElementById('mqtt-batch').value=config.batchSize || 64;      document.getElementById('mqtt-flush').value=config.flushIntervalSeconds || 5;      document.getElementById('mqtt-enabled').checked=!!config.enabled;      document.getElementById('mqtt-tls').checked=!!config.tls;      document.getElementById('mqtt-retain').checked=!!config.retain;      document.getElementById('mqtt-outbox').checked=config.outboxEnabled!==false;      document.getElementById('mqtt-username').value=config.username || '';      document.getElementById('mqtt-password').value='';      document.getElementById('mqtt-clear-password').checked=false;      document.getElementById('mqtt-allowlist').value=(config.allowedBrokerHosts || []).join(', ');      setValue('mqtt-password-state', config.passwordConfigured ? '已保存密码（不会回显）' : '未配置密码');      document.getElementById('mqtt-state').innerHTML=stateLabel(status.state);      setValue('mqtt-broker',status.broker || '--');      setValue('mqtt-pending',Number(status.pendingOutbox||0).toLocaleString());      setValue('mqtt-last',status.lastPublishedAtUtc?fmtDateTime(status.lastPublishedAtUtc):'--');    }catch(e){ toast('加载 MQTT 状态失败? '+e.message); }  }  function collectMqttConfig(){    const allowlist=document.getElementById('mqtt-allowlist').value      .split(/[\n,;]+/)      .map(x=>x.trim())      .filter(Boolean);    return {      brokerHost:document.getElementById('mqtt-host').value.trim(),      port:Number(document.getElementById('mqtt-port').value || 1883),      clientId:document.getElementById('mqtt-client').value.trim(),      topicPrefix:document.getElementById('mqtt-topic').value.trim(),      enabled:document.getElementById('mqtt-enabled').checked,      tls:document.getElementById('mqtt-tls').checked,      qos:Number(document.getElementById('mqtt-qos').value || 1),      retain:document.getElementById('mqtt-retain').checked,      batchSize:Number(document.getElementById('mqtt-batch').value || 64),      flushIntervalSeconds:Number(document.getElementById('mqtt-flush').value || 5),      outboxEnabled:document.getElementById('mqtt-outbox').checked,      username:document.getElementById('mqtt-username').value.trim() || null,      password:document.getElementById('mqtt-password').value || null,      clearPassword:document.getElementById('mqtt-clear-password').checked,      allowedBrokerHosts:allowlist    };  }  async function saveMqttConfig(){    try{      const body=collectMqttConfig();      const r=await fetch('/api/console/mqtt/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});      if(!r.ok){ const err=await r.json().catch(()=>({error:r.statusText})); throw new Error(err.error||r.statusText); }      toast('MQTT 配置已保存');      await loadMqtt();    }catch(e){ toast('保存 MQTT 配置失败: '+e.message); }  }  async function testMqttConnection(){    try{      const r=await fetch('/api/mqtt/test-connection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(collectMqttConfig())});      const result=await r.json();      const el=document.getElementById('mqtt-test-result');      el.innerHTML=`${stateLabel(result.state)} <b>${result.connected?'连接可用':'连接不可用'}</b>，耗时 ${result.elapsedMs}ms${result.error?'，'+safeText(result.error):''}`;      toast(result.connected?'连接测试通过':'连接测试未通过');    }catch(e){ toast('MQTT 测试失败: '+e.message); }  }  function statusTag(state){    if(state==='published') return '<span class="tag ok">已上</span>';    if(state==='pending') return '<span class="tag info">待发</span>';    if(state==='retry') return '<span class="tag warn">重试</span>';    if(state==='dead') return '<span class="tag bad">死信</span>';    return '<span class="tag idle">'+safeText(state)+'</span>';  }  function outboxRows(messages, emptyText){    if(!messages.length) return `<tr><td colspan="9">${emptyText}</td></tr>`;    return messages.map(m=>`<tr><td>${safeText(m.idempotencyKey).slice(0,42)}</td><td>${safeText(m.deviceCode)}</td><td>${safeText(m.pointCode)}</td><td>${fmtDateTime(m.eventTimeUtc)}</td><td><b>${safeText(m.value)}</b></td><td>${qualityTag(m.quality)}</td><td>${fmtDateTime(m.updatedAtUtc||m.createdAtUtc)}</td><td>${m.retryCount||0}</td><td>${statusTag(m.state)}</td></tr>`).join('');  }  async function loadOutbox(){    try{      const [summary,messages]=await Promise.all([        fetch('/api/outbox/summary').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText))),        fetch('/api/outbox/messages').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)))      ]);      setValue('outbox-pending',Number(summary.pending||0).toLocaleString());      setValue('outbox-published',Number(summary.published||0).toLocaleString());      setValue('outbox-retry',Number(summary.retry||0).toLocaleString());      setValue('outbox-dead',Number(summary.dead||0).toLocaleString());      const byState=s=>messages.filter(m=>m.state===s);      document.getElementById('tbody-outbox-pending').innerHTML=outboxRows(byState('pending'),'暂无待发送消息；启动采集后会自动入队');      document.getElementById('tbody-outbox-retry').innerHTML=outboxRows(byState('retry'),'暂无重试消息');      document.getElementById('tbody-outbox-dead').innerHTML=outboxRows(byState('dead'),'暂无死信消息');      document.getElementById('tbody-outbox-published').innerHTML=outboxRows(byState('published'),'暂无已上报消息');      await loadMqtt();    }catch(e){ toast('加载 Outbox 失败: '+e.message); }  }  async function flushOutbox(){    try{      const r=await fetch('/api/outbox/flush',{method:'POST'});      const result=await r.json();      toast(`Flush 完成: 请求 ${result.requested}, 发布 ${result.published}, 失败 ${result.failed}${result.error?'，'+result.error:''}`);      await loadOutbox();    }catch(e){ toast('Outbox flush 失败: '+e.message); }  }  // ========== 简易柱状图(SVG) ==========  function barChart(containerId, data, color){    const el=document.getElementById(containerId);    const max=Math.max(...data);    const w=100/data.length;    el.innerHTML='<svg viewBox="0 0 100 60" preserveAspectRatio="none" style="width:100%;height:100%">'+data.map((v,i)=>{      const h=(v/max)*55;      return `<rect x="${i*w+0.5}" y="${60-h}" width="${w-1}" height="${h}" rx="0.6" fill="${color||'#0ea5e9'}"/>`;    }).join('')+'</svg>';  }  // ========== 初始—==========    
+
+// ========== 协议详情查看交互兜底 ==========
+function getProtocolDetailSource(code){
+  const list = (typeof loadedProtocols !== 'undefined' && loadedProtocols.length ? loadedProtocols : fallbackProtocols) || [];
+  const aliases = { 'melsec-mc':'mitsubishi-mc', 'mitsubishi-mc':'melsec-mc' };
+  return list.find(x=>x.code===code) || list.find(x=>x.code===aliases[code]) || (typeof hslMatrixRows !== 'undefined' ? hslMatrixRows.find(x=>x.code===code) : null) || { code, name: code, vendor: 'HSL', parameters: [], dataTypes: [], addressFormats: [], operations: [] };
+}
+function htmlEscapeText(value){ return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function detailTag(text,kind){ return '<span class="tag '+kind+'">'+htmlEscapeText(text)+'</span>'; }
+function showProtocolDetail(code, announce=true){
+  const p = getProtocolDetailSource(code);
+  const detail = document.getElementById('protocol-detail');
+  const validator = document.getElementById('protocol-validator');
+  if(!detail || !validator || !p) return;
+  const params = (p.parameters||[]).map(x=>'<tr><td><b>'+htmlEscapeText(x.name)+'</b></td><td>'+htmlEscapeText(x.displayName||x.name)+'</td><td>'+htmlEscapeText(x.dataType||'-')+'</td><td>'+(x.required?detailTag('是','ok'):detailTag('否','idle'))+'</td><td>'+htmlEscapeText(x.defaultValue ?? '-')+'</td><td>'+htmlEscapeText(x.description||'-')+'</td></tr>').join('') || '<tr><td colspan="6" class="empty">暂无连接参数</td></tr>';
+  const dataTypes = (p.dataTypes||[]).length ? (p.dataTypes||[]).map(x=>detailTag(x,'info')).join(' ') : '<span class="tag idle">暂无</span>';
+  const formats = (p.addressFormats||[]).length ? (p.addressFormats||[]).map(x=>'<code>'+htmlEscapeText(x)+'</code>').join(' / ') : '<span class="tag idle">暂无</span>';
+  const ops = (p.operations||[]).map(x=>'<tr><td><b>'+htmlEscapeText(x.code)+'</b></td><td>'+htmlEscapeText(x.displayName||x.code)+'</td><td>'+htmlEscapeText(x.category||'-')+'</td><td>'+htmlEscapeText(x.direction||'-')+'</td><td>'+htmlEscapeText(x.input||'-')+'</td><td>'+htmlEscapeText(x.output||'-')+'</td></tr>').join('') || '<tr><td colspan="6" class="empty">暂无通用操作模板，可查看下方 HSL 方法清单</td></tr>';
+  const hsl = p.hsl || {};
+  const hslClass = hsl.className || p.hslClassName || '-';
+  const hslMethodsUrl = hsl.methodsPageUrl || p.hslMethodsPageUrl || '';
+  const status = p.implementationStatus || p.developmentStatus || 'planned';
+  const statusHtml = status==='implemented' ? detailTag('已实现','ok') : status==='poc' ? detailTag('POC','warn') : status==='connection-poc' ? detailTag('连接 POC','warn') : detailTag('计划/待开发','idle');
+  detail.innerHTML = '<h3>'+htmlEscapeText(p.name||p.code)+' <span class="sub">'+htmlEscapeText(p.code)+'</span></h3>'+
+    '<div class="legend" style="margin-bottom:12px"><span>'+statusHtml+'</span><span>'+(p.enabled?detailTag('可用于配置','ok'):detailTag('未启用','idle'))+'</span><span class="tag info">'+htmlEscapeText(p.targetVersion||'-')+'</span></div>'+
+    '<div style="line-height:1.9;color:var(--ink-soft)">'+
+      '<div><b>厂家/类型：</b>'+htmlEscapeText(p.vendor||'-')+' / '+htmlEscapeText(p.category||'-')+'</div>'+
+      '<div><b>默认端口：</b>'+htmlEscapeText(p.defaultPort ?? '-')+'</div>'+
+      '<div><b>数据类型：</b>'+dataTypes+'</div>'+
+      '<div><b>地址格式：</b>'+formats+'</div>'+
+      '<div><b>HSL 类：</b>'+htmlEscapeText(hslClass)+'</div>'+
+      (hslMethodsUrl?'<div><b>HSL 方法页：</b><a href="'+htmlEscapeText(hslMethodsUrl)+'" target="_blank">打开原始文档</a></div>':'')+
+      '<div><b>说明：</b>'+htmlEscapeText(p.notes||p.note||'-')+'</div>'+
+    '</div>'+
+    '<div class="table-wrap compact" style="margin-top:12px"><table><thead><tr><th>参数</th><th>显示名</th><th>类型</th><th>必填</th><th>默认</th><th>说明</th></tr></thead><tbody>'+params+'</tbody></table></div>'+
+    '<div class="table-wrap compact" style="margin-top:12px"><table><thead><tr><th>通用方法</th><th>名称</th><th>分类</th><th>方向</th><th>输入</th><th>输出</th></tr></thead><tbody>'+ops+'</tbody></table></div>';
+  const typeOptions=(p.dataTypes||['String']).map(t=>'<option value="'+htmlEscapeText(t)+'">'+htmlEscapeText(t)+'</option>').join('');
+  const firstAddress=(p.addressFormats||[''])[0] || '';
+  const codeAttr=htmlEscapeText(p.code);
+  validator.innerHTML = '<h3>协议校验 <span class="sub">'+codeAttr+'</span></h3>'+
+    '<div class="row r2"><div class="field"><label>测试主机</label><input class="ipt" id="protocol-test-host" value="127.0.0.1"></div><div class="field"><label>端口</label><input class="ipt" id="protocol-test-port" value="'+htmlEscapeText(p.defaultPort ?? '')+'"></div></div>'+
+    '<button class="btn" data-protocol-test="'+codeAttr+'">测试连接</button>'+
+    '<div class="row r2" style="margin-top:14px"><div class="field"><label>点位地址/方法标识</label><input class="ipt" id="protocol-address" value="'+htmlEscapeText(firstAddress)+'"><div class="hint">示例：'+htmlEscapeText((p.addressFormats||[]).join(', ') || '-')+'</div></div><div class="field"><label>数据类型</label><select class="sel" id="protocol-data-type">'+typeOptions+'</select></div></div>'+
+    '<button class="btn primary" data-protocol-validate="'+codeAttr+'">校验地址/方法标识</button>'+
+    '<div class="empty" id="protocol-check-result" style="margin-top:12px">等待测试</div>'+
+    '<div class="legend" style="margin-top:12px"><span>提示：HSL 原生方法明细请点击下方“胡工物联 HSL 厂商协议矩阵”的方法数量。</span></div>';
+  window.currentProtocolCode = p.code;
+  if(typeof renderProtocolMethodPanel === 'function') renderProtocolMethodPanel();
+  if(typeof loadProtocolMethods === 'function') loadProtocolMethods(p.code).catch(()=>{});
+  detail.scrollIntoView({behavior:'smooth', block:'start'});
+  if(announce && typeof toast === 'function') toast('已打开协议详情：'+(p.name||p.code));
+}
+document.addEventListener('click', function(e){
+  const testBtn = e.target.closest && e.target.closest('#protocol-validator [data-protocol-test]');
+  if(testBtn){ e.preventDefault(); if(typeof testProtocolConnection === 'function') testProtocolConnection(testBtn.dataset.protocolTest); return; }
+  const validateBtn = e.target.closest && e.target.closest('#protocol-validator [data-protocol-validate]');
+  if(validateBtn){ e.preventDefault(); if(typeof validateProtocolAddress === 'function') validateProtocolAddress(validateBtn.dataset.protocolValidate); return; }
+  const btn = e.target.closest && e.target.closest('#tb-protocols button');
+  if(!btn) return;
+  const row = btn.closest('tr');
+  const code = btn.dataset.protocolCode || row?.querySelector('td b')?.textContent?.trim();
+  if(!code) return;
+  e.preventDefault();
+  showProtocolDetail(code, true);
+}, true);
+
+let hslMatrixRows=[];
+let hslMethodState={protocol:null,methods:[],filter:'all',keyword:''};
+function hslTag(text,kind){ return `<span class="tag ${kind}">${safeText(text)}</span>`; }
+function hslStatusTag(value){
+  if(value==='implemented') return hslTag('已实现','ok');
+  if(value==='poc') return hslTag('POC','warn');
+  if(value==='connection-poc') return hslTag('连接 POC','warn');
+  return hslTag('待开发','idle');
+}
+function hslDirectionTag(value){
+  const v=(value||'').toLowerCase();
+  if(v.includes('read')) return hslTag('读取','ok');
+  if(v.includes('write')) return hslTag('写入','warn');
+  if(v.includes('parse')) return hslTag('解析','info');
+  if(v.includes('utility')) return hslTag('工具','idle');
+  return hslTag(value||'未分类','idle');
+}
+function ensureHslProtocolMatrixPanel(){
+  const page=document.getElementById('page-protocols');
+  if(!page) return null;
+  let panel=document.getElementById('hsl-protocol-matrix-panel');
+  if(!panel){
+    panel=document.createElement('div');
+    panel.id='hsl-protocol-matrix-panel';
+    panel.className='card';
+    panel.style.marginTop='14px';
+    panel.innerHTML=`<h3>胡工物联 HSL 厂商协议矩阵 <span class="sub">本地方法库 / 封装状态 / 开发状态</span></h3>
+      <div class="grid cols-4" style="margin-bottom:14px">
+        <div class="kpi"><div class="label">HSL 协议</div><div class="value" id="hsl-matrix-total">--</div><div class="delta"><span class="tag info">来自 hsl-native-methods.json</span></div></div>
+        <div class="kpi"><div class="label">已整理本地方法</div><div class="value" id="hsl-matrix-captured">--</div><div class="delta"><span class="tag ok">可用于方法查看与映射</span></div></div>
+        <div class="kpi"><div class="label">已实现</div><div class="value" id="hsl-matrix-implemented">--</div><div class="delta"><span class="tag ok">可执行读写</span></div></div>
+        <div class="kpi"><div class="label">POC / 待开发</div><div class="value" id="hsl-matrix-poc">--</div><div class="delta"><span class="tag warn">现场联调推进</span></div></div>
+      </div>
+      <div class="table-wrap compact" style="max-height:360px">
+        <table>
+          <thead><tr><th>协议编码</th><th>厂商/协议</th><th>HSL 类</th><th>原生方法</th><th>本地封装</th><th>开发状态</th><th>适配器</th><th>版本</th><th>说明</th></tr></thead>
+          <tbody id="tb-hsl-protocol-matrix"><tr><td colspan="9">正在加载...</td></tr></tbody>
+        </table>
+      </div>`;
+    const protocolTable=document.getElementById('tb-protocols');
+    const hostCard=protocolTable?.closest('.card');
+    if(hostCard?.parentNode) hostCard.parentNode.insertBefore(panel, hostCard.nextSibling); else page.appendChild(panel);
+  }
+  return panel;
+}
+function ensureHslMethodPanel(){
+  const matrixPanel=ensureHslProtocolMatrixPanel();
+  const page=document.getElementById('page-protocols');
+  if(!page) return null;
+  let panel=document.getElementById('hsl-method-detail-panel');
+  if(!panel){
+    panel=document.createElement('div');
+    panel.id='hsl-method-detail-panel';
+    panel.className='card';
+    panel.style.marginTop='14px';
+    panel.innerHTML=`<h3 id="hsl-method-title">HSL 方法清单 <span class="sub">点击上方协议的方法数查看</span></h3>
+      <div class="grid cols-4" style="margin-bottom:14px">
+        <div class="kpi"><div class="label">方法总数</div><div class="value" id="hsl-method-total">--</div><div class="delta"><span class="tag info" id="hsl-method-protocol">未选择协议</span></div></div>
+        <div class="kpi"><div class="label">读取方法</div><div class="value" id="hsl-method-read">--</div><div class="delta"><span class="tag ok">Read / ReadAsync</span></div></div>
+        <div class="kpi"><div class="label">写入方法</div><div class="value" id="hsl-method-write">--</div><div class="delta"><span class="tag warn">Write / WriteAsync</span></div></div>
+        <div class="kpi"><div class="label">解析/工具</div><div class="value" id="hsl-method-util">--</div><div class="delta"><span class="tag idle">Parse / Utility</span></div></div>
+      </div>
+      <div class="row r3" style="margin-bottom:12px">
+        <div class="field"><label>方向过滤</label><select class="sel" id="hsl-method-filter" onchange="filterHslMethods(this.value)"><option value="all">全部</option><option value="read">读取</option><option value="write">写入</option><option value="parse">解析</option><option value="utility">工具/其他</option></select></div>
+        <div class="field"><label>关键词搜索</label><input class="ipt" id="hsl-method-search" placeholder="方法名 / 说明 / 输入输出" oninput="searchHslMethods(this.value)"></div>
+        <div class="field"><label>封装说明</label><div class="hint" id="hsl-method-note" style="padding-top:9px">先完成方法目录，再按读写主链路逐步封装为统一采集能力。</div></div>
+      </div>
+      <div class="table-wrap compact" style="max-height:420px">
+        <table>
+          <thead><tr><th>方法</th><th>方向</th><th>分类</th><th>输入</th><th>输出</th><th>HSL 方法</th><th>说明</th><th>操作</th></tr></thead>
+          <tbody id="tb-hsl-methods"><tr><td colspan="8">请选择一个 HSL 协议。</td></tr></tbody>
+        </table>
+      </div>`;
+    if(matrixPanel?.parentNode) matrixPanel.parentNode.insertBefore(panel, matrixPanel.nextSibling); else page.appendChild(panel);
+  }
+  return panel;
+}
+async function loadHslProtocolMatrix(){
+  ensureHslProtocolMatrixPanel();
+  ensureHslMethodPanel();
+  const encapTag=value=>{ if(value==='local-adapter-implemented') return hslTag('已封装适配器','ok'); if(value==='local-adapter-poc') return hslTag('封装 POC','warn'); if(value==='local-methods-captured') return hslTag('已整理本地方法','info'); return hslTag('未整理','idle'); };
+  try{
+    const data=await fetch('/api/protocols/hsl-matrix').then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));
+    hslMatrixRows=data.protocols||[];
+    setValue('hsl-matrix-total',data.total ?? 0);
+    setValue('hsl-matrix-captured',data.captured ?? 0);
+    setValue('hsl-matrix-implemented',data.implemented ?? 0);
+    setValue('hsl-matrix-poc',`${data.poc ?? 0} / ${data.notStarted ?? 0}`);
+    const rows=hslMatrixRows;
+    document.getElementById('tb-hsl-protocol-matrix').innerHTML=rows.length?rows.map(p=>`<tr>
+      <td><b>${safeText(p.code)}</b></td>
+      <td>${safeText(p.vendor)}<div class="sub">${safeText(p.name)}</div></td>
+      <td>${safeText(p.hslClassName || '-')}</td>
+      <td><button class="btn sm" onclick="openHslProtocolMethods('${safeText(p.code)}')">${Number(p.nativeMethodCount||0).toLocaleString()} 个</button></td>
+      <td>${encapTag(p.encapsulationStatus)}</td>
+      <td>${hslStatusTag(p.developmentStatus)}</td>
+      <td>${p.adapterRegistered?hslTag('已注册','ok'):hslTag('未注册','idle')}</td>
+      <td>${safeText(p.targetVersion || '-')}</td>
+      <td>${safeText(p.note || '')}</td>
+    </tr>`).join(''):'<tr><td colspan="9">暂无 HSL 协议矩阵数据</td></tr>';
+  }catch(e){
+    document.getElementById('tb-hsl-protocol-matrix').innerHTML=`<tr><td colspan="9">加载 HSL 协议矩阵失败：${safeText(e.message)}</td></tr>`;
+  }
+}
+async function openHslProtocolMethods(code){
+  const panel=ensureHslMethodPanel();
+  const protocol=hslMatrixRows.find(x=>x.code===code) || {code};
+  hslMethodState={protocol,methods:[],filter:'all',keyword:''};
+  const filter=document.getElementById('hsl-method-filter'); if(filter) filter.value='all';
+  const search=document.getElementById('hsl-method-search'); if(search) search.value='';
+  setValue('hsl-method-protocol',code);
+  document.getElementById('hsl-method-title').innerHTML=`${safeText(protocol.name||code)} 方法清单 <span class="sub">${safeText(protocol.hslClassName||'HSL')} / ${safeText(protocol.developmentStatus||'')}</span>`;
+  document.getElementById('tb-hsl-methods').innerHTML='<tr><td colspan="8">正在加载方法...</td></tr>';
+  try{
+    const data=await fetch(`/api/protocols/${encodeURIComponent(code)}/methods`).then(r=>r.ok?r.json():Promise.reject(new Error(r.statusText)));
+    hslMethodState.methods=data.methods||[];
+    renderHslMethods();
+    panel?.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    document.getElementById('tb-hsl-methods').innerHTML=`<tr><td colspan="8">加载方法失败：${safeText(e.message)}</td></tr>`;
+  }
+}
+function filterHslMethods(value){ hslMethodState.filter=value||'all'; renderHslMethods(); }
+function searchHslMethods(value){ hslMethodState.keyword=(value||'').toLowerCase(); renderHslMethods(); }
+function renderHslMethods(){
+  const methods=hslMethodState.methods||[];
+  const isRead=m=>(m.direction||'').toLowerCase().includes('read');
+  const isWrite=m=>(m.direction||'').toLowerCase().includes('write');
+  const isParse=m=>(m.direction||'').toLowerCase().includes('parse');
+  const isUtility=m=>(m.direction||'').toLowerCase().includes('utility') || (!isRead(m)&&!isWrite(m)&&!isParse(m));
+  setValue('hsl-method-total',methods.length);
+  setValue('hsl-method-read',methods.filter(isRead).length);
+  setValue('hsl-method-write',methods.filter(isWrite).length);
+  setValue('hsl-method-util',methods.filter(m=>isParse(m)||isUtility(m)).length);
+  let rows=methods;
+  if(hslMethodState.filter==='read') rows=rows.filter(isRead);
+  if(hslMethodState.filter==='write') rows=rows.filter(isWrite);
+  if(hslMethodState.filter==='parse') rows=rows.filter(isParse);
+  if(hslMethodState.filter==='utility') rows=rows.filter(isUtility);
+  if(hslMethodState.keyword){
+    const kw=hslMethodState.keyword;
+    rows=rows.filter(m=>[m.code,m.displayName,m.category,m.direction,m.input,m.output,m.notes,m.hslMethod].some(v=>String(v||'').toLowerCase().includes(kw)));
+  }
+  document.getElementById('tb-hsl-methods').innerHTML=rows.length?rows.map(m=>`<tr>
+    <td><b>${safeText(m.displayName||m.code)}</b><div class="sub">${safeText(m.code||'')}</div></td>
+    <td>${hslDirectionTag(m.direction)}</td>
+    <td>${safeText(m.category||'-')}</td>
+    <td>${safeText(m.input||'-')}</td>
+    <td>${safeText(m.output||'-')}</td>
+    <td>${safeText(m.hslMethod||'-')}</td>
+    <td style="white-space:normal;min-width:260px">${safeText(m.notes||'')}</td>
+    <td><button class="btn sm" data-hsl-protocol-code="${safeText(hslMethodState.protocol?.code||'')}" data-hsl-method-code="${safeText(m.code||m.hslMethod||'')}">选择封装</button></td>
+  </tr>`).join(''):'<tr><td colspan="8">没有匹配的方法。</td></tr>';
+}
+const originalLoadProtocols=loadProtocols;
+loadProtocols=async function(){
+  await originalLoadProtocols();
+  await loadHslProtocolMatrix();
+};(async()=>{    await loadProtocols();    await loadDevices();    await loadCollectors();    await loadMqtt();    await loadOutbox();    const first=getDeviceRows()[0]; if(first) await selectDevById(first.id||'', first.code);    switchPage((location.hash||'#overview').slice(1));  })();  barChart('chart-quality',[2,1,3,4,5,3,4,6,5,4,3,2,3,4,5,6,7,5,4,3,2,3,4,5],'#0ea5e9');  barChart('chart-flow',[120,180,160,220,280,310,290,340,380,420,390,360,410,440,420,390,360,330,310,290,270,250,230,210],'#22c55e');</script></body></html>
+
+
+
+

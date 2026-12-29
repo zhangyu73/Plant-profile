@@ -1,0 +1,52 @@
+# ==========================================
+# PlantProfile 工厂数字化体检仪
+# ==========================================
+
+# ---- 构建产物 ----
+[Bb]in/
+[Oo]bj/
+publish/
+*.user
+*.suo
+
+# ---- 运行时数据（每个环境不同，不入库） ----
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# ---- 日志与运行记录 ----
+logs/
+*.log
+
+# ---- 临时文件与联调残留 ----
+_tmp_*
+.screenshots/
+chrome-*profile*/
+*.mojibake-backup
+*.bak
+*.orig
+
+# ---- IDE / 编辑器本地配置 ----
+.vs/
+.vscode/
+.idea/
+*.swp
+
+# ---- 本地敏感配置（含密钥，绝不入库） ----
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+*.secret.json
+.env
+
+# ---- 系统文件 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- 证书与密钥 ----
+*.pfx
+*.p12
+*.key
+*.pem

@@ -1,0 +1,443 @@
+{
+  "schemaVersion": "hsl-protocol-catalog.v1",
+  "source": {
+    "name": "HslCommunication Library Document",
+    "rootUrl": "http://api.hslcommunication.cn/html/c136d3de-eab7-9b0f-4bdf-d891297c8018.htm#!",
+    "capturedAt": "2026-08-06T10:30:00+08:00",
+    "hslPackageVersion": "12.9.1.0"
+  },
+  "protocols": [
+    {
+      "code": "modbus-tcp",
+      "name": "Modbus TCP",
+      "vendor": "Modbus Organization",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.ModBus",
+        "className": "ModbusTcpNet",
+        "constructorSummary": "ModbusTcpNet() 或 ModbusTcpNet(String ip, Int32 port, Byte station)。支持指定服务器地址、端口号、客户端站号初始化。地址采用富文本形式，支持标准功能码及扩展功能码。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/8b0255a2-7125-a4ed-7a9c-14314e33603a.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/4e8d9f3e-f2ef-8ae1-8dfc-278f0fcd067d.htm"
+      },
+      "defaultPort": 502,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "PLC 或网关 IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": "502", "description": "Modbus TCP 默认端口 502，具体值需以设备配置为准" },
+        { "name": "station", "displayName": "从站号/单元标识符", "dataType": "byte", "required": true, "defaultValue": "1", "description": "Modbus 从站号（Unit Identifier），0 为广播" },
+        { "name": "addressStartWithZero", "displayName": "地址从0开始", "dataType": "bool", "required": false, "defaultValue": "true", "description": "起始地址是否从0开始，默认 True" },
+        { "name": "dataFormat", "displayName": "字节序", "dataType": "string", "required": false, "defaultValue": "ABCD", "description": "数据解析格式：ABCD / BADC / CDAB / DCBA，影响 int/uint/float/double/long/ulong" },
+        { "name": "isCheckMessageId", "displayName": "校验消息ID", "dataType": "bool", "required": false, "defaultValue": "true", "description": "是否校验返回消息ID与发送消息ID一致" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "连接超时时间，对应 ConnectTimeOut 属性" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "接收服务器反馈超时，对应 ReceiveTimeOut 属性" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["100", "0x100", "1;100", "s=2;100", "x=4;100", "100.10", "0=1;100"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取线圈/离散量", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "读取线圈(0x)或离散输入(1x)，地址富文本区分" },
+        { "code": "ReadInt16", "displayName": "读取 Int16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "读取保持寄存器(4x)，支持数组重载 ReadInt16(address, length)" },
+        { "code": "ReadUInt16", "displayName": "读取 UInt16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<ushort>", "hslMethod": "ReadUInt16", "localDataType": "UInt16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "读取保持寄存器(4x)为无符号" },
+        { "code": "ReadInt32", "displayName": "读取 Int32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "占2个寄存器，受 DataFormat 字节序影响" },
+        { "code": "ReadFloat", "displayName": "读取 Float32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "占2个寄存器，受 DataFormat 字节序影响" },
+        { "code": "ReadString", "displayName": "读取字符串", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "需指定长度，受 IsStringReverse 影响" },
+        { "code": "Read", "displayName": "批量读取字节", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "通用批量读取原始字节，配合 ByteTransform 解析" },
+        { "code": "WriteBool", "displayName": "写入线圈", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "功能码 05/0F；EnableWriteMaskCode 控制掩码写入" },
+        { "code": "WriteInt16", "displayName": "写入 Int16", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "功能码 06/10；DisableFunctionCode06 为 true 时单字也用 0x10" },
+        { "code": "Write", "displayName": "批量写入字节", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "通用批量写入原始字节" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "切换为长连接；调用0次或1次即可，读写自带重连" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "断开长连接" }
+      ],
+      "examples": [
+        { "title": "基本读写示例", "summary": "实例化后直接 ReadInt16/WriteInt16，短连接模式无需 ConnectServer", "sourceUrl": "http://api.hslcommunication.cn/html/c136d3de-eab7-9b0f-4bdf-d891297c8018.htm" },
+        { "title": "富地址格式说明", "summary": "地址支持 100 / 0x100 / 1;100 / s=2;100 / x=4;100 / 100.10 等富文本", "sourceUrl": "http://api.hslcommunication.cn/html/8b0255a2-7125-a4ed-7a9c-14314e33603a.htm" }
+      ],
+      "nativeMethodCount": 65,
+      "nativeMethods": [
+        { "name": "ReadCoil(String)", "description": "读取线圈，需要指定起始地址，如果富文本地址不指定，默认使用的功能码是 0x01", "url": "http://api.hslcommunication.cn/html/444ee1ea-37de-a67c-c236-c3d7c9f4ef9d.htm", "category": "read" },
+        { "name": "ReadCoil(String, UInt16)", "description": "批量的读取线圈，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x01", "url": "http://api.hslcommunication.cn/html/cbc2bd1d-8e5c-2138-a529-e3f986c3c321.htm", "category": "read" },
+        { "name": "ReadDiscrete(String)", "description": "读取输入线圈，需要指定起始地址，如果富文本地址不指定，默认使用的功能码是 0x02", "url": "http://api.hslcommunication.cn/html/a0ff1b3e-e126-2e6f-444f-973c21259248.htm", "category": "read" },
+        { "name": "ReadDiscrete(String, UInt16)", "description": "批量的读取输入点，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x02", "url": "http://api.hslcommunication.cn/html/8a9f14ea-e712-cce8-af39-84f0b4ec748e.htm", "category": "read" },
+        { "name": "ReadFile", "description": "使用0x14功能码读取文件的数据内容，需要指定文件编号，地址，长度，返回读取的结果数据，读取的长度为任意长度，内部自动根据实际情况来切割操作。", "url": "http://api.hslcommunication.cn/html/12d6a0f7-30b0-d6e4-cdfc-b45131628241.htm", "category": "read" },
+        { "name": "ReadWrite", "description": "使用0x17功能码来实现同时写入并读取数据的操作，使用一条报文来实现，需要指定读取的地址，长度，写入的地址，写入的数据信息，返回读取的结果数据。", "url": "http://api.hslcommunication.cn/html/527ffb76-8114-c81b-dcdb-034fafda0e01.htm", "category": "read" },
+        { "name": "RegisteredAddressMapping", "description": "注册一个新的地址映射关系，注册地址映射关系后，就可以使用新的地址来读写Modbus数据了，通常用于其他的支持Modbus协议的PLC。", "url": "http://api.hslcommunication.cn/html/9061d9ac-f161-d35d-e2a0-10c5e278314e.htm", "category": "utility" },
+        { "name": "TranslateToModbusAddress", "description": "将当前的地址信息转换成Modbus格式的地址，如果转换失败，返回失败的消息。默认不进行任何的转换。", "url": "http://api.hslcommunication.cn/html/0d37943f-91c8-c0f8-df7a-950a75e39cda.htm", "category": "parser" },
+        { "name": "UnpackResponseContent", "description": "根据对方返回的报文命令，对命令进行基本的拆包，例如各种Modbus协议拆包为统一的核心报文，还支持对报文的验证", "url": "http://api.hslcommunication.cn/html/08a4c087-2bcd-0510-bb6d-79ef5369e4ef.htm", "category": "parser" }
+      ],
+      "licenseGate": "HSL 商用许可待确认；Modbus 协议本身为开放标准",
+      "notes": "P0 协议。地址富文本格式需在适配器层做地址解析映射；DataFormat 字节序需按设备配置；本项目已有 ModbusTcpDriver 骨架，可作为首个 POC 协议。"
+    },
+    {
+      "code": "siemens-s7",
+      "name": "Siemens S7",
+      "vendor": "Siemens",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.Profinet.Siemens",
+        "className": "SiemensS7Net",
+        "constructorSummary": "SiemensS7Net(SiemensPLCS plcType) 或 SiemensS7Net(SiemensPLCS plcType, String ip)。需指定 PLC 型号枚举(S7-200/S7-300/S7-400/S7-1200/S7-1500 等)；S7-300/400 需关注 Slot/Rack，S7-200 需关注 LocalTSAP/DestTSAP。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/e255b778-7bab-195f-3f07-8f57bf5d8fb7.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/66fc40d6-9e1d-49d5-6129-613601939425.htm"
+      },
+      "defaultPort": 102,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "PLC IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": "102", "description": "S7 协议默认端口 102 (ISO-on-TCP)" },
+        { "name": "plcType", "displayName": "PLC型号", "dataType": "string", "required": true, "defaultValue": null, "description": "SiemensPLCS 枚举：S1200/S1500/S300/S400/S200 等" },
+        { "name": "rack", "displayName": "机架号", "dataType": "int", "required": false, "defaultValue": "0", "description": "针对 S7-400 PLC 设置的机架号" },
+        { "name": "slot", "displayName": "槽号", "dataType": "int", "required": false, "defaultValue": "0", "description": "针对 S7-300/400 PLC 设置的槽号" },
+        { "name": "connectionType", "displayName": "连接类型", "dataType": "int", "required": false, "defaultValue": "2", "description": "PG:0x01, OP:0x02, S7Basic:0x03..0x10" },
+        { "name": "localTSAP", "displayName": "本地TSAP", "dataType": "int", "required": false, "defaultValue": null, "description": "S7-200 相关的本地 TSAP 参数" },
+        { "name": "destTSAP", "displayName": "远程TSAP", "dataType": "int", "required": false, "defaultValue": null, "description": "S7-200 相关的远程 TSAP 参数" },
+        { "name": "pduLength", "displayName": "PDU长度", "dataType": "int", "required": false, "defaultValue": "-1", "description": "PDU 长度，不同型号不同，-1 为默认" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ConnectTimeOut 属性" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ReceiveTimeOut 属性" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["DB1.DBX0.0", "DB1.DBW4", "DB1.DBD8", "M0.0", "M0", "I0.0", "Q0.0", "V0.0", "T0", "C0"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取位", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "支持 I/Q/M/T/C/D位" },
+        { "code": "ReadInt16", "displayName": "读取 Int16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "DBW/MW/IW/QW 等" },
+        { "code": "ReadInt32", "displayName": "读取 Int32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "DBD/MD/ID/QD" },
+        { "code": "ReadFloat", "displayName": "读取 Float32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "DBD/MD 实数" },
+        { "code": "ReadString", "displayName": "读取字符串", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "需注意西门子字符串头格式" },
+        { "code": "Read", "displayName": "批量读取字节", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "受 PDULength 限制自动拆包" },
+        { "code": "WriteBool", "displayName": "写入位", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "写位" },
+        { "code": "WriteInt16", "displayName": "写入 Int16", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "写字" },
+        { "code": "Write", "displayName": "批量写入字节", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "批量写入原始字节" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "切换长连接" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "断开连接" }
+      ],
+      "examples": [
+        { "title": "S7 读写示例", "summary": "需指定 SiemensPLCS 枚举；S7-300/400 设置 Rack/Slot", "sourceUrl": "http://api.hslcommunication.cn/html/e255b778-7bab-195f-3f07-8f57bf5d8fb7.htm" }
+      ],
+      "nativeMethodCount": 67,
+      "nativeMethods": [
+        { "name": "BuildBitReadCommand", "description": "生成一个位读取数据指令头的通用方法", "url": "http://api.hslcommunication.cn/html/28ea0e92-8fa9-1709-2ace-bf8545309bdc.htm", "category": "parser" },
+        { "name": "BuildReadCommand", "description": "生成一个读取字数据指令头的通用方法", "url": "http://api.hslcommunication.cn/html/4b061f4c-ad9e-6ba9-2168-69cd06f249cb.htm", "category": "parser" },
+        { "name": "BuildWriteBitCommand", "description": "生成一个写入位数据的指令", "url": "http://api.hslcommunication.cn/html/7f133d71-a837-fabb-7d13-e579bd3bb19a.htm", "category": "parser" },
+        { "name": "BuildWriteByteCommand", "description": "生成一个写入字节数据的指令", "url": "http://api.hslcommunication.cn/html/7b0563e4-19bb-d6f3-a1df-51525ea5ddb8.htm", "category": "parser" },
+        { "name": "CancelAllForce", "description": "取消所有强制输出，针对PLC类型为 200smart 时有效", "url": "http://api.hslcommunication.cn/html/337b4472-2bf7-185f-3401-57e1db7ec1e1.htm", "category": "utility" },
+        { "name": "ColdStart", "description": "对PLC进行冷启动，目前仅适用于200smart型号", "url": "http://api.hslcommunication.cn/html/3d6b1041-47c9-07d4-bce5-24f60f2b7868.htm", "category": "utility" },
+        { "name": "ForceBool", "description": "强制输出一个位到指定的地址，针对PLC类型为 200smart 时有效", "url": "http://api.hslcommunication.cn/html/9869f95a-90dc-05f1-0eb3-009981adc0ff.htm", "category": "utility" },
+        { "name": "HotStart", "description": "对PLC进行热启动，目前仅适用于200smart型号", "url": "http://api.hslcommunication.cn/html/9abd7713-19b9-936d-e173-cb3452c28b6b.htm", "category": "utility" },
+        { "name": "Read(String[])", "description": "读取西门子的地址数据信息，支持任意个数的数据读取", "url": "http://api.hslcommunication.cn/html/f0e48d03-b66c-18ed-d97d-3f7732e9fc48.htm", "category": "batch-read" },
+        { "name": "ReadByte", "description": "读取指定地址的byte数据，地址格式I100，M100，Q100，DB20.100", "url": "http://api.hslcommunication.cn/html/3d9943ea-cd24-53f9-def4-240516dba3c0.htm", "category": "read" },
+        { "name": "ReadDate", "description": "从PLC中读取日期格式的数据", "url": "http://api.hslcommunication.cn/html/b829cf2b-30ec-a166-a010-497520ca9367.htm", "category": "read" },
+        { "name": "ReadDateTime", "description": "从PLC中读取时间格式的数据", "url": "http://api.hslcommunication.cn/html/40f839e8-6c9c-76e8-bf66-d4e4a105da07.htm", "category": "read" },
+        { "name": "ReadDTLDataTime", "description": "从PLC中读取DTL时间格式的数据", "url": "http://api.hslcommunication.cn/html/26f7c216-9145-a4e2-4203-11036c78149b.htm", "category": "read" },
+        { "name": "ReadOrderNumber", "description": "从PLC读取订货号信息", "url": "http://api.hslcommunication.cn/html/fc943b53-6f3c-cc1d-fdae-c03c809dc903.htm", "category": "read" },
+        { "name": "ReadString(String)", "description": "读取西门子的地址的字符串信息，长度随西门子的信息动态变化的", "url": "http://api.hslcommunication.cn/html/67281147-13d4-5943-fa49-f79a28886046.htm", "category": "read" },
+        { "name": "ReadWString", "description": "读取西门子的地址的宽字符串信息", "url": "http://api.hslcommunication.cn/html/f0e37812-c874-b785-cd41-c5f199425044.htm", "category": "read" },
+        { "name": "Stop", "description": "对PLC进行停止，目前仅适用于200smart型号", "url": "http://api.hslcommunication.cn/html/e1df80d5-87ee-db5a-9364-16f6187ee114.htm", "category": "utility" },
+        { "name": "Write(String, Byte)", "description": "向PLC中写入byte数据", "url": "http://api.hslcommunication.cn/html/372503ff-9abe-d4e2-2eef-46730c5a066e.htm", "category": "write" },
+        { "name": "Write(String, DateTime)", "description": "向PLC中写入时间格式的数据", "url": "http://api.hslcommunication.cn/html/87e88592-a6cc-31df-8de9-3090d2d762c9.htm", "category": "write" },
+        { "name": "Write(String[], byte[][])", "description": "使用离散的方式，同时写入多个数据块到不同的地址中去，不能超过pdu长度限制", "url": "http://api.hslcommunication.cn/html/672e20c7-58ca-eb4d-06e4-267e9fee618e.htm", "category": "batch-write" },
+        { "name": "WriteDate", "description": "向PLC中写入日期格式的数据", "url": "http://api.hslcommunication.cn/html/412a3aec-8a0c-40db-4608-d497c3338292.htm", "category": "write" },
+        { "name": "WriteDTLTime", "description": "向PLC中写入DTL格式的时间数据信息", "url": "http://api.hslcommunication.cn/html/0f8519d6-1db2-0fc5-164f-1f97deeec081.htm", "category": "write" },
+        { "name": "WriteWString", "description": "使用双字节编码的方式，将字符串以 Unicode 编码写入到PLC的地址里，可以使用中文", "url": "http://api.hslcommunication.cn/html/88e82d3c-937c-73e4-19f0-a772b5a67d18.htm", "category": "write" }
+      ],
+      "licenseGate": "HSL 商用许可待确认",
+      "notes": "P0 协议。WordLength=2（西门子字长为2，与其他PLC不同）；地址格式 DB块/区域+数据类型；PDULength 限制单次读写长度，需在适配器层做拆包。"
+    },
+    {
+      "code": "mitsubishi-mc",
+      "name": "Mitsubishi MC (QnA 3E帧)",
+      "vendor": "Mitsubishi",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.Profinet.Melsec",
+        "className": "MelsecMcNet",
+        "constructorSummary": "MelsecMcNet() 或 MelsecMcNet(String ip, Int32 port)。采用 QnA 兼容3E帧协议，需 PLC 侧以太网模块配置为二进制通讯。地址支持 D/M/X/Y/B/W 等三菱地址格式。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/0767d258-53d6-f038-ef35-477c8877d789.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/4daecd3d-73d8-6aaa-c1e7-ed5e5aed808a.htm"
+      },
+      "defaultPort": 6000,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "PLC 或以太网模块 IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": "6000", "description": "三菱以太网模块端口，常见 6000，需以 PLC 配置为准" },
+        { "name": "networkNumber", "displayName": "网络号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "NetworkNumber，通常为0" },
+        { "name": "networkStationNumber", "displayName": "网络站号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "NetworkStationNumber，通常为0" },
+        { "name": "plcNumber", "displayName": "PLC编号", "dataType": "byte", "required": false, "defaultValue": "255", "description": "PLCNumber，本站为 0xFF，其他站按实际指定" },
+        { "name": "targetIOStation", "displayName": "目标IO站号", "dataType": "int", "required": false, "defaultValue": "1023", "description": "TargetIOStation，默认管理CPU 0x03FF" },
+        { "name": "mcType", "displayName": "MC格式类型", "dataType": "string", "required": false, "defaultValue": "Binary", "description": "McType，二进制或ASCII格式" },
+        { "name": "enableWriteBitToWordRegister", "displayName": "位写字寄存器", "dataType": "bool", "required": false, "defaultValue": "false", "description": "是否允许位写入字寄存器（读改写回，有脏数据风险）" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ConnectTimeOut" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ReceiveTimeOut" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["D100", "M0", "X0", "Y0", "B0", "W0", "R0", "Z0", "SD0", "D100.1"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取位", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "M/X/Y/B 位" },
+        { "code": "ReadInt16", "displayName": "读取 Int16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "D/W 寄存器，支持数组重载" },
+        { "code": "ReadInt32", "displayName": "读取 Int32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "占2个连续D寄存器" },
+        { "code": "ReadFloat", "displayName": "读取 Float32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "占2个连续D寄存器" },
+        { "code": "ReadString", "displayName": "读取字符串", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "需指定长度" },
+        { "code": "Read", "displayName": "批量读取字节", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "配合 ByteTransform.TransInt16 等解析混合数据" },
+        { "code": "WriteBool", "displayName": "写入位", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "位写入" },
+        { "code": "WriteInt16", "displayName": "写入 Int16", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "字写入" },
+        { "code": "Write", "displayName": "批量写入字节", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "批量写入" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "切换长连接，可配合 GetPipeSocket().SetMultiPorts 配置多端口" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "断开连接" }
+      ],
+      "examples": [
+        { "title": "三菱 MC 读写示例", "summary": "短连接直接读写；长连接 ConnectServer 后读写；Read 批量读取混合数据", "sourceUrl": "http://api.hslcommunication.cn/html/c136d3de-eab7-9b0f-4bdf-d891297c8018.htm" }
+      ],
+      "nativeMethodCount": 46,
+      "nativeMethods": [
+        { "name": "McAnalysisAddress", "description": "当前MC协议的分析地址的方法，对传入的字符串格式的地址进行数据解析", "url": "http://api.hslcommunication.cn/html/2e6fc94e-25bc-0ab8-5590-e334bc02148d.htm", "category": "parser" },
+        { "name": "ReadExtend", "description": "[商业授权] 读取扩展的数据信息，需要在原有的地址，长度信息之外，输入扩展值信息", "url": "http://api.hslcommunication.cn/html/f1f50a27-f4f5-ba75-0713-d64787cf5be0.htm", "category": "read" },
+        { "name": "ReadMemory", "description": "[商业授权] 读取缓冲寄存器的数据信息，地址直接为偏移地址", "url": "http://api.hslcommunication.cn/html/f58f02d7-a2ed-3958-3304-77df7fa05dd0.htm", "category": "read" },
+        { "name": "ReadPlcType", "description": "读取PLC的型号信息，例如 Q02HCPU", "url": "http://api.hslcommunication.cn/html/9f8aaf42-bf8c-764b-a3df-3a720da484c5.htm", "category": "read" },
+        { "name": "ReadRandom(String[], ushort[])", "description": "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word", "url": "http://api.hslcommunication.cn/html/2b700dc2-727c-7541-cd80-8781ff171e71.htm", "category": "batch-read" },
+        { "name": "ReadRandom(String[], ushort[], ushort[])", "description": "使用块读取PLC的数据信息，可以跨地址，跨类型组合，每个地址是任意的长度", "url": "http://api.hslcommunication.cn/html/1c644e2a-8674-57fd-cdc8-97d22edea925.htm", "category": "batch-read" },
+        { "name": "ReadRandomInt16", "description": "随机读取PLC的数据信息，自动转换为了short类型的数组", "url": "http://api.hslcommunication.cn/html/4338885c-8abf-8bfd-d553-9e57390f185c.htm", "category": "batch-read" },
+        { "name": "ReadRandomUInt16", "description": "随机读取PLC的数据信息，自动转换为了ushort类型的数组", "url": "http://api.hslcommunication.cn/html/c4d126ae-e24d-34b5-abf3-9e6e08492f45.htm", "category": "batch-read" },
+        { "name": "ReadSmartModule", "description": "[商业授权] 读取智能模块的数据信息，需要指定模块地址，偏移地址，读取的字节长度", "url": "http://api.hslcommunication.cn/html/00851b3c-e4b5-b306-d624-f14f9501d3df.htm", "category": "read" },
+        { "name": "ReadTags", "description": "[商业授权] 读取PLC的标签信息，标签举例：A; label[1]; bbb[10,10,10]", "url": "http://api.hslcommunication.cn/html/d7e5e3e8-e3bf-2a02-7d90-561cf28138ea.htm", "category": "read" },
+        { "name": "RemoteReset", "description": "远程Reset操作", "url": "http://api.hslcommunication.cn/html/08535f06-ae9f-fca5-1df3-3299c505f76f.htm", "category": "utility" },
+        { "name": "RemoteRun", "description": "远程Run操作", "url": "http://api.hslcommunication.cn/html/2f2f4e7f-17e2-63fd-882d-59e20efa8ef7.htm", "category": "utility" },
+        { "name": "RemoteStop", "description": "远程Stop操作", "url": "http://api.hslcommunication.cn/html/e199a595-8ae0-3ee3-383d-cc7b5f81430b.htm", "category": "utility" },
+        { "name": "WriteRandom", "description": "随机字写入数据到PLC里，可以跨地址写入", "url": "http://api.hslcommunication.cn/html/958ef6c5-be32-b4f6-de50-500a99dc1fde.htm", "category": "batch-write" },
+        { "name": "UnpackResponseContent", "description": "根据对方返回的报文命令，对命令进行基本的拆包，还支持对报文的验证", "url": "http://api.hslcommunication.cn/html/d9d2764f-86f6-440e-f361-d630b4533e74.htm", "category": "parser" }
+      ],
+      "licenseGate": "HSL 商用许可待确认",
+      "notes": "P0 协议。WordLength=1；为 KeyenceMcNet/PanasonicMcNet 的基类；PLC 侧必须配置为二进制通讯；网络站号参数需按实际拓扑配置。"
+    },
+    {
+      "code": "omron-fins",
+      "name": "Omron FINS (Fins-Tcp)",
+      "vendor": "Omron",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.Profinet.Omron",
+        "className": "OmronFinsNet",
+        "constructorSummary": "OmronFinsNet() 或 OmronFinsNet(String ip, Int32 port)。采用 Fins-Tcp 通信协议，默认端口 9600。支持 D/W/CIO/H/A/T/C/DM 等地址格式，PLC 型号通过 PlcType 设置。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/e8e99732-9b55-e5e6-7009-51b107a8bd8b.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/182e4168-e2d0-d24d-90fb-061f023f5429.htm"
+      },
+      "defaultPort": 9600,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "PLC IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": "9600", "description": "Fins-Tcp 默认端口 9600，需重启PLC生效" },
+        { "name": "plcType", "displayName": "PLC系列", "dataType": "string", "required": true, "defaultValue": null, "description": "OmronPlcType 枚举，如 CJ/NJ/CP/CS 等" },
+        { "name": "da1", "displayName": "目标节点地址", "dataType": "byte", "required": false, "defaultValue": "0", "description": "DA1 PLC节点地址，连接时自动获取" },
+        { "name": "sa1", "displayName": "源节点地址", "dataType": "byte", "required": false, "defaultValue": "1", "description": "SA1 上位机节点地址，连接后由PLC设定" },
+        { "name": "dna", "displayName": "目标网络号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "DNA PLC网络号" },
+        { "name": "icf", "displayName": "信息控制字段", "dataType": "byte", "required": false, "defaultValue": "128", "description": "ICF 默认 0x80" },
+        { "name": "gct", "displayName": "网络层信息", "dataType": "byte", "required": false, "defaultValue": "2", "description": "GCT 默认 0x02，八层消息设 0x07" },
+        { "name": "readSplits", "displayName": "读取拆分长度", "dataType": "int", "required": false, "defaultValue": "500", "description": "超长字读取拆分阈值，非CP1H可设999提速" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ConnectTimeOut" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ReceiveTimeOut" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["D100", "W0", "CIO0.0", "H0", "A0", "T0", "C0", "DM100", "E0_0"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取位", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "CIO/W/H 等位" },
+        { "code": "ReadInt16", "displayName": "读取 Int16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "D/W/CIO/DM 字" },
+        { "code": "ReadInt32", "displayName": "读取 Int32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "占2个字" },
+        { "code": "ReadFloat", "displayName": "读取 Float32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "占2个字" },
+        { "code": "ReadString", "displayName": "读取字符串", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "需指定长度" },
+        { "code": "Read", "displayName": "批量读取字节", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "超长按 ReadSplits 拆分" },
+        { "code": "WriteBool", "displayName": "写入位", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "位写入" },
+        { "code": "WriteInt16", "displayName": "写入 Int16", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "字写入" },
+        { "code": "Write", "displayName": "批量写入字节", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "批量写入" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "连接时自动获取 DA1/SA1" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "断开连接" }
+      ],
+      "examples": [
+        { "title": "欧姆龙 FINS 示例", "summary": "默认端口9600，PlcType 需匹配设备系列", "sourceUrl": "http://api.hslcommunication.cn/html/e8e99732-9b55-e5e6-7009-51b107a8bd8b.htm" }
+      ],
+      "nativeMethodCount": 30,
+      "nativeMethods": [
+        { "name": "Read(String[])", "description": "从欧姆龙PLC中读取多个地址的数据，每个地址按照字为单位读取，地址格式为D100,C100,W100,H100,A100", "url": "http://api.hslcommunication.cn/html/6d8a9562-5b38-84a8-e006-37b32f820cf8.htm", "category": "batch-read" },
+        { "name": "ReadCpuTime", "description": "[商业授权] 读取CPU的时间信息", "url": "http://api.hslcommunication.cn/html/a6f9eda5-4aee-557f-ea45-9abd323f19b7.htm", "category": "read" },
+        { "name": "ReadCpuUnitData", "description": "[商业授权] 读取CPU的一些数据信息，主要包含型号，版本，一些数据块的大小", "url": "http://api.hslcommunication.cn/html/b96b8a57-1f5d-a0f7-e955-3208170fc955.htm", "category": "read" },
+        { "name": "ReadCpuUnitStatus", "description": "[商业授权] 读取CPU单元的一些操作状态数据，主要包含运行状态，工作模式，错误信息等", "url": "http://api.hslcommunication.cn/html/d2686d25-e014-8754-c120-5ca277923453.htm", "category": "read" },
+        { "name": "Run", "description": "将CPU单元的操作模式更改为RUN，从而使PLC能够执行其程序", "url": "http://api.hslcommunication.cn/html/46541775-dbbf-c9a2-e67f-0110d5c18aa4.htm", "category": "utility" },
+        { "name": "Stop", "description": "将CPU单元的操作模式更改为PROGRAM，停止程序执行", "url": "http://api.hslcommunication.cn/html/e7a88113-a1ee-9512-faf4-fba5aeaa4b10.htm", "category": "utility" },
+        { "name": "UnpackResponseContent", "description": "根据对方返回的报文命令，对命令进行基本的拆包，还支持对报文的验证", "url": "http://api.hslcommunication.cn/html/3e31174b-144d-6553-14d4-c36d45fda5bd.htm", "category": "parser" }
+      ],
+      "licenseGate": "HSL 商用许可待确认",
+      "notes": "P0 协议。WordLength=1；DA1/SA1 连接时自动协商；ReadSplits 影响批量读取性能；NJ/NX 系列走 FINS 或 EtherCAT，需确认型号。"
+    },
+    {
+      "code": "allen-bradley",
+      "name": "Allen-Bradley (EtherNet/IP-CIP)",
+      "vendor": "Rockwell Automation",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.Profinet.AllenBradley",
+        "className": "AllenBradleyNet",
+        "constructorSummary": "AllenBradleyNet() 或 AllenBradleyNet(String ip, Int32 port)。使用 CIP 协议实现，适用 1756/1769 等型号。支持标签形式读写，支持标量/一维/二维/三维数组。局部变量使用 Program:MainProgram.[变量名] 格式。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/149ba939-1936-de99-4987-20ec87ae9c17.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/93428ef1-2413-0ede-8529-67db7f831eda.htm"
+      },
+      "defaultPort": 44818,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "PLC IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": "44818", "description": "EtherNet/IP 默认端口 44818 (CIP)" },
+        { "name": "slot", "displayName": "槽号", "dataType": "int", "required": false, "defaultValue": "0", "description": "Slot 槽号，连接前设置" },
+        { "name": "portSlot", "displayName": "PortSlot", "dataType": "string", "required": false, "defaultValue": null, "description": "Port and slot information" },
+        { "name": "messageRouter", "displayName": "消息路由", "dataType": "string", "required": false, "defaultValue": null, "description": "MessageRouter 含背板号/路由参数/slot，如 1.15.2.18.1.1" },
+        { "name": "cipCommand", "displayName": "CIP指令码", "dataType": "byte", "required": false, "defaultValue": "111", "description": "CipCommand 控制码默认 0x6F，通常不改" },
+        { "name": "contextCheck", "displayName": "上下文校验", "dataType": "bool", "required": false, "defaultValue": "false", "description": "ContextCheck 上下文条件校验" },
+        { "name": "readArrayUseSegment", "displayName": "数组片段读取", "dataType": "bool", "required": false, "defaultValue": "true", "description": "读取数组时是否使用片段读取" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ConnectTimeOut" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ReceiveTimeOut" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["MyTag", "MyTag[0]", "MyTag[0,0]", "Program:MainProgram.MyTag", "MyUDT.Member"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取位标签", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "Bool 标签" },
+        { "code": "ReadInt16", "displayName": "读取 Int16 标签", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "DINT/INT 标签" },
+        { "code": "ReadInt32", "displayName": "读取 Int32 标签", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "DINT 标签" },
+        { "code": "ReadFloat", "displayName": "读取 Float32 标签", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "REAL 标签" },
+        { "code": "ReadString", "displayName": "读取字符串标签", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "STRING 标签" },
+        { "code": "Read", "displayName": "批量读取标签", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "数组读取受 ReadArrayUseSegment 影响" },
+        { "code": "WriteBool", "displayName": "写入位标签", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "位写入" },
+        { "code": "WriteInt16", "displayName": "写入 Int16 标签", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "字写入" },
+        { "code": "Write", "displayName": "批量写入标签", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "批量写入" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "CIP 会话握手，获取 SessionHandle" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "断开会话" }
+      ],
+      "examples": [
+        { "title": "AB 标签读写示例", "summary": "以标签名为地址；局部变量用 Program:MainProgram.[变量名]；支持多维数组", "sourceUrl": "http://api.hslcommunication.cn/html/149ba939-1936-de99-4987-20ec87ae9c17.htm" }
+      ],
+      "nativeMethodCount": 105,
+      "nativeMethods": [
+        { "name": "BuildReadCommand(String[])", "description": "创建一个读取多标签的报文", "url": "http://api.hslcommunication.cn/html/3311d7b3-f1fe-956e-d4c6-2a3947e2f97c.htm", "category": "parser" },
+        { "name": "BuildReadCommand(String, UInt16)", "description": "创建一个读取标签的报文指定，标签地址可以手动动态指定slot编号，例如 slot=2;AAA", "url": "http://api.hslcommunication.cn/html/03006976-dcf4-28ac-6b89-7ac3d9b4e9a1.htm", "category": "parser" },
+        { "name": "BuildWriteCommand(String, Boolean)", "description": "创建一个写入位数据的报文指令", "url": "http://api.hslcommunication.cn/html/21f58acf-ba63-86d9-eb96-68cf4d707524.htm", "category": "parser" },
+        { "name": "BuildWriteCommand(String, UInt16, Byte[])", "description": "创建一个写入数据的报文指令", "url": "http://api.hslcommunication.cn/html/7e6c86c0-beb6-1c72-e94d-b39d740d0d11.htm", "category": "parser" },
+        { "name": "PackCommandService", "description": "将所有的cip指定进行打包操作", "url": "http://api.hslcommunication.cn/html/f4d5fa10-bcdc-b01c-d6f1-7116039916c0.htm", "category": "parser" },
+        { "name": "Read(String[], UInt16[])", "description": "[商业授权] 批量读取多地址的数据信息，例如读取两个标签 A,B[0]，每个地址的数据长度为1", "url": "http://api.hslcommunication.cn/html/682e8e26-45f6-f437-bbe2-a345db989fb8.htm", "category": "batch-read" },
+        { "name": "ReadBoolArray", "description": "批量读取的bool数组信息，ReadBoolArray(A[0]) 返回32个bool长度，0-31的索引", "url": "http://api.hslcommunication.cn/html/12218b60-0b18-9502-e1fb-138fcc5f754b.htm", "category": "read" },
+        { "name": "ReadCipFromServer", "description": "使用CIP报文和服务器进行核心的数据交换", "url": "http://api.hslcommunication.cn/html/f71285cd-0319-f128-f17d-1ea6f9270dc5.htm", "category": "read" },
+        { "name": "ReadEipFromServer", "description": "使用EIP报文和服务器进行核心的数据交换", "url": "http://api.hslcommunication.cn/html/b006fe69-a6bb-a1ac-7163-6faf2bbe7e33.htm", "category": "read" },
+        { "name": "ReadDate", "description": "读取指定地址的日期数据，最小日期为 1970年1月1日", "url": "http://api.hslcommunication.cn/html/36230862-44c2-e14d-c708-1496413f5c31.htm", "category": "read" },
+        { "name": "ReadPlcType", "description": "从PLC里读取当前PLC的型号信息", "url": "http://api.hslcommunication.cn/html/c0b8e0e7-deb5-3117-61df-58d3424c30b0.htm", "category": "read" },
+        { "name": "ReadSegment", "description": "使用片段读取功能码读取数组数据", "url": "http://api.hslcommunication.cn/html/e7f0c7ac-d304-31a7-ab2c-7a4d8ac00716.htm", "category": "read" },
+        { "name": "ReadTag", "description": "从PLC里读取一个指定标签名的原始数据信息及其数据类型信息", "url": "http://api.hslcommunication.cn/html/7ca6b7a4-ed19-fff4-9b55-48417d917aa2.htm", "category": "read" },
+        { "name": "ReadTags", "description": "[商业授权] 批量读取多地址的标签数据信息", "url": "http://api.hslcommunication.cn/html/5ed6fae1-fe05-4913-6128-74d121b88fd6.htm", "category": "read" },
+        { "name": "ReadTime", "description": "读取指定地址的时间数据，当PLC的变量类型为 Time 和 TimeAndDate 时可用", "url": "http://api.hslcommunication.cn/html/238554b9-f191-784d-6337-31b1c37176ce.htm", "category": "read" },
+        { "name": "WriteTag", "description": "使用指定的类型写入指定的节点数据，类型信息参考API文档，地址支持协议类型代号信息，例如 \"type=0xD1;A\"", "url": "http://api.hslcommunication.cn/html/173f78d2-bc3f-bc03-96bf-b12c64e8f00e.htm", "category": "write" }
+      ],
+      "licenseGate": "HSL 商用许可待确认；EtherNet/IP 由 ODVA 管理",
+      "notes": "P1 协议。WordLength 对 AB 无效；地址为标签名而非数字地址，需在适配器层做标签-点位映射；SessionHandle 由握手确定；该页面文档版本较旧(12.5.3.0)，实际使用以 NuGet 包版本为准。"
+    },
+    {
+      "code": "keyence-mc",
+      "name": "Keyence MC (QnA 3E帧)",
+      "vendor": "Keyence",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.Profinet.Keyence",
+        "className": "KeyenceMcNet",
+        "constructorSummary": "KeyenceMcNet() 或 KeyenceMcNet(String ip, Int32 port)。继承自 MelsecMcNet，使用 QnA 兼容3E帧二进制协议。地址同时支持三菱地址格式及基恩士自身地址格式。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/04bd2a21-7ab0-2fb9-f7f1-e0f0ecaf9227.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/b48ebf81-6f1f-5d90-5f24-0fbec80cecc1.htm"
+      },
+      "defaultPort": 7000,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "Keyence PLC IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": "7000", "description": "Keyence 设备端口，待现场确认（常见 7000 或由设备配置）" },
+        { "name": "networkNumber", "displayName": "网络号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "继承自 MelsecMcNet，通常0" },
+        { "name": "networkStationNumber", "displayName": "网络站号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "继承自 MelsecMcNet，通常0" },
+        { "name": "plcNumber", "displayName": "PLC编号", "dataType": "byte", "required": false, "defaultValue": "255", "description": "本站 0xFF" },
+        { "name": "mcType", "displayName": "MC格式类型", "dataType": "string", "required": false, "defaultValue": "Binary", "description": "继承自 MelsecMcNet" },
+        { "name": "enableWriteBitToWordRegister", "displayName": "位写字寄存器", "dataType": "bool", "required": false, "defaultValue": "false", "description": "继承自 MelsecMcNet，有脏数据风险" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ConnectTimeOut" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ReceiveTimeOut" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["DM100", "EM100", "R0", "X0", "Y0", "B0", "ZR0", "D100"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取位", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadInt16", "displayName": "读取 Int16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadInt32", "displayName": "读取 Int32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadFloat", "displayName": "读取 Float32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadString", "displayName": "读取字符串", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "Read", "displayName": "批量读取字节", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "WriteBool", "displayName": "写入位", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "WriteInt16", "displayName": "写入 Int16", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "Write", "displayName": "批量写入字节", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" }
+      ],
+      "examples": [
+        { "title": "Keyence MC 示例", "summary": "地址同时支持三菱格式(D/M/X/Y)与基恩士格式(DM/EM/R/ZR)", "sourceUrl": "http://api.hslcommunication.cn/html/04bd2a21-7ab0-2fb9-f7f1-e0f0ecaf9227.htm" }
+      ],
+      "nativeMethodCount": 6,
+      "nativeMethods": [
+        { "name": "McAnalysisAddress", "description": "当前MC协议的分析地址的方法，对传入的字符串格式的地址进行数据解析（重写自 MelsecMcNet）", "url": "http://api.hslcommunication.cn/html/f8de66a9-db8d-ac9a-dd9d-d5fb54a97119.htm", "category": "parser" },
+        { "name": "ReadBool(String, UInt16)", "description": "批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组（重写自 MelsecMcNet）", "url": "http://api.hslcommunication.cn/html/f565104e-dcfc-eef8-838b-c204ec3760dd.htm", "category": "read" },
+        { "name": "Write(String, Boolean[])", "description": "批量写入Boolean数组数据，返回是否成功（重写自 MelsecMcNet）", "url": "http://api.hslcommunication.cn/html/343e84c5-58ef-24ba-7ab4-863253437409.htm", "category": "write" }
+      ],
+      "licenseGate": "HSL 商用许可待确认",
+      "notes": "P1 协议。继承自 MelsecMcNet，方法行为一致；默认端口文档未明确，需现场确认（Keyence 设备常见 7000）；地址格式需区分三菱风格与基恩士风格。"
+    },
+    {
+      "code": "panasonic-mc",
+      "name": "Panasonic MC (QnA 3E帧)",
+      "vendor": "Panasonic",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "HslCommunication.Profinet.Panasonic",
+        "className": "PanasonicMcNet",
+        "constructorSummary": "PanasonicMcNet() 或 PanasonicMcNet(String ip, Int32 port)。继承自 MelsecMcNet，基于 MC 协议实现。地址格式请参考 HSL 文档备注说明。",
+        "sourceUrl": "http://api.hslcommunication.cn/html/0653413c-b05c-09c8-dd20-ba8019a910c4.htm",
+        "methodsPageUrl": "http://api.hslcommunication.cn/html/1a9a79ba-af60-cae4-816c-d8ff275d5c34.htm"
+      },
+      "defaultPort": 0,
+      "implementationStatus": "candidate",
+      "enabled": true,
+      "parameters": [
+        { "name": "host", "displayName": "主机/IP", "dataType": "string", "required": true, "defaultValue": null, "description": "Panasonic PLC IP 地址" },
+        { "name": "port", "displayName": "端口", "dataType": "int", "required": true, "defaultValue": null, "description": "端口需以松下设备配置为准，文档未给默认值" },
+        { "name": "networkNumber", "displayName": "网络号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "继承自 MelsecMcNet" },
+        { "name": "networkStationNumber", "displayName": "网络站号", "dataType": "byte", "required": false, "defaultValue": "0", "description": "继承自 MelsecMcNet" },
+        { "name": "mcType", "displayName": "MC格式类型", "dataType": "string", "required": false, "defaultValue": "Binary", "description": "继承自 MelsecMcNet" },
+        { "name": "enableWriteBitToWordRegister", "displayName": "位写字寄存器", "dataType": "bool", "required": false, "defaultValue": "false", "description": "继承自 MelsecMcNet" },
+        { "name": "connectTimeoutMs", "displayName": "连接超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ConnectTimeOut" },
+        { "name": "receiveTimeoutMs", "displayName": "接收超时(ms)", "dataType": "int", "required": false, "defaultValue": "10000", "description": "ReceiveTimeOut" }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Float32", "Float64", "String", "Bytes"],
+      "addressFormats": ["D100", "R0", "X0", "Y0", "DT100", "LD100", "SD100"],
+      "operations": [
+        { "code": "ReadBool", "displayName": "读取位", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<bool>", "hslMethod": "ReadBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadInt16", "displayName": "读取 Int16", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<short>", "hslMethod": "ReadInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadInt32", "displayName": "读取 Int32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<int>", "hslMethod": "ReadInt32", "localDataType": "Int32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadFloat", "displayName": "读取 Float32", "category": "read", "direction": "read", "input": "address", "output": "OperateResult<float>", "hslMethod": "ReadFloat", "localDataType": "Float32", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ReadString", "displayName": "读取字符串", "category": "read", "direction": "read", "input": "address,length", "output": "OperateResult<string>", "hslMethod": "ReadString", "localDataType": "String", "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "Read", "displayName": "批量读取字节", "category": "batch-read", "direction": "read", "input": "address,length", "output": "OperateResult<byte[]>", "hslMethod": "Read", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "WriteBool", "displayName": "写入位", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteBool", "localDataType": "Bool", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "WriteInt16", "displayName": "写入 Int16", "category": "write", "direction": "write", "input": "address,value", "output": "OperateResult", "hslMethod": "WriteInt16", "localDataType": "Int16", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "Write", "displayName": "批量写入字节", "category": "batch-write", "direction": "write", "input": "address,byte[]", "output": "OperateResult", "hslMethod": "Write", "localDataType": "Bytes", "supportsBatch": true, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ConnectServer", "displayName": "建立连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectServer", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "ConnectClose", "displayName": "关闭连接", "category": "connection", "direction": "request", "input": "无", "output": "OperateResult", "hslMethod": "ConnectClose", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/d90cbd6f-aef5-0e38-b28f-56bb2248b12f.htm", "notes": "继承自 MelsecMcNet" },
+        { "code": "McAnalysisAddress", "displayName": "地址解析", "category": "parser", "direction": "parse", "input": "address,length,isBit", "output": "OperateResult<McAddressData>", "hslMethod": "McAnalysisAddress", "localDataType": null, "supportsBatch": false, "sourceUrl": "http://api.hslcommunication.cn/html/0653413c-b05c-09c8-dd20-ba8019a910c4.htm", "notes": "PanasonicMcNet 重写了 MelsecMcNet 的地址解析方法" }
+      ],
+      "examples": [
+        { "title": "Panasonic MC 示例", "summary": "地址格式参考 HSL 文档备注；构造函数指定 IP 和端口", "sourceUrl": "http://api.hslcommunication.cn/html/0653413c-b05c-09c8-dd20-ba8019a910c4.htm" }
+      ],
+      "nativeMethodCount": 3,
+      "nativeMethods": [
+        { "name": "McAnalysisAddress", "description": "当前MC协议的分析地址的方法，对传入的字符串格式的地址进行数据解析（重写自 MelsecMcNet）", "url": "http://api.hslcommunication.cn/html/23dea1af-6ed3-1b06-54e2-e65b7b32e173.htm", "category": "parser" },
+        { "name": "UnpackResponseContent", "description": "根据对方返回的报文命令，对命令进行基本的拆包，还支持对报文的验证（重写自 MelsecMcNet）", "url": "http://api.hslcommunication.cn/html/49ea8ac8-f292-b606-2e97-9a7ea04d8400.htm", "category": "parser" }
+      ],
+      "licenseGate": "HSL 商用许可待确认",
+      "notes": "P1 协议。继承自 MelsecMcNet，重写了 McAnalysisAddress 地址解析；该页面文档版本较旧(11.5.2.0)，继承层次为旧版 NetworkDeviceBase，实际使用以 NuGet 包版本为准；默认端口与地址格式需现场确认。"
+    }
+  ]
+}

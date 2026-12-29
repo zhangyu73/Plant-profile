@@ -1,0 +1,1992 @@
+﻿{
+    "protocols":  [
+                      {
+                          "code":  "modbus-tcp",
+                          "className":  "ModbusTcpNet",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/4e8d9f3e-f2ef-8ae1-8dfc-278f0fcd067d.htm",
+                          "nativeMethodCount":  65,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "GetNewNetMessage",
+                                                    "description":  "获取一个新的消息对象的方法，需要在继承类里面进行重写",
+                                                    "url":  "http://api.hslcommunication.cn/html/c15715fd-c770-77f9-93e1-abde9e33b17d.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "PackCommandWithHeader",
+                                                    "description":  "对当前的命令进行打包处理，通常是携带命令头内容，标记当前的命令的长度信息，需要进行重写，否则默认不打包",
+                                                    "url":  "http://api.hslcommunication.cn/html/e118259e-9d2b-9360-0519-ccb1933d2ed4.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Read(String, UInt16)",
+                                                    "description":  "从Modbus服务器批量读取寄存器的信息，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x03，如果需要使用04功能码，那么地址就写成 x=4;100",
+                                                    "url":  "http://api.hslcommunication.cn/html/e12f5a0b-9e09-e4a2-3f89-ac70e87078d0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(String, UInt16)",
+                                                    "description":  "从Modbus服务器批量读取寄存器的信息，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x03，如果需要使用04功能码，那么地址就写成 x=4;100",
+                                                    "url":  "http://api.hslcommunication.cn/html/8ed17c90-fb4f-d8b3-48ad-6068e2661618.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String, UInt16)",
+                                                    "description":  "批量读取线圈或是离散的数据信息，需要指定地址和长度，具体的结果取决于实现，如果富文本地址不指定，默认使用的功能码是 0x01",
+                                                    "url":  "http://api.hslcommunication.cn/html/fa64c9b8-2a76-f8d3-268c-a8f20cb20d62.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String, UInt16)",
+                                                    "description":  "批量读取线圈或是离散的数据信息，需要指定地址和长度，具体的结果取决于实现，如果富文本地址不指定，默认使用的功能码是 0x01",
+                                                    "url":  "http://api.hslcommunication.cn/html/29aa40bb-9bcf-989a-2343-0597632112f3.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCoil(String)",
+                                                    "description":  "读取线圈，需要指定起始地址，如果富文本地址不指定，默认使用的功能码是 0x01",
+                                                    "url":  "http://api.hslcommunication.cn/html/444ee1ea-37de-a67c-c236-c3d7c9f4ef9d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCoil(String, UInt16)",
+                                                    "description":  "批量的读取线圈，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x01",
+                                                    "url":  "http://api.hslcommunication.cn/html/cbc2bd1d-8e5c-2138-a529-e3f986c3c321.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCoilAsync(String)",
+                                                    "description":  "读取线圈，需要指定起始地址，如果富文本地址不指定，默认使用的功能码是 0x01",
+                                                    "url":  "http://api.hslcommunication.cn/html/c68f256f-3df8-6db3-9a36-644abb2b610d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCoilAsync(String, UInt16)",
+                                                    "description":  "批量的读取线圈，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x01",
+                                                    "url":  "http://api.hslcommunication.cn/html/fd8c738c-6806-9e41-0ae2-d2a536671c79.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDiscrete(String)",
+                                                    "description":  "读取输入线圈，需要指定起始地址，如果富文本地址不指定，默认使用的功能码是 0x02",
+                                                    "url":  "http://api.hslcommunication.cn/html/a0ff1b3e-e126-2e6f-444f-973c21259248.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDiscrete(String, UInt16)",
+                                                    "description":  "批量的读取输入点，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x02",
+                                                    "url":  "http://api.hslcommunication.cn/html/8a9f14ea-e712-cce8-af39-84f0b4ec748e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDiscreteAsync(String)",
+                                                    "description":  "读取输入线圈，需要指定起始地址，如果富文本地址不指定，默认使用的功能码是 0x02",
+                                                    "url":  "http://api.hslcommunication.cn/html/6ed73bfc-4374-a156-d440-b83043cf637e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDiscreteAsync(String, UInt16)",
+                                                    "description":  "批量的读取输入点，需要指定起始地址，读取长度，如果富文本地址不指定，默认使用的功能码是 0x02",
+                                                    "url":  "http://api.hslcommunication.cn/html/574acebf-b7be-0e3d-1729-84072f2c8f95.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDouble(String, UInt16)",
+                                                    "description":  "读取双浮点数据的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/e3b58b7c-1f3d-f1a7-1556-38867e1aa12b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDoubleAsync(String, UInt16)",
+                                                    "description":  "异步读取双浮点数据的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/7b0826b6-fc51-1909-d541-5cc9c629e0ec.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFile",
+                                                    "description":  "使用0x14功能码读取文件的数据内容，需要指定文件编号，地址，长度，返回读取的结果数据，读取的长度为任意长度，内部自动根据实际情况来切割操作。",
+                                                    "url":  "http://api.hslcommunication.cn/html/12d6a0f7-30b0-d6e4-cdfc-b45131628241.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFileAsync",
+                                                    "description":  "使用0x14功能码读取文件的数据内容，需要指定文件编号，地址，长度，返回读取的结果数据，读取的长度为任意长度，内部自动根据实际情况来切割操作。",
+                                                    "url":  "http://api.hslcommunication.cn/html/511d6d06-3200-cef9-1756-2da9a7ce185d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFloat(String, UInt16)",
+                                                    "description":  "读取单浮点精度的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/baa66c96-8aa8-b52a-8822-7c8c4c32a481.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFloatAsync(String, UInt16)",
+                                                    "description":  "异步读取单浮点精度的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/565d2388-bbc5-09c3-3fed-dc91ff7a9bf8.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFromCoreServer(",
+                                                    "description":  "将Modbus报文数据发送到当前的通道中，并从通道中接收Modbus的报文，通道将根据当前连接自动获取，本方法是线程安全的。",
+                                                    "url":  "http://api.hslcommunication.cn/html/dc91004f-2a78-e371-c080-b27480978b5d.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadFromCoreServerAsync(",
+                                                    "description":  "将Modbus报文数据发送到当前的通道中，并从通道中接收Modbus的报文，通道将根据当前连接自动获取，本方法是线程安全的。",
+                                                    "url":  "http://api.hslcommunication.cn/html/6fe6fbe9-f780-8858-2c68-e95533970ace.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt32(String, UInt16)",
+                                                    "description":  "读取32位有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/847954ad-b0a4-a6f8-9876-fb529010082c.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt32Async(String, UInt16)",
+                                                    "description":  "异步读取32位有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/13bbe04b-c051-b98b-f83f-a314e2730d7a.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt64(String, UInt16)",
+                                                    "description":  "读取64位的有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/1e4adede-3769-4737-4b2c-32d51873ea09.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt64Async(String, UInt16)",
+                                                    "description":  "异步读取64位的有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/244dce7b-8182-5364-30d6-a93f761cddbc.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt32(String, UInt16)",
+                                                    "description":  "读取32位的无符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/2acda4c4-4eb0-7acd-06fe-8e30db736498.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt32Async(String, UInt16)",
+                                                    "description":  "异步读取32位的无符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/40d740f5-bb28-14e0-6617-e73e3ccefd74.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt64(String, UInt16)",
+                                                    "description":  "读取64位的无符号整型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/fb0f05d7-9802-c5c3-261f-acfae71470b3.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt64Async(String, UInt16)",
+                                                    "description":  "异步读取64位的无符号整型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/b5aba72e-019b-0b36-fd12-073383191732.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadWrite",
+                                                    "description":  "使用0x17功能码来实现同时写入并读取数据的操作，使用一条报文来实现，需要指定读取的地址，长度，写入的地址，写入的数据信息，返回读取的结果数据。",
+                                                    "url":  "http://api.hslcommunication.cn/html/527ffb76-8114-c81b-dcdb-034fafda0e01.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadWriteAsync",
+                                                    "description":  "使用0x17功能码来实现同时写入并读取数据的操作，使用一条报文来实现，需要指定读取的地址，长度，写入的地址，写入的数据信息，返回读取的结果数据。",
+                                                    "url":  "http://api.hslcommunication.cn/html/1a08f368-946f-030a-6b19-30d53b5af920.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "RegisteredAddressMapping",
+                                                    "description":  "注册一个新的地址映射关系，注册地址映射关系后，就可以使用新的地址来读写Modbus数据了，通常用于其他的支持Modbus协议的PLC。",
+                                                    "url":  "http://api.hslcommunication.cn/html/9061d9ac-f161-d35d-e2a0-10c5e278314e.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/14f25d02-723d-25f8-5839-3d2ed9ff1c97.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "TranslateToModbusAddress",
+                                                    "description":  "将当前的地址信息转换成Modbus格式的地址，如果转换失败，返回失败的消息。默认不进行任何的转换。",
+                                                    "url":  "http://api.hslcommunication.cn/html/0d37943f-91c8-c0f8-df7a-950a75e39cda.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "UnpackResponseContent",
+                                                    "description":  "根据对方返回的报文命令，对命令进行基本的拆包，例如各种Modbus协议拆包为统一的核心报文，还支持对报文的验证",
+                                                    "url":  "http://api.hslcommunication.cn/html/08a4c087-2bcd-0510-bb6d-79ef5369e4ef.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Write(String, Boolean)",
+                                                    "description":  "向线圈中写入bool数值，返回是否写入成功，如果富文本地址不指定，默认使用的功能码是 0x05， 如果你的地址为字地址，例如100.2，那么将使用0x16的功能码，通过掩码的方式来修改寄存器的某一位，需要Modbus服务器支持，否则自动切换为读取字数据，修改位，再写入字的方式。",
+                                                    "url":  "http://api.hslcommunication.cn/html/57a8dbe3-36c0-5239-2212-554a7efb0f39.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "向线圈中写入bool数组，返回是否写入成功，如果富文本地址不指定，默认使用的功能码是 0x0F",
+                                                    "url":  "http://api.hslcommunication.cn/html/fae89069-685e-395f-8169-21e45299aba9.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "将数据写入到Modbus的寄存器上去，需要指定起始地址和数据内容，如果富文本地址不指定，默认使用的功能码是 0x10",
+                                                    "url":  "http://api.hslcommunication.cn/html/92518aa9-8cb0-48b7-b395-d4f649d697eb.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入double数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/25f40a7d-b863-0596-4b39-ab912007e771.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, Int16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/9412d207-b2ff-5ee2-e18a-0e1d4b2c6a9a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入int[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/0bb8bd8c-883a-bcde-6241-b6562bda2a41.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入long数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/a9ba289e-07a1-aa02-36f0-640d46d3dd34.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入float数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/91d90d52-be67-7ece-2097-a8a864d09be3.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, UInt16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/e279b310-922c-e915-880d-4c478c6ac65b.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入uint[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/4f0878bf-7249-c96e-b3e8-e6d276217557.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入ulong数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/65902c1c-281d-6a8b-15f9-39d3cc5e4efe.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, Boolean)",
+                                                    "description":  "向线圈中写入bool数值，返回是否写入成功，如果富文本地址不指定，默认使用的功能码是 0x05， 如果你的地址为字地址，例如100.2，那么将使用0x16的功能码，通过掩码的方式来修改寄存器的某一位，需要Modbus服务器支持，否则自动切换为读取字数据，修改位，再写入字的方式。",
+                                                    "url":  "http://api.hslcommunication.cn/html/b87ae863-084e-a336-6695-97e85428fc8a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "向线圈中写入bool数组，返回是否写入成功，如果富文本地址不指定，默认使用的功能码是 0x0F",
+                                                    "url":  "http://api.hslcommunication.cn/html/f0433324-86a6-4061-bc4a-1b2232637e0e.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "将数据写入到Modbus的寄存器上去，需要指定起始地址和数据内容，如果富文本地址不指定，默认使用的功能码是 0x10",
+                                                    "url":  "http://api.hslcommunication.cn/html/67476307-1a85-714a-71f2-b0d96ab90da2.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入double数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/bd48ad19-f5c7-b79c-1dfe-8705aadb1b74.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, Int16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/67d3e3dd-dfa8-02a5-160e-5d68c1918785.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入int[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/ddcf0c15-22c9-3f9a-6211-4c5c3f878f4a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入long数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/5d000817-67fa-7661-e746-75c0b594e6d4.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入float数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/a78d8b3f-541f-5085-5fe9-5eb47bb69030.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, UInt16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/74cef334-03f8-9e04-ce97-f7899e6a9332.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入uint[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/aef43300-2ef0-1628-bf60-3510ced7591a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入ulong数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/f3046409-59c7-6b7b-8534-00dbfda164c6.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteFile",
+                                                    "description":  "使用0x15功能码写入文件的数据内容，需要指定文件编号，地址，数据，返回写入的结果数据。写入的数据字节长度不能大于248个字节，如果想写入更多的字节，就需要切片写入操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/e7b3755b-54f5-3de5-f14d-9723e3d75c90.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteMask",
+                                                    "description":  "向设备写入掩码数据，使用0x16功能码，需要确认对方是否支持相关的操作，掩码数据的操作主要针对寄存器。",
+                                                    "url":  "http://api.hslcommunication.cn/html/e231f3a4-6715-3342-97b5-ef37f3488c08.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteMaskAsync",
+                                                    "description":  "向设备写入掩码数据，使用0x16功能码，需要确认对方是否支持相关的操作，掩码数据的操作主要针对寄存器。",
+                                                    "url":  "http://api.hslcommunication.cn/html/015e01d1-ea45-888b-da85-80d31e63e06a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteOneRegister(String, Int16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/210f3f3d-6af2-548d-c44c-151a0bcf120e.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteOneRegister(String, UInt16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/d01b6d0d-1958-ca4f-3318-8fb3d6422e29.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteOneRegisterAsync(String, Int16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/a91508e1-cbbc-dcc2-157c-379f4dd1f789.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteOneRegisterAsync(String, UInt16)",
+                                                    "description":  "将数据写入到Modbus的单个寄存器上去，需要指定起始地址和数据值，如果富文本地址不指定，默认使用的功能码是 0x06",
+                                                    "url":  "http://api.hslcommunication.cn/html/7ac37e93-3ea3-b62b-0ee5-37cf6ef31c21.htm",
+                                                    "category":  "write"
+                                                }
+                                            ]
+                      },
+                      {
+                          "code":  "siemens-s7",
+                          "className":  "SiemensS7Net",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/66fc40d6-9e1d-49d5-6129-613601939425.htm",
+                          "nativeMethodCount":  67,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "BuildBitReadCommand",
+                                                    "description":  "生成一个位读取数据指令头的通用方法",
+                                                    "url":  "http://api.hslcommunication.cn/html/28ea0e92-8fa9-1709-2ace-bf8545309bdc.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildReadCommand",
+                                                    "description":  "A general method for generating a command header to read a Word data",
+                                                    "url":  "http://api.hslcommunication.cn/html/4b061f4c-ad9e-6ba9-2168-69cd06f249cb.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildWriteBitCommand",
+                                                    "description":  "生成一个写入位数据的指令",
+                                                    "url":  "http://api.hslcommunication.cn/html/7f133d71-a837-fabb-7d13-e579bd3bb19a.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildWriteByteCommand(S7AddressData,",
+                                                    "description":  "生成一个写入字节数据的指令",
+                                                    "url":  "http://api.hslcommunication.cn/html/7b0563e4-19bb-d6f3-a1df-51525ea5ddb8.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildWriteByteCommand(",
+                                                    "description":  "生成一个写入字节数据的指令",
+                                                    "url":  "http://api.hslcommunication.cn/html/fae86a7b-d586-a9c6-c43d-458a2eb1625d.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "CancelAllForce",
+                                                    "description":  "取消所有强制输出，针对PLC类型为 200smart 时有效",
+                                                    "url":  "http://api.hslcommunication.cn/html/337b4472-2bf7-185f-3401-57e1db7ec1e1.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ColdStart",
+                                                    "description":  "对PLC进行冷启动，目前仅适用于200smart型号",
+                                                    "url":  "http://api.hslcommunication.cn/html/3d6b1041-47c9-07d4-bce5-24f60f2b7868.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ColdStartAsync",
+                                                    "description":  "对PLC进行冷启动，目前仅适用于200smart型号",
+                                                    "url":  "http://api.hslcommunication.cn/html/8aa3aad3-e2a8-aa47-03d3-3207d1871b0f.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ForceBool",
+                                                    "description":  "强制输出一个位到指定的地址，针对PLC类型为 200smart 时有效",
+                                                    "url":  "http://api.hslcommunication.cn/html/9869f95a-90dc-05f1-0eb3-009981adc0ff.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "GetNewNetMessage",
+                                                    "description":  "获取一个新的消息对象的方法，需要在继承类里面进行重写",
+                                                    "url":  "http://api.hslcommunication.cn/html/bb0c0336-33b5-e7e5-0922-c74a57418c21.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "HotStart",
+                                                    "description":  "对PLC进行热启动，目前仅适用于200smart型号",
+                                                    "url":  "http://api.hslcommunication.cn/html/9abd7713-19b9-936d-e173-cb3452c28b6b.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "HotStartAsync",
+                                                    "description":  "对PLC进行热启动，目前仅适用于200smart型号",
+                                                    "url":  "http://api.hslcommunication.cn/html/40f3b2df-45ee-dc59-b874-7ddde0e758ff.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "InitializationOnConnect",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在创建连接之后，需要进行一些初始化的信号握手，才能最终建立网络通道。",
+                                                    "url":  "http://api.hslcommunication.cn/html/fa7f4c74-bd4b-6a2a-e069-6716f4428f65.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "InitializationOnConnectAsync",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在创建连接之后，需要进行一些初始化的信号握手，才能最终建立网络通道。",
+                                                    "url":  "http://api.hslcommunication.cn/html/7703448d-c273-4690-6606-e826a413821e.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "Read(",
+                                                    "description":  "读取西门子的地址数据信息，支持任意个数的数据读取",
+                                                    "url":  "http://api.hslcommunication.cn/html/f0e48d03-b66c-18ed-d97d-3f7732e9fc48.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "Read(String, UInt16)",
+                                                    "description":  "从PLC读取原始的字节数据，地址格式为I100，Q100，DB20.100，M100，长度参数以字节为单位",
+                                                    "url":  "http://api.hslcommunication.cn/html/f6d3421c-5e63-8e0c-4dd0-e56090492b06.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "Read(",
+                                                    "description":  "一次性从PLC获取所有的数据，按照先后顺序返回一个统一的Buffer，需要按照顺序处理，两个数组长度必须一致，数组长度无限制",
+                                                    "url":  "http://api.hslcommunication.cn/html/b9687392-b80a-4456-a6b3-496ad015a292.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(",
+                                                    "description":  "读取西门子的地址数据信息，支持任意个数的数据读取",
+                                                    "url":  "http://api.hslcommunication.cn/html/058b3429-ba20-45a9-ddaf-28f091d77468.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(String, UInt16)",
+                                                    "description":  "从PLC读取原始的字节数据，地址格式为I100，Q100，DB20.100，M100，长度参数以字节为单位",
+                                                    "url":  "http://api.hslcommunication.cn/html/be5bda89-23ab-efd4-c76f-424abbcfa4f6.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(",
+                                                    "description":  "一次性从PLC获取所有的数据，按照先后顺序返回一个统一的Buffer，需要按照顺序处理，两个数组长度必须一致，数组长度无限制",
+                                                    "url":  "http://api.hslcommunication.cn/html/7f15d93a-b09c-1abe-3261-953075cd865d.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String)",
+                                                    "description":  "读取指定地址的bool数据，地址格式为I100，M100，Q100，DB20.100",
+                                                    "url":  "http://api.hslcommunication.cn/html/0dfcb871-1aa8-4bf4-f32c-b4369098ef45.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String, UInt16)",
+                                                    "description":  "读取指定地址的bool数组，地址格式为I100，M100，Q100，DB20.100",
+                                                    "url":  "http://api.hslcommunication.cn/html/49d1c6b2-3cfb-0107-76d3-a91633a65040.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String)",
+                                                    "description":  "读取指定地址的bool数据，地址格式为I100，M100，Q100，DB20.100",
+                                                    "url":  "http://api.hslcommunication.cn/html/ef2e1417-6bbf-81d3-2d12-5c41e809542e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String, UInt16)",
+                                                    "description":  "读取指定地址的bool数组，地址格式为I100，M100，Q100，DB20.100",
+                                                    "url":  "http://api.hslcommunication.cn/html/86725ace-9b68-a60e-7623-88e5d68a22f2.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadByte",
+                                                    "description":  "读取指定地址的byte数据，地址格式I100，M100，Q100，DB20.100",
+                                                    "url":  "http://api.hslcommunication.cn/html/3d9943ea-cd24-53f9-def4-240516dba3c0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadByteAsync",
+                                                    "description":  "读取指定地址的byte数据，地址格式I100，M100，Q100，DB20.100",
+                                                    "url":  "http://api.hslcommunication.cn/html/d1f0ca96-ab01-3256-3fd3-d423404053a2.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDate",
+                                                    "description":  "从PLC中读取日期格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/b829cf2b-30ec-a166-a010-497520ca9367.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDateAsync",
+                                                    "description":  "从PLC中读取日期格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/fa9422e7-dffb-359b-1714-78d22c2c140d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDateTime",
+                                                    "description":  "从PLC中读取时间格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/40f839e8-6c9c-76e8-bf66-d4e4a105da07.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDateTimeAsync",
+                                                    "description":  "从PLC中读取时间格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/9ea955b8-d2aa-ddb8-b0cf-bc18d1fee66f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDTLDataTime",
+                                                    "description":  "从PLC中读取DTL时间格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/26f7c216-9145-a4e2-4203-11036c78149b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDTLDataTimeAsync",
+                                                    "description":  "从PLC中读取DTL时间格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/90cca71e-6a28-4130-1e15-2a6edc30693d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFromCoreServer(CommunicationPipe,",
+                                                    "description":  "使用指定的管道来进行数据通信，发送原始数据到管道，然后从管道接收相关的数据返回，本方法无锁",
+                                                    "url":  "http://api.hslcommunication.cn/html/d16093dc-176c-4dd2-3082-7c868a29ef11.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadFromCoreServerAsync(CommunicationPipe,",
+                                                    "description":  "使用指定的管道来进行数据通信，发送原始数据到管道，然后从管道接收相关的数据返回，本方法无锁",
+                                                    "url":  "http://api.hslcommunication.cn/html/c7c1b1b0-e159-e2bf-cbab-c1981e00d0ab.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadOrderNumber",
+                                                    "description":  "从PLC读取订货号信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/fc943b53-6f3c-cc1d-fdae-c03c809dc903.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadOrderNumberAsync",
+                                                    "description":  "从PLC读取订货号信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/a5a7d88b-7ffb-eebd-2c15-355b5d848632.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String)",
+                                                    "description":  "读取西门子的地址的字符串信息，这个信息是和西门子绑定在一起，长度随西门子的信息动态变化的",
+                                                    "url":  "http://api.hslcommunication.cn/html/67281147-13d4-5943-fa49-f79a28886046.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String, Encoding)",
+                                                    "description":  "读取西门子的地址的字符串信息，这个信息是和西门子绑定在一起，长度随西门子的信息动态变化的",
+                                                    "url":  "http://api.hslcommunication.cn/html/75168a83-ce8d-5bde-3b7f-2993759bec35.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String, UInt16, Encoding)",
+                                                    "description":  "使用指定的编码，读取字符串数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/1655bd91-6640-567a-a331-a3dedfa13948.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String)",
+                                                    "description":  "读取西门子的地址的字符串信息，这个信息是和西门子绑定在一起，长度随西门子的信息动态变化的",
+                                                    "url":  "http://api.hslcommunication.cn/html/39467916-23b3-1280-2bc2-76682f905a66.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String, Encoding)",
+                                                    "description":  "读取西门子的地址的字符串信息，这个信息是和西门子绑定在一起，长度随西门子的信息动态变化的",
+                                                    "url":  "http://api.hslcommunication.cn/html/788d2758-f728-f070-0c38-bd76c44cac1b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String, UInt16, Encoding)",
+                                                    "description":  "异步使用指定的编码，读取字符串数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/900aae65-5395-6db7-bfab-7e7ff0d169c0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadWString",
+                                                    "description":  "读取西门子的地址的字符串信息，这个信息是和西门子绑定在一起，长度随西门子的信息动态变化的",
+                                                    "url":  "http://api.hslcommunication.cn/html/f0e37812-c874-b785-cd41-c5f199425044.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadWStringAsync",
+                                                    "description":  "读取西门子的地址的字符串信息，这个信息是和西门子绑定在一起，长度随西门子的信息动态变化的",
+                                                    "url":  "http://api.hslcommunication.cn/html/80e2a479-0913-56ab-6e70-2f7e7b4ced7f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "Stop",
+                                                    "description":  "对PLC进行停止，目前仅适用于200smart型号",
+                                                    "url":  "http://api.hslcommunication.cn/html/e1df80d5-87ee-db5a-9364-16f6187ee114.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "StopAsync",
+                                                    "description":  "对PLC进行停止，目前仅适用于200smart型号",
+                                                    "url":  "http://api.hslcommunication.cn/html/151df7e2-13f4-34a5-527a-b8d6faec6724.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/04161df2-802a-c906-16b8-6b076b03e99b.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "Write(String, Boolean)",
+                                                    "description":  "写入PLC的一个位，例如\"M100.6\"，\"I100.7\"，\"Q100.0\"，\"DB20.100.0\"，如果只写了\"M100\"默认为\"M100.0\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/cd563ae9-26fc-6314-2155-9c0cf41c2d05.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "[警告] 向PLC中写入bool数组，比如你写入M100,那么data[0]对应M100.0，写入的长度应该小于1600位",
+                                                    "url":  "http://api.hslcommunication.cn/html/34bb349b-9b36-5766-6747-6ecf5388ef0c.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, Byte)",
+                                                    "description":  "向PLC中写入byte数据，返回值说明",
+                                                    "url":  "http://api.hslcommunication.cn/html/372503ff-9abe-d4e2-2eef-46730c5a066e.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "将数据写入到PLC数据，地址格式为I100，Q100，DB20.100，M100，以字节为单位",
+                                                    "url":  "http://api.hslcommunication.cn/html/2fceba5e-7dae-86ad-b82e-d25c67ea034d.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, DateTime)",
+                                                    "description":  "向PLC中写入时间格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/87e88592-a6cc-31df-8de9-3090d2d762c9.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(",
+                                                    "description":  "使用离散的方式，同时写入多个数据块到不同的地址中去，但是支持的地址数量及写入数据的最大长度是有限制的，不能超过pdu长度限制。",
+                                                    "url":  "http://api.hslcommunication.cn/html/672e20c7-58ca-eb4d-06e4-267e9fee618e.htm",
+                                                    "category":  "batch-write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, String, Encoding)",
+                                                    "description":  "写入字符串信息，需要指定的编码信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/d80b97a4-ab0d-6682-f8e0-e50d6c588abe.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, Boolean)",
+                                                    "description":  "写入PLC的一个位，例如\"M100.6\"，\"I100.7\"，\"Q100.0\"，\"DB20.100.0\"，如果只写了\"M100\"默认为\"M100.0\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/c09ec815-2d99-c854-1317-0a1c7225419c.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "[警告] 向PLC中写入bool数组，比如你写入M100,那么data[0]对应M100.0，写入的长度应该小于1600位",
+                                                    "url":  "http://api.hslcommunication.cn/html/b86ba620-39b1-489c-f2dd-92fb94a51ed4.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, Byte)",
+                                                    "description":  "向PLC中写入byte数据，返回值说明",
+                                                    "url":  "http://api.hslcommunication.cn/html/9eb18117-5858-fbf1-3025-8e6d15bfb276.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "将数据写入到PLC数据，地址格式为I100，Q100，DB20.100，M100，以字节为单位",
+                                                    "url":  "http://api.hslcommunication.cn/html/be165eaa-4fdf-b990-9f94-c81fc5256a87.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, DateTime)",
+                                                    "description":  "向PLC中写入时间格式的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/52ca8066-1c06-23b1-d3ba-92334ddab932.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(",
+                                                    "description":  "使用离散的方式，同时写入多个数据块到不同的地址中去，但是支持的地址数量及写入数据的最大长度是有限制的，不能超过pdu长度限制。",
+                                                    "url":  "http://api.hslcommunication.cn/html/686d3dcb-7b35-2531-db3e-eb6e48e02ed9.htm",
+                                                    "category":  "batch-write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, String, Encoding)",
+                                                    "description":  "将指定的字符串写入到西门子PLC里面去，将自动添加字符串长度信息，方便PLC识别字符串的内容。",
+                                                    "url":  "http://api.hslcommunication.cn/html/4c221151-8817-d4b4-e2c9-f57c60402196.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteDate",
+                                                    "description":  "向PLC中写入日期格式的数据，日期格式里只有年，月，日",
+                                                    "url":  "http://api.hslcommunication.cn/html/412a3aec-8a0c-40db-4608-d497c3338292.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteDateAsync",
+                                                    "description":  "向PLC中写入日期格式的数据，日期格式里只有年，月，日",
+                                                    "url":  "http://api.hslcommunication.cn/html/2019fba7-ebe7-5169-82ec-f3d50c0203ac.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteDTLTime",
+                                                    "description":  "向PLC中写入DTL格式的时间数据信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/0f8519d6-1db2-0fc5-164f-1f97deeec081.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteDTLTimeAsync",
+                                                    "description":  "向PLC中写入DTL格式的时间数据信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/a94a0ecb-34d9-cda2-5b30-da6021f354a6.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteWString",
+                                                    "description":  "使用双字节编码的方式，将字符串以 Unicode 编码写入到PLC的地址里，可以使用中文。",
+                                                    "url":  "http://api.hslcommunication.cn/html/88e82d3c-937c-73e4-19f0-a772b5a67d18.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteWStringAsync",
+                                                    "description":  "使用双字节编码的方式，将字符串以 Unicode 编码写入到PLC的地址里，可以使用中文。",
+                                                    "url":  "http://api.hslcommunication.cn/html/7a7b35cd-cea7-1839-c541-6738d19ae311.htm",
+                                                    "category":  "write"
+                                                }
+                                            ]
+                      },
+                      {
+                          "code":  "melsec-mc",
+                          "className":  "MelsecMcNet",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/4daecd3d-73d8-6aaa-c1e7-ed5e5aed808a.htm",
+                          "nativeMethodCount":  46,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "ErrorStateReset",
+                                                    "description":  "LED 熄灭 出错代码初始化",
+                                                    "url":  "http://api.hslcommunication.cn/html/dff5698a-7453-36db-0774-a7bf9249dfeb.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ErrorStateResetAsync",
+                                                    "description":  "LED 熄灭 出错代码初始化",
+                                                    "url":  "http://api.hslcommunication.cn/html/7ef2fa94-e871-2631-bed6-679a23591f92.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ExtractActualData",
+                                                    "description":  "从PLC反馈的数据中提取出实际的数据内容，需要传入反馈数据，是否位读取",
+                                                    "url":  "http://api.hslcommunication.cn/html/553f16db-7e99-d2da-265d-4d7f63a598e5.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "GetNewNetMessage",
+                                                    "description":  "获取一个新的消息对象的方法，需要在继承类里面进行重写",
+                                                    "url":  "http://api.hslcommunication.cn/html/07258aec-2c66-b9d2-bbf3-b2f3eea3f1dd.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "McAnalysisAddress",
+                                                    "description":  "当前MC协议的分析地址的方法，对传入的字符串格式的地址进行数据解析。",
+                                                    "url":  "http://api.hslcommunication.cn/html/2e6fc94e-25bc-0ab8-5590-e334bc02148d.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "PackCommandWithHeader",
+                                                    "description":  "对当前的命令进行打包处理，通常是携带命令头内容，标记当前的命令的长度信息，需要进行重写，否则默认不打包",
+                                                    "url":  "http://api.hslcommunication.cn/html/ed03f8d8-4e79-6ee1-a845-ea69a977dd03.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Read(String, UInt16)",
+                                                    "description":  "批量读取字节数组信息，需要指定地址和长度，返回原始的字节数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/7c89c314-9fbf-a77a-c990-13ef2393c47d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(String, UInt16)",
+                                                    "description":  "批量读取字节数组信息，需要指定地址和长度，返回原始的字节数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/c86b56d0-2661-6877-5cf9-ea980d039844.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String)",
+                                                    "description":  "读取单个的Boolean数据信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/b5a3299a-2a1c-644b-aa1d-df14378eae96.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String, UInt16)",
+                                                    "description":  "批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/43c50faf-993e-f3ac-2321-7f846ce458f3.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String)",
+                                                    "description":  "读取单个的Boolean数据信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/a69ef7ef-c8a6-e815-cf29-586acdc173a5.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String, UInt16)",
+                                                    "description":  "批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/4ced354d-18c9-6203-7ebb-ef056b07f6c2.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadExtend",
+                                                    "description":  "[商业授权] 读取扩展的数据信息，需要在原有的地址，长度信息之外，输入扩展值信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/f1f50a27-f4f5-ba75-0713-d64787cf5be0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadExtendAsync",
+                                                    "description":  "[商业授权] 读取扩展的数据信息，需要在原有的地址，长度信息之外，输入扩展值信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/db4dd3cc-2cc6-8629-68b2-8e8233e11370.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadMemory",
+                                                    "description":  "[商业授权] 读取缓冲寄存器的数据信息，地址直接为偏移地址",
+                                                    "url":  "http://api.hslcommunication.cn/html/f58f02d7-a2ed-3958-3304-77df7fa05dd0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadMemoryAsync",
+                                                    "description":  "[商业授权] 读取缓冲寄存器的数据信息，地址直接为偏移地址",
+                                                    "url":  "http://api.hslcommunication.cn/html/6f966786-0a21-46bd-c753-7d7159541458.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadPlcType",
+                                                    "description":  "读取PLC的型号信息，例如 Q02HCPU",
+                                                    "url":  "http://api.hslcommunication.cn/html/9f8aaf42-bf8c-764b-a3df-3a720da484c5.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadPlcTypeAsync",
+                                                    "description":  "读取PLC的型号信息，例如 Q02HCPU",
+                                                    "url":  "http://api.hslcommunication.cn/html/716c2e02-7df6-18bd-c689-7eb57368ebd9.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandom(",
+                                                    "description":  "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word，也就是2个字节的内容。收到结果后，需要自行解析数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/2b700dc2-727c-7541-cd80-8781ff171e71.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandom(",
+                                                    "description":  "使用块读取PLC的数据信息，可以跨地址，跨类型组合，每个地址是任意的长度。收到结果后，需要自行解析数据，目前只支持字地址，比如D区，W区，R区，不支持X，Y，M，B，L等等",
+                                                    "url":  "http://api.hslcommunication.cn/html/1c644e2a-8674-57fd-cdc8-97d22edea925.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandomAsync(",
+                                                    "description":  "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word，也就是2个字节的内容。收到结果后，需要自行解析数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/0ab9c6f2-7488-2f1d-feca-8bcb418739ab.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandomAsync(",
+                                                    "description":  "使用块读取PLC的数据信息，可以跨地址，跨类型组合，每个地址是任意的长度。收到结果后，需要自行解析数据，目前只支持字地址，比如D区，W区，R区，不支持X，Y，M，B，L等等",
+                                                    "url":  "http://api.hslcommunication.cn/html/23278f65-11c2-0c87-5583-2540cdf16a2b.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandomInt16",
+                                                    "description":  "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word，也就是2个字节的内容。收到结果后，自动转换为了short类型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/4338885c-8abf-8bfd-d553-9e57390f185c.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandomInt16Async",
+                                                    "description":  "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word，也就是2个字节的内容。收到结果后，自动转换为了short类型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/0d680060-284c-3a6f-b245-c9855ba7a1b0.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandomUInt16",
+                                                    "description":  "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word，也就是2个字节的内容。收到结果后，自动转换为了ushort类型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/c4d126ae-e24d-34b5-abf3-9e6e08492f45.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadRandomUInt16Async",
+                                                    "description":  "随机读取PLC的数据信息，可以跨地址，跨类型组合，但是每个地址只能读取一个word，也就是2个字节的内容。收到结果后，自动转换为了ushort类型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/7faa94e9-a1f4-b321-8c1f-bc64c715a438.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadSmartModule",
+                                                    "description":  "[商业授权] 读取智能模块的数据信息，需要指定模块地址，偏移地址，读取的字节长度",
+                                                    "url":  "http://api.hslcommunication.cn/html/00851b3c-e4b5-b306-d624-f14f9501d3df.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadSmartModuleAsync",
+                                                    "description":  "[商业授权] 读取智能模块的数据信息，需要指定模块地址，偏移地址，读取的字节长度",
+                                                    "url":  "http://api.hslcommunication.cn/html/eecc3de1-8d08-3067-45b2-2f93e43b966f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTags(String, UInt16)",
+                                                    "description":  "[商业授权] 读取PLC的标签信息，需要传入标签的名称，读取的字长度，标签举例：A; label[1]; bbb[10,10,10]",
+                                                    "url":  "http://api.hslcommunication.cn/html/d7e5e3e8-e3bf-2a02-7d90-561cf28138ea.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTags(",
+                                                    "description":  "[商业授权] 读取PLC的标签信息，需要传入标签的名称，读取的字长度，标签举例：A; label[1]; bbb[10,10,10]",
+                                                    "url":  "http://api.hslcommunication.cn/html/69e4bc2a-e235-1294-4653-b6a2dec1535c.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadTagsAsync(String, UInt16)",
+                                                    "description":  "[商业授权] 读取PLC的标签信息，需要传入标签的名称，读取的字长度，标签举例：A; label[1]; bbb[10,10,10]",
+                                                    "url":  "http://api.hslcommunication.cn/html/b2edcbab-1f74-1963-fc00-18aa8c8c02d7.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTagsAsync(",
+                                                    "description":  "[商业授权] 读取PLC的标签信息，需要传入标签的名称，读取的字长度，标签举例：A; label[1]; bbb[10,10,10]",
+                                                    "url":  "http://api.hslcommunication.cn/html/01ce89ac-b4c1-c2ed-25dc-662efae546e6.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "RemoteReset",
+                                                    "description":  "远程Reset操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/08535f06-ae9f-fca5-1df3-3299c505f76f.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "RemoteResetAsync",
+                                                    "description":  "远程Reset操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/cca35551-499a-b900-810f-e5bf5c50e3ec.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "RemoteRun",
+                                                    "description":  "远程Run操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/2f2f4e7f-17e2-63fd-882d-59e20efa8ef7.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "RemoteRunAsync",
+                                                    "description":  "远程Run操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/da1c67d7-6063-6ed7-d505-29e856404d54.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "RemoteStop",
+                                                    "description":  "远程Stop操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/e199a595-8ae0-3ee3-383d-cc7b5f81430b.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "RemoteStopAsync",
+                                                    "description":  "远程Stop操作",
+                                                    "url":  "http://api.hslcommunication.cn/html/06a7c9b0-0c6a-ce1f-77ea-047a4ea5e585.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/77b9b8f7-46b7-1f45-fa1e-3e7b505b61e4.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "UnpackResponseContent",
+                                                    "description":  "根据对方返回的报文命令，对命令进行基本的拆包，例如各种Modbus协议拆包为统一的核心报文，还支持对报文的验证",
+                                                    "url":  "http://api.hslcommunication.cn/html/d9d2764f-86f6-440e-f361-d630b4533e74.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "批量写入Boolean数组数据，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/db3d3c30-07f2-93ae-3d04-9d3a3d2c1ef5.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入原始的byte数组数据到指定的地址，返回是否写入成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/c3d2bc96-974d-3a8f-5231-a57f904651bb.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "批量写入Boolean数组数据，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/8ef6953f-494f-1b24-0f09-364133778b00.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "异步写入原始的byte数组数据到指定的地址，返回是否写入成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/e477f621-d3dc-6d5f-8dae-2790108ae950.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteRandom",
+                                                    "description":  "随机字写入数据到PLC里，可以跨地址写入，指定一个字符串数组，一个地址需要对应2个字节，所以写入的字节长度为地址两倍。",
+                                                    "url":  "http://api.hslcommunication.cn/html/958ef6c5-be32-b4f6-de50-500a99dc1fde.htm",
+                                                    "category":  "batch-write"
+                                                },
+                                                {
+                                                    "name":  "WriteRandomAsync",
+                                                    "description":  "随机字写入数据到PLC里，可以跨地址写入，指定一个字符串数组，一个地址需要对应2个字节，所以写入的字节长度为地址两倍。",
+                                                    "url":  "http://api.hslcommunication.cn/html/ce3a7276-bfac-8bfb-e20f-e2c335922add.htm",
+                                                    "category":  "batch-write"
+                                                }
+                                            ]
+                      },
+                      {
+                          "code":  "omron-fins",
+                          "className":  "OmronFinsNet",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/182e4168-e2d0-d24d-90fb-061f023f5429.htm",
+                          "nativeMethodCount":  30,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "GetNewNetMessage",
+                                                    "description":  "获取一个新的消息对象的方法，需要在继承类里面进行重写",
+                                                    "url":  "http://api.hslcommunication.cn/html/18a89b75-7ae8-9713-0865-213e6ae14705.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "InitializationOnConnect",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在创建连接之后，需要进行一些初始化的信号握手，才能最终建立网络通道。",
+                                                    "url":  "http://api.hslcommunication.cn/html/c8a2be70-6d4a-8d2d-0d53-d7f580e52b8e.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "InitializationOnConnectAsync",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在创建连接之后，需要进行一些初始化的信号握手，才能最终建立网络通道。",
+                                                    "url":  "http://api.hslcommunication.cn/html/e5d20f44-3fca-5c75-6990-2da6cebb0ed3.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "PackCommandWithHeader",
+                                                    "description":  "对当前的命令进行打包处理，通常是携带命令头内容，标记当前的命令的长度信息，需要进行重写，否则默认不打包",
+                                                    "url":  "http://api.hslcommunication.cn/html/5628e299-e10f-cdac-fe31-5c8de1a92af6.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Read(",
+                                                    "description":  "从欧姆龙PLC中读取多个地址的数据，返回读取结果，每个地址按照字为单位读取，地址格式为\"D100\",\"C100\",\"W100\",\"H100\",\"A100\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/6d8a9562-5b38-84a8-e006-37b32f820cf8.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "Read(String, UInt16)",
+                                                    "description":  "从欧姆龙PLC中读取想要的数据，返回读取结果，读取长度的单位为字，地址格式为\"D100\",\"C100\",\"W100\",\"H100\",\"A100\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/02228dc7-51ae-6a60-381f-72d73042fbae.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(",
+                                                    "description":  "从欧姆龙PLC中读取多个地址的数据，返回读取结果，每个地址按照字为单位读取，地址格式为\"D100\",\"C100\",\"W100\",\"H100\",\"A100\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/5a4e2189-5cad-8e95-c6cf-10169436519a.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(String, UInt16)",
+                                                    "description":  "从欧姆龙PLC中读取想要的数据，返回读取结果，读取长度的单位为字，地址格式为\"D100\",\"C100\",\"W100\",\"H100\",\"A100\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/7c420b91-7d08-6150-0b83-bb9306455e5c.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String, UInt16)",
+                                                    "description":  "从欧姆龙PLC中批量读取位软元件，地址格式为\"D100.0\",\"C100.0\",\"W100.0\",\"H100.0\",\"A100.0\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/571de28b-b287-c8b0-fd18-edd51536a0c0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String, UInt16)",
+                                                    "description":  "从欧姆龙PLC中批量读取位软元件，地址格式为\"D100.0\",\"C100.0\",\"W100.0\",\"H100.0\",\"A100.0\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/49d2dbb4-24f7-8206-9ea6-f2779f436a67.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCpuTime",
+                                                    "description":  "[商业授权] 读取CPU的时间信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/a6f9eda5-4aee-557f-ea45-9abd323f19b7.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCpuTimeAsync",
+                                                    "description":  "[商业授权] 读取CPU的时间信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/c8b36933-70dd-1206-c372-cd6acaa5c62c.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCpuUnitData",
+                                                    "description":  "[商业授权] 读取CPU的一些数据信息，主要包含型号，版本，一些数据块的大小",
+                                                    "url":  "http://api.hslcommunication.cn/html/b96b8a57-1f5d-a0f7-e955-3208170fc955.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCpuUnitDataAsync",
+                                                    "description":  "[商业授权] 读取CPU的一些数据信息，主要包含型号，版本，一些数据块的大小",
+                                                    "url":  "http://api.hslcommunication.cn/html/99e5bb32-f906-e1a3-b122-e35df502575a.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCpuUnitStatus",
+                                                    "description":  "[商业授权] 读取CPU单元的一些操作状态数据，主要包含运行状态，工作模式，错误信息等。",
+                                                    "url":  "http://api.hslcommunication.cn/html/d2686d25-e014-8754-c120-5ca277923453.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCpuUnitStatusAsync",
+                                                    "description":  "[商业授权] 读取CPU单元的一些操作状态数据，主要包含运行状态，工作模式，错误信息等。",
+                                                    "url":  "http://api.hslcommunication.cn/html/fa081d98-23ac-c031-cc5c-ae57b975777a.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String, UInt16)",
+                                                    "description":  "读取字符串数据，默认为最常见的ASCII编码",
+                                                    "url":  "http://api.hslcommunication.cn/html/b6099a4f-2ce8-8aea-bd9f-9ea8b00c99bb.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String, UInt16)",
+                                                    "description":  "异步读取字符串数据，默认为最常见的ASCII编码",
+                                                    "url":  "http://api.hslcommunication.cn/html/cab6d26f-e95f-93a5-8a78-35ab4a84ced9.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "Run",
+                                                    "description":  "将CPU单元的操作模式更改为RUN，从而使PLC能够执行其程序。",
+                                                    "url":  "http://api.hslcommunication.cn/html/46541775-dbbf-c9a2-e67f-0110d5c18aa4.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "RunAsync",
+                                                    "description":  "将CPU单元的操作模式更改为RUN，从而使PLC能够执行其程序。",
+                                                    "url":  "http://api.hslcommunication.cn/html/792a6b15-a75f-6e87-f8e9-a6a58b18984c.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "Stop",
+                                                    "description":  "将CPU单元的操作模式更改为PROGRAM，停止程序执行。",
+                                                    "url":  "http://api.hslcommunication.cn/html/e7a88113-a1ee-9512-faf4-fba5aeaa4b10.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "StopAsync",
+                                                    "description":  "将CPU单元的操作模式更改为PROGRAM，停止程序执行。",
+                                                    "url":  "http://api.hslcommunication.cn/html/89643b58-09ab-2852-66df-62030e5a99d0.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/565d1ae3-51cd-15c0-14be-f7034fdea7d5.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "UnpackResponseContent",
+                                                    "description":  "根据对方返回的报文命令，对命令进行基本的拆包，例如各种Modbus协议拆包为统一的核心报文，还支持对报文的验证",
+                                                    "url":  "http://api.hslcommunication.cn/html/3e31174b-144d-6553-14d4-c36d45fda5bd.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "向PLC中位软元件写入bool数组，返回是否写入成功，比如你写入D100,values[0]对应D100.0，地址格式为\"D100.0\",\"C100.0\",\"W100.0\",\"H100.0\",\"A100.0\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/ad31908c-54e6-580b-c6c0-b5e296fe0c24.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "向PLC写入数据，数据格式为原始的字节类型，地址格式为\"D100\",\"C100\",\"W100\",\"H100\",\"A100\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/848d2e5d-b8d0-bab4-1212-6e73959d3e41.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, String)",
+                                                    "description":  "写入字符串信息，编码为ASCII",
+                                                    "url":  "http://api.hslcommunication.cn/html/f2deb68e-74e5-f282-85ff-a4d88dd77f2a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "向PLC中位软元件写入bool数组，返回是否写入成功，比如你写入D100,values[0]对应D100.0，地址格式为\"D100.0\",\"C100.0\",\"W100.0\",\"H100.0\",\"A100.0\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/12fedaf1-df55-ddbe-4fa6-9ad4f95e4402.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "向PLC写入数据，数据格式为原始的字节类型，地址格式为\"D100\",\"C100\",\"W100\",\"H100\",\"A100\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/37fa0c8e-060a-b182-f237-4f5a9511caa7.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, String)",
+                                                    "description":  "异步写入字符串信息，编码为ASCII",
+                                                    "url":  "http://api.hslcommunication.cn/html/f4c0acfc-9903-211b-eff2-46dd94c22308.htm",
+                                                    "category":  "write"
+                                                }
+                                            ]
+                      },
+                      {
+                          "code":  "allen-bradley",
+                          "className":  "AllenBradleyNet",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/93428ef1-2413-0ede-8529-67db7f831eda.htm",
+                          "nativeMethodCount":  105,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "BuildReadCommand(",
+                                                    "description":  "创建一个读取多标签的报文",
+                                                    "url":  "http://api.hslcommunication.cn/html/3311d7b3-f1fe-956e-d4c6-2a3947e2f97c.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildReadCommand(",
+                                                    "description":  "创建一个读取标签的报文指定，标签地址可以手动动态指定slot编号，例如 slot=2;AAA",
+                                                    "url":  "http://api.hslcommunication.cn/html/03006976-dcf4-28ac-6b89-7ac3d9b4e9a1.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildWriteCommand(String, Boolean)",
+                                                    "description":  "Create a written message instruction",
+                                                    "url":  "http://api.hslcommunication.cn/html/21f58acf-ba63-86d9-eb96-68cf4d707524.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "BuildWriteCommand(String, UInt16,",
+                                                    "description":  "Create a written message instruction",
+                                                    "url":  "http://api.hslcommunication.cn/html/7e6c86c0-beb6-1c72-e94d-b39d740d0d11.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "ExtraOnDisconnect",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在断开连接之前，需要发送一些报文来关闭当前的网络通道",
+                                                    "url":  "http://api.hslcommunication.cn/html/e55ae5e7-d0d9-2b64-7e74-62170d54feab.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ExtraOnDisconnectAsync",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在断开连接之前，需要发送一些报文来关闭当前的网络通道",
+                                                    "url":  "http://api.hslcommunication.cn/html/240a4b48-1173-f335-7939-ec2124d3cf1b.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "GetBoolWritePadding",
+                                                    "description":  "当进行bool写入的时候，是否需要补齐到字节长度，默认不需要",
+                                                    "url":  "http://api.hslcommunication.cn/html/5341096d-0498-1607-19ca-ee6dfb9c8279.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "GetNewNetMessage",
+                                                    "description":  "获取一个新的消息对象的方法，需要在继承类里面进行重写",
+                                                    "url":  "http://api.hslcommunication.cn/html/ef0b2f59-ff51-1a4b-f2f9-60ed23e85826.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "GetWriteValueLength",
+                                                    "description":  "获取写入数据的长度信息，此处直接返回数组的长度信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/74c8fcd4-f6f4-04e1-2ec7-24ba19974f9a.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "InitializationOnConnect",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在创建连接之后，需要进行一些初始化的信号握手，才能最终建立网络通道。",
+                                                    "url":  "http://api.hslcommunication.cn/html/78b23eef-7249-a62f-8807-688647efbf2e.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "InitializationOnConnectAsync",
+                                                    "description":  "根据实际的协议选择是否重写本方法，有些协议在创建连接之后，需要进行一些初始化的信号握手，才能最终建立网络通道。",
+                                                    "url":  "http://api.hslcommunication.cn/html/a66dbf16-f5f0-8d8c-5696-4424bc933931.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "PackCommandService",
+                                                    "description":  "将所有的cip指定进行打包操作。",
+                                                    "url":  "http://api.hslcommunication.cn/html/f4d5fa10-bcdc-b01c-d6f1-7116039916c0.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "PackCommandWithHeader",
+                                                    "description":  "对当前的命令进行打包处理，通常是携带命令头内容，标记当前的命令的长度信息，需要进行重写，否则默认不打包",
+                                                    "url":  "http://api.hslcommunication.cn/html/c2b5345a-da00-9916-93ad-8bba94d2a11b.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "Read(",
+                                                    "description":  "[商业授权] 批量读取多地址的数据信息，例如我可以读取两个标签的数据 \"A\",\"B[0]\"，每个地址的数据长度为1，表示一个数据，最终读取返回的是一整个的字节数组，需要自行解析",
+                                                    "url":  "http://api.hslcommunication.cn/html/682e8e26-45f6-f437-bbe2-a345db989fb8.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "Read(String, UInt16)",
+                                                    "description":  "读取指定地址的二进制数据内容，长度为地址长度，一般都是1，除非读取数组时，如果需要强制使用 片段读取功能码，则地址里携带 x=0x52; 或是 x=82; 则强制使用片段读取。",
+                                                    "url":  "http://api.hslcommunication.cn/html/cc6bd266-1e7b-5052-cdf3-b5e45abf6b48.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "Read(",
+                                                    "description":  "[商业授权] 批量读取多地址的数据信息，例如我可以读取两个标签的数据 \"A\",\"B[0]\"， 长度为 [1, 5]，返回的是一整个的字节数组，需要自行解析",
+                                                    "url":  "http://api.hslcommunication.cn/html/a6216184-0009-e4a9-96cd-a2158390aa44.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(",
+                                                    "description":  "[商业授权] 批量读取多地址的数据信息，例如我可以读取两个标签的数据 \"A\",\"B[0]\"，每个地址的数据长度为1，表示一个数据，最终读取返回的是一整个的字节数组，需要自行解析",
+                                                    "url":  "http://api.hslcommunication.cn/html/d666e005-8c96-6381-fa24-60fd58545d95.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(String, UInt16)",
+                                                    "description":  "读取指定地址的二进制数据内容，长度为地址长度，一般都是1，除非读取数组时，如果需要强制使用 片段读取功能码，则地址里携带 x=0x52; 或是 x=82; 则强制使用片段读取。",
+                                                    "url":  "http://api.hslcommunication.cn/html/12fbde37-b7d0-54e4-4196-fa53d1976d16.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadAsync(",
+                                                    "description":  "[商业授权] 批量读取多地址的数据信息，例如我可以读取两个标签的数据 \"A\",\"B[0]\"， 长度为 [1, 5]，返回的是一整个的字节数组，需要自行解析",
+                                                    "url":  "http://api.hslcommunication.cn/html/856714b2-0b15-fe6e-253f-201b6bd0b010.htm",
+                                                    "category":  "batch-read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String)",
+                                                    "description":  "读取单个的bool数据信息，如果读取的是单bool变量，就直接写变量名，如果是由int组成的bool数组的一个值，一律带\"i=\"开头访问，例如\"i=A[0]\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/3d12b2f9-19b8-28ea-a1e2-5d8d7c18bf2d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String, UInt16)",
+                                                    "description":  "批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/bae5fa6c-770b-f495-a578-15bda70b6449.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolArray",
+                                                    "description":  "批量读取的bool数组信息，如果你有个Bool数组变量名为 A, 那么读第0个位，可以通过 ReadBool(\"A\")，但是第二个位需要使用 ReadBoolArray(\"A[0]\") // 返回32个bool长度，0-31的索引，如果我想读取32-63的位索引，就需要 ReadBoolArray(\"A[1]\") ，以此类推。",
+                                                    "url":  "http://api.hslcommunication.cn/html/12218b60-0b18-9502-e1fb-138fcc5f754b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolArrayAsync",
+                                                    "description":  "批量读取的bool数组信息，如果你有个Bool数组变量名为 A, 那么读第0个位，可以通过 ReadBool(\"A\")，但是第二个位需要使用 ReadBoolArray(\"A[0]\") // 返回32个bool长度，0-31的索引，如果我想读取32-63的位索引，就需要 ReadBoolArray(\"A[1]\") ，以此类推。",
+                                                    "url":  "http://api.hslcommunication.cn/html/20f6eb3c-4f89-f1a7-0a3e-4436bdac324e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String)",
+                                                    "description":  "读取单个的bool数据信息，如果读取的是单bool变量，就直接写变量名，如果是由int组成的bool数组的一个值，一律带\"i=\"开头访问，例如\"i=A[0]\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/28957b24-aa96-b3f4-6187-4873cbd9c23b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String, UInt16)",
+                                                    "description":  "异步批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/e0d9e8f4-4c9f-f7a7-8d7c-9fada2ce8e66.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadByte",
+                                                    "description":  "读取PLC的byte类型的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/cd4de42a-dcbc-e370-3573-c2736dc879e4.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadByteAsync",
+                                                    "description":  "读取PLC的byte类型的数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/d1c262df-2d65-8981-41c3-fc7a96756d26.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCipFromServer",
+                                                    "description":  "使用CIP报文和服务器进行核心的数据交换",
+                                                    "url":  "http://api.hslcommunication.cn/html/f71285cd-0319-f128-f17d-1ea6f9270dc5.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadCipFromServerAsync",
+                                                    "description":  "使用CIP报文和服务器进行核心的数据交换",
+                                                    "url":  "http://api.hslcommunication.cn/html/a4b09c13-8b71-b87b-fe4f-d05a4cc82182.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDate",
+                                                    "description":  "读取指定地址的日期数据，最小日期为 1970年1月1日，当PLC的变量类型为 \"Date\" 和 \"TimeAndDate\" 时，都可以用本方法读取。",
+                                                    "url":  "http://api.hslcommunication.cn/html/36230862-44c2-e14d-c708-1496413f5c31.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDateAsync",
+                                                    "description":  "读取指定地址的日期数据，最小日期为 1970年1月1日，当PLC的变量类型为 \"Date\" 和 \"TimeAndDate\" 时，都可以用本方法读取。",
+                                                    "url":  "http://api.hslcommunication.cn/html/c398eee6-568d-511d-4478-46fc1421aca3.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDouble(String, UInt16)",
+                                                    "description":  "读取双浮点数据的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/ffec9173-531c-53de-b444-db5d981f4e1f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadDoubleAsync(String, UInt16)",
+                                                    "description":  "异步读取双浮点数据的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/de8a1b5c-d5cb-bf6c-5c6c-0b533d93bf56.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadEipFromServer",
+                                                    "description":  "使用EIP报文和服务器进行核心的数据交换",
+                                                    "url":  "http://api.hslcommunication.cn/html/b006fe69-a6bb-a1ac-7163-6faf2bbe7e33.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadEipFromServerAsync",
+                                                    "description":  "使用EIP报文和服务器进行核心的数据交换",
+                                                    "url":  "http://api.hslcommunication.cn/html/ebc2f077-871e-e0fb-47c6-79f432c1ac3f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFloat(String, UInt16)",
+                                                    "description":  "读取单浮点精度的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/d9e89cf3-f22a-3586-8bce-292d0761d507.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadFloatAsync(String, UInt16)",
+                                                    "description":  "异步读取单浮点精度的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/c53a71bd-fbbe-b53b-ae34-4563ab2ea4a5.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt16(String, UInt16)",
+                                                    "description":  "读取16位的有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/677a10df-eade-a88f-0447-c60826aa0d30.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt16Async(String, UInt16)",
+                                                    "description":  "异步读取16位的有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/18dab656-d028-17ce-293c-e12bc36b133d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt32(String, UInt16)",
+                                                    "description":  "读取32位有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/196a3391-ee8c-1014-09b2-2201174b913f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt32Async(String, UInt16)",
+                                                    "description":  "异步读取32位有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/5e33e0a3-5428-3db6-28a8-3140bef5ee61.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt64(String, UInt16)",
+                                                    "description":  "读取64位的有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/2c015ba8-8290-5757-eab9-d9d8bd637fc7.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadInt64Async(String, UInt16)",
+                                                    "description":  "异步读取64位的有符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/7cbcde11-b758-7812-3dd0-6d1f17e08f3d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadPlcType",
+                                                    "description":  "从PLC里读取当前PLC的型号信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/c0b8e0e7-deb5-3117-61df-58d3424c30b0.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadPlcTypeAsync",
+                                                    "description":  "从PLC里读取当前PLC的型号信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/027468c4-60f1-8b07-94ae-e152902e19b5.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadSegment",
+                                                    "description":  "Read Segment Data Array form plc, use address tag name",
+                                                    "url":  "http://api.hslcommunication.cn/html/e7f0c7ac-d304-31a7-ab2c-7a4d8ac00716.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadSegmentAsync",
+                                                    "description":  "Read Segment Data Array form plc, use address tag name",
+                                                    "url":  "http://api.hslcommunication.cn/html/3c490d83-a966-793e-a990-13085f00b15d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String)",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/bd50aa1d-e5d1-df14-61e3-6341d1ce151b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String, UInt16)",
+                                                    "description":  "读取字符串数据，默认为UTF8编码",
+                                                    "url":  "http://api.hslcommunication.cn/html/bf38a088-492e-4c7c-2f29-dd56d4230bbc.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadString(String, UInt16, Encoding)",
+                                                    "description":  "使用指定的编码，读取字符串数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/1bfd1b97-413e-55ef-6f0f-f16d8f6c843e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String)",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/9ae33180-776f-24ed-dc81-760e052d3cd4.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String, UInt16)",
+                                                    "description":  "读取字符串数据，默认为UTF8编码",
+                                                    "url":  "http://api.hslcommunication.cn/html/22b8c6d1-466e-3a4a-3bd3-28967e60345b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadStringAsync(String, UInt16, Encoding)",
+                                                    "description":  "异步使用指定的编码，读取字符串数据",
+                                                    "url":  "http://api.hslcommunication.cn/html/4716e7f5-fc4b-7ea4-0871-169113220e8f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTag",
+                                                    "description":  "从PLC里读取一个指定标签名的原始数据信息及其数据类型信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/7ca6b7a4-ed19-fff4-9b55-48417d917aa2.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTagAsync",
+                                                    "description":  "从PLC里读取一个指定标签名的原始数据信息及其数据类型信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/fb95e370-484e-c84e-d2a4-6b2e5e6ba44e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTags",
+                                                    "description":  "[商业授权] 批量读取多地址的数据信息，例如我可以读取两个标签的数据 \"A\",\"B[0]\"， 长度为 [1, 5]，返回的是一整个的字节数组，需要自行解析",
+                                                    "url":  "http://api.hslcommunication.cn/html/5ed6fae1-fe05-4913-6128-74d121b88fd6.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTagsAsync",
+                                                    "description":  "[商业授权] 批量读取多地址的数据信息，例如我可以读取两个标签的数据 \"A\",\"B[0]\"， 长度为 [1, 5]，返回的是一整个的字节数组，需要自行解析",
+                                                    "url":  "http://api.hslcommunication.cn/html/c01104dc-ea9d-b038-e377-8f446b28fa2f.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTime",
+                                                    "description":  "读取指定地址的时间数据，最小时间为 0，如果获取秒，可以访问 TotalSeconds，当PLC的变量类型为 \"Time\" 和 \"TimeOfDate\" 时，都可以用本方法读取。",
+                                                    "url":  "http://api.hslcommunication.cn/html/238554b9-f191-784d-6337-31b1c37176ce.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadTimeAsync",
+                                                    "description":  "读取指定地址的时间数据，最小时间为 0，如果获取秒，可以访问 TotalSeconds，当PLC的变量类型为 \"Time\" 和 \"TimeOfDate\" 时，都可以用本方法读取。",
+                                                    "url":  "http://api.hslcommunication.cn/html/aa1f494a-b03a-3b7b-665f-febe3c229a8d.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt16(String, UInt16)",
+                                                    "description":  "读取16位的无符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/b649307b-d4cb-848c-e33d-06381bde093b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt16Async(String, UInt16)",
+                                                    "description":  "异步读取16位的无符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/b1ec9b05-632c-f107-2536-10e04d4d1196.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt32(String, UInt16)",
+                                                    "description":  "读取32位的无符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/bb6af48c-cd4b-344e-72f1-589b844507dc.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt32Async(String, UInt16)",
+                                                    "description":  "异步读取32位的无符号整型数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/eef95827-5524-901d-64b9-928b08937f98.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt64(String, UInt16)",
+                                                    "description":  "读取64位的无符号整型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/db1c90f9-6351-109f-7cf8-74c89983991e.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadUInt64Async(String, UInt16)",
+                                                    "description":  "异步读取64位的无符号整型的数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/c8edfb08-ddd5-2649-a47f-4fb1be933ed8.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "StructTagEnumerator",
+                                                    "description":  "枚举结构体的方法，传入结构体的标签对象，返回结构体子属性标签列表信息，子属性有可能是标量数据，也可能是另一个结构体。",
+                                                    "url":  "http://api.hslcommunication.cn/html/20fd92b3-9b3b-2166-f201-66d0ea183d60.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "TagEnumerator",
+                                                    "description":  "枚举当前的所有的变量名字，包含结构体信息，除去系统自带的名称数据信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/e5e08dcb-2ebc-d5ae-9e8b-3f4e6162e003.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "TagEnumeratorAsync",
+                                                    "description":  "枚举当前的所有的变量名字，包含结构体信息，除去系统自带的名称数据信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/ac93bb16-8676-59ae-712e-7741917ab113.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/e02711ff-3ccb-66de-bbdb-90736220b140.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "Write(String, Boolean)",
+                                                    "description":  "写入单个Bool的数据信息。如果读取的是单bool变量，就直接写变量名，如果是bool数组的一个值，一律带下标访问，例如a[0]",
+                                                    "url":  "http://api.hslcommunication.cn/html/47e90d71-05a2-8faa-c780-634036f04f16.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "批量写入Boolean数组数据，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/31242775-2e0c-2956-b095-d924dfa8ab09.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, Byte)",
+                                                    "description":  "写入Byte数据，返回是否写入成功，默认使用类型 0xC2, 如果PLC的变量类型不一样，则需要指定实际的变量类型，例如PLC的变量 A 是0xD1类型，那么地址需要携带类型信息，type=0xD1;A",
+                                                    "url":  "http://api.hslcommunication.cn/html/aaece82a-eb65-d5cf-163d-972c8cd293b0.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "当前写入字节数组使用数据类型 0xD1 写入，如果其他的字节类型需要调用 WriteTag(String, UInt16, AddLanguageSpecificTextSet(\"LST1F7BDE93_132?cpp=array\u0026lt;\");ByteAddLanguageSpecificTextSet(\"LST1F7BDE93_133?cpp=\u0026gt;|cs=[]|vb=()|nu=[]|fs=[]\");, Int32) 方法来实现。",
+                                                    "url":  "http://api.hslcommunication.cn/html/41c67fa5-e688-244b-8386-7e8264c67db5.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入double数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/eb656f38-9fbe-6e0e-b9f7-e9b547b029d6.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入short数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/3f4c41f1-46c6-1451-066e-86e07f3bcdf6.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入int[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/4f3756f9-ea50-65d0-09a1-5748213e5482.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入long数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/66e66a64-a488-8499-e33b-e825a4a696e4.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入float数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/32b3207a-a832-044c-1636-336be8c7caca.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入ushort数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/ef9780b5-0708-cac3-25bd-642bc42282e0.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入uint[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/99e6113b-ccdc-4f2d-e35c-10ee5e3ce598.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "写入ulong数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/ebb019b9-0154-cac2-37fe-bfa15e77c071.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "Write(String, String, Encoding)",
+                                                    "description":  "写入字符串信息，需要指定的编码信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/c5c97f35-37a6-c1c2-33c9-ede5f40fef9e.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, Boolean)",
+                                                    "description":  "写入单个Bool的数据信息。如果读取的是单bool变量，就直接写变量名，如果是bool数组的一个值，一律带下标访问，例如a[0]",
+                                                    "url":  "http://api.hslcommunication.cn/html/a82d8ada-5c2d-046f-ae90-1d5dacdb636f.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "批量写入Boolean数组数据，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/19627866-fc0d-11a9-b7f6-614e93f7561f.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, Byte)",
+                                                    "description":  "写入Byte数据，返回是否写入成功，默认使用类型 0xC2, 如果PLC的变量类型不一样，则需要指定实际的变量类型，例如PLC的变量 A 是0xD1类型，那么地址需要携带类型信息，type=0xD1;A",
+                                                    "url":  "http://api.hslcommunication.cn/html/b7187f26-4770-2958-0e77-7050179e599e.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "当前写入字节数组使用数据类型 0xD1 写入，如果其他的字节类型需要调用 WriteTag(String, UInt16, AddLanguageSpecificTextSet(\"LST1F7BDE93_190?cpp=array\u0026lt;\");ByteAddLanguageSpecificTextSet(\"LST1F7BDE93_191?cpp=\u0026gt;|cs=[]|vb=()|nu=[]|fs=[]\");, Int32) 方法来实现。",
+                                                    "url":  "http://api.hslcommunication.cn/html/f772978a-f980-0b80-4bc6-20e012b15503.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入double数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/c51b4f41-8ad9-3233-a814-3089a3703472.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入short数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/610a8de5-9fc1-c59c-4a98-16f7a8b9a4c8.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入int[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/418f77b5-475c-ac6a-a679-39bd2cbdf874.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入long数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/4406a22e-239d-bbd1-a48a-b2b28919ac15.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入float数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/7201b04f-3748-74ce-a0fc-1d4b12ae1235.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入ushort数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/8325bb7f-59bf-9fb1-8fd9-59105a3abc50.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入uint[]数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/acd95b54-10a6-2c08-faec-81170d1f78f0.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "写入ulong数组，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/505f97f3-fdd6-1428-cf87-a6bc00b5a9b9.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String, String, Encoding)",
+                                                    "description":  "异步写入字符串信息，需要指定的编码信息",
+                                                    "url":  "http://api.hslcommunication.cn/html/b67045d7-f5f4-0f5b-bead-9a229e0b920d.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteDate",
+                                                    "description":  "使用日期格式（Date）将指定的数据写入到指定的地址里，PLC的地址类型变量必须为 \"Date\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/63de3b96-3b79-49a1-bd42-ee5b89a6918a.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteDateAsync",
+                                                    "description":  "使用日期格式（Date）将指定的数据写入到指定的地址里，PLC的地址类型变量必须为 \"Date\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/d96547ba-383a-90e5-4d55-1224084dac1f.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTag",
+                                                    "description":  "使用指定的类型写入指定的节点数据，类型信息参考API文档，地址支持协议类型代号信息，例如 \"type=0xD1;A\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/173f78d2-bc3f-bc03-96bf-b12c64e8f00e.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTagAsync",
+                                                    "description":  "使用指定的类型写入指定的节点数据，类型信息参考API文档，地址支持协议类型代号信息，例如 \"type=0xD1;A\"",
+                                                    "url":  "http://api.hslcommunication.cn/html/1dd946b0-877f-2757-f82a-481289c7adfc.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTime",
+                                                    "description":  "使用时间格式（TIME）将时间数据写入到PLC中指定的地址里去，PLC的地址类型变量必须为 \"TIME\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/37994d5b-c25c-fc59-d87f-dfa45d9979aa.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTimeAndDate",
+                                                    "description":  "使用日期格式（Date）将指定的数据写入到指定的地址里，PLC的地址类型变量必须为 \"Date\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/50c0073b-efb2-acf5-b7ef-495f2f69dc13.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTimeAndDateAsync",
+                                                    "description":  "使用日期格式（Date）将指定的数据写入到指定的地址里，PLC的地址类型变量必须为 \"Date\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/8b18984a-04c6-60c7-26c6-fbf5105528c9.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTimeAsync",
+                                                    "description":  "使用时间格式（TIME）将时间数据写入到PLC中指定的地址里去，PLC的地址类型变量必须为 \"TIME\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/09fdb4d9-0989-5e8a-a1ac-f1b841ca3fee.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTimeOfDate",
+                                                    "description":  "使用时间格式（TimeOfDate）将时间数据写入到PLC中指定的地址里去，PLC的地址类型变量必须为 \"TimeOfDate\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/ecbdec9f-7ed2-6fef-f443-b200be912592.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteTimeOfDateAsync",
+                                                    "description":  "使用时间格式（TimeOfDate）将时间数据写入到PLC中指定的地址里去，PLC的地址类型变量必须为 \"TimeOfDate\"，否则写入失败。",
+                                                    "url":  "http://api.hslcommunication.cn/html/7d75bc08-c835-a669-f471-dc3bd8945c4d.htm",
+                                                    "category":  "write"
+                                                }
+                                            ]
+                      },
+                      {
+                          "code":  "keyence-mc",
+                          "className":  "KeyenceMcNet",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/b48ebf81-6f1f-5d90-5f24-0fbec80cecc1.htm",
+                          "nativeMethodCount":  6,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "McAnalysisAddress",
+                                                    "description":  "当前MC协议的分析地址的方法，对传入的字符串格式的地址进行数据解析。",
+                                                    "url":  "http://api.hslcommunication.cn/html/f8de66a9-db8d-ac9a-dd9d-d5fb54a97119.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "ReadBool(String, UInt16)",
+                                                    "description":  "批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/f565104e-dcfc-eef8-838b-c204ec3760dd.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ReadBoolAsync(String, UInt16)",
+                                                    "description":  "批量读取Boolean数组信息，需要指定地址和长度，返回Boolean 数组",
+                                                    "url":  "http://api.hslcommunication.cn/html/bbaf6813-dd73-5a33-bb1f-8f01fb22621b.htm",
+                                                    "category":  "read"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/58d2bddd-8ebf-c245-46d4-1feb809d32d8.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "Write(String,",
+                                                    "description":  "批量写入Boolean数组数据，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/343e84c5-58ef-24ba-7ab4-863253437409.htm",
+                                                    "category":  "write"
+                                                },
+                                                {
+                                                    "name":  "WriteAsync(String,",
+                                                    "description":  "批量写入Boolean数组数据，返回是否成功",
+                                                    "url":  "http://api.hslcommunication.cn/html/70c77ee0-a26a-a594-e9f0-c3382835ec9b.htm",
+                                                    "category":  "write"
+                                                }
+                                            ]
+                      },
+                      {
+                          "code":  "panasonic-mc",
+                          "className":  "PanasonicMcNet",
+                          "methodsPageUrl":  "http://api.hslcommunication.cn/html/1a9a79ba-af60-cae4-816c-d8ff275d5c34.htm",
+                          "nativeMethodCount":  3,
+                          "nativeMethods":  [
+                                                {
+                                                    "name":  "McAnalysisAddress",
+                                                    "description":  "当前MC协议的分析地址的方法，对传入的字符串格式的地址进行数据解析。",
+                                                    "url":  "http://api.hslcommunication.cn/html/23dea1af-6ed3-1b06-54e2-e65b7b32e173.htm",
+                                                    "category":  "parser"
+                                                },
+                                                {
+                                                    "name":  "ToString",
+                                                    "description":  "",
+                                                    "url":  "http://api.hslcommunication.cn/html/f2b1932b-0e3c-cf1f-51a5-ab87bc63da5e.htm",
+                                                    "category":  "utility"
+                                                },
+                                                {
+                                                    "name":  "UnpackResponseContent",
+                                                    "description":  "根据对方返回的报文命令，对命令进行基本的拆包，例如各种Modbus协议拆包为统一的核心报文，还支持对报文的验证",
+                                                    "url":  "http://api.hslcommunication.cn/html/49ea8ac8-f292-b606-2e97-9a7ea04d8400.htm",
+                                                    "category":  "parser"
+                                                }
+                                            ]
+                      }
+                  ]
+}

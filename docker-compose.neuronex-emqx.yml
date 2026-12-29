@@ -1,0 +1,35 @@
+﻿services:
+  emqx:
+    image: emqx/emqx:latest
+    container_name: edge-neuron-emqx
+    environment:
+      EMQX_DASHBOARD__DEFAULT__USERNAME: admin
+      EMQX_DASHBOARD__DEFAULT__PASSWORD: emqx_admin_0000
+    ports:
+      - "1883:1883"
+      - "8083:8083"
+      - "8084:8084"
+      - "8883:8883"
+      - "18083:18083"
+    volumes:
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+    restart: unless-stopped
+
+  neuronex:
+    image: emqx/neuronex:3.7.1
+    container_name: edge-neuronex
+    depends_on:
+      - emqx
+    environment:
+      NEURONEX__SERVER__ADMIN__PASSWORD: "000000"
+    ports:
+      - "8085:8085"
+    volumes:
+      - neuronex-data:/opt/neuronex/data
+    restart: unless-stopped
+
+volumes:
+  emqx-data:
+  emqx-log:
+  neuronex-data:

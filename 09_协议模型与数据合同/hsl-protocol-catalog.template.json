@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "hsl-protocol-catalog.v1",
+  "source": {
+    "name": "HslCommunication Library Document",
+    "rootUrl": "http://api.hslcommunication.cn/html/c136d3de-eab7-9b0f-4bdf-d891297c8018.htm#!",
+    "capturedAt": "YYYY-MM-DDTHH:mm:ss+08:00",
+    "hslPackageVersion": "待确认"
+  },
+  "protocols": [
+    {
+      "code": "siemens-s7",
+      "name": "Siemens S7",
+      "vendor": "Siemens",
+      "category": "industrial-ethernet",
+      "hsl": {
+        "namespace": "待从文档确认",
+        "className": "SiemensS7Net",
+        "constructorSummary": "待从文档确认",
+        "sourceUrl": "待填写"
+      },
+      "defaultPort": 102,
+      "implementationStatus": "documented",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "host",
+          "displayName": "主机/IP",
+          "dataType": "string",
+          "required": true,
+          "defaultValue": null,
+          "description": "PLC 或网关 IP 地址"
+        },
+        {
+          "name": "port",
+          "displayName": "端口",
+          "dataType": "int",
+          "required": true,
+          "defaultValue": "102",
+          "description": "默认端口，需以 HSL 文档和现场设备为准"
+        }
+      ],
+      "dataTypes": ["Bool", "Int16", "UInt16", "Int32", "UInt32", "Float32", "Float64", "String"],
+      "addressFormats": ["DB1.DBX0.0", "DB1.DBW4", "DB1.DBD8", "M0.0", "I0.0", "Q0.0"],
+      "operations": [
+        {
+          "code": "ReadInt16",
+          "displayName": "读取 Int16",
+          "category": "read",
+          "direction": "read",
+          "input": "address",
+          "output": "OperateResult<short>",
+          "hslMethod": "ReadInt16",
+          "localDataType": "Int16",
+          "supportsBatch": false,
+          "sourceUrl": "待填写",
+          "notes": "方法签名以 HSL 文档为准"
+        }
+      ],
+      "examples": [
+        {
+          "title": "读取示例",
+          "summary": "记录示例用途，不复制长代码",
+          "sourceUrl": "待填写"
+        }
+      ],
+      "licenseGate": "HSL 商用许可待确认",
+      "notes": "待 POC 后确认是否进入本项目 implemented 状态"
+    }
+  ]
+}
