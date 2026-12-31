@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工厂数字化体检仪 · 完整产品原型</title>
+<link rel="icon" href="data:,">
 <style>
 /* ===== 第一部分：V0.x 控制台原始样式 ===== */
   :root{    --bg:#f4f7fb; --panel:#ffffff; --ink:#172033; --ink-soft:#667085; --line:#e4e7ec;    --brand:#0ea5e9; --brand-deep:#0369a1; --brand-soft:#e0f2fe;    --ok:#07883b; --ok-soft:#dcfce7; --warn:#b54708; --warn-soft:#fef3c7;    --bad:#dc2626; --bad-soft:#fee2e2; --idle:#667085; --idle-soft:#e9eef5;    --side:#0f172a; --side-soft:#1e293b; --side-ink:#cbd5e1; --side-active:#0ea5e9;  }  *{box-sizing:border-box}  html,body{margin:0;height:100%}  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:13px}  /* 4px 半透明青色滚动—*/  ::-webkit-scrollbar{width:4px;height:4px}  ::-webkit-scrollbar-thumb{background:rgba(14,165,233,.45);border-radius:2px}  ::-webkit-scrollbar-thumb:hover{background:rgba(14,165,233,.75)}  ::-webkit-scrollbar-track{background:transparent}  /* ========== 顶部共享标题—========== */  .topbar{height:56px;background:var(--side);color:#fff;display:flex;align-items:center;padding:0 20px;gap:20px;position:sticky;top:0;z-index:50;border-bottom:1px solid #00000033}  .topbar .logo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:.5px}  .topbar .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px var(--brand)}  .topbar .logo small{font-size:11px;color:var(--side-ink);font-weight:400;margin-left:6px}  .topbar .meta{display:flex;align-items:center;gap:18px;margin-left:auto;font-size:12px;color:var(--side-ink)}  .topbar .meta .pill{display:inline-flex;align-items:center;gap:6px;background:#1e293b;padding:6px 12px;border-radius:20px;border:1px solid #334155}  .topbar .meta .pill b{color:#fff;font-weight:600}  .topbar .meta .pill .led{width:8px;height:8px;border-radius:50%}  .led-ok{background:#22c55e;box-shadow:0 0 6px #22c55e}  .led-warn{background:#f59e0b;box-shadow:0 0 6px #f59e0b}  .led-bad{background:#ef4444;box-shadow:0 0 6px #ef4444}  .led-idle{background:#64748b}  /* ========== 主体布局 ========== */  .layout{display:grid;grid-template-columns:208px 1fr;height:calc(100% - 56px)}  .side{background:var(--side);color:var(--side-ink);padding:14px 10px;overflow-y:auto}  .side .group{font-size:11px;color:#64748b;padding:10px 12px 6px;letter-spacing:1px}  .side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--side-ink);text-decoration:none;cursor:pointer;font-size:13px;margin-bottom:2px;transition:.15s}  .side a:hover{background:var(--side-soft);color:#fff}  .side a.active{background:linear-gradient(90deg,rgba(14,165,233,.18),transparent);color:#fff;border-left:3px solid var(--side-active);padding-left:9px}  .side a .ic{width:16px;text-align:center;opacity:.9}  .side a .badge{margin-left:auto;background:var(--brand);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600}  .main{overflow:auto;padding:18px 22px}  .page{display:none}  .page.active{display:block}  .page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}  .page-head h1{font-size:20px;margin:0;font-weight:600}  .page-head .desc{color:var(--ink-soft);font-size:12px}  .page-head .acts{margin-left:auto;display:flex;gap:8px}  /* ========== 通用组件 ========== */  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:13px;transition:.15s}  .btn:hover{border-color:var(--brand);color:var(--brand-deep)}  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}  .btn.primary:hover{background:var(--brand-deep);color:#fff}  .btn.ghost{background:transparent}  .btn.danger{color:var(--bad);border-color:#fecaca}  .btn.danger:hover{background:var(--bad-soft)}  .btn.sm{padding:5px 10px;font-size:12px}  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px #1018280a}  .card h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px}  .card h3 .sub{color:var(--ink-soft);font-size:12px;font-weight:400}  .grid{display:grid;gap:14px}  .grid.cols-4{grid-template-columns:repeat(4,1fr)}  .grid.cols-3{grid-template-columns:repeat(3,1fr)}  .grid.cols-2{grid-template-columns:repeat(2,1fr)}  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;overflow:hidden}  .kpi .label{color:var(--ink-soft);font-size:12px}  .kpi .value{font-size:26px;font-weight:700;margin-top:6px}  .kpi .delta{font-size:11px;margin-top:6px}  .kpi .icon{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);display:flex;align-items:center;justify-content:center;font-size:16px}  .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}  .tag.ok{background:var(--ok-soft);color:var(--ok)}  .tag.warn{background:var(--warn-soft);color:var(--warn)}  .tag.bad{background:var(--bad-soft);color:var(--bad)}  .tag.idle{background:var(--idle-soft);color:var(--idle)}  .tag.info{background:var(--brand-soft);color:var(--brand-deep)}  table{width:100%;border-collapse:collapse;font-size:13px}  thead th{background:#f8fafc;color:var(--ink-soft);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}  tbody td{padding:10px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}  tbody tr:hover{background:#f8fafc}  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 280px)}  .table-wrap.compact{max-height:380px}  .field{margin-bottom:12px}  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:5px}  .field label .req{color:var(--bad)}  .field .hint{font-size:11px;color:var(--ink-soft);margin-top:4px}  .ipt,.sel,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}  .ipt:focus,.sel:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,165,233,.15)}  .row{display:grid;gap:12px}  .row.r2{grid-template-columns:1fr 1fr}  .row.r3{grid-template-columns:1fr 1fr 1fr}  .row.r4{grid-template-columns:1fr 1fr 1fr 1fr}  /* 抽屉 */  .drawer-mask{position:fixed;inset:0;background:#0f172a99;z-index:80;display:none}  .drawer-mask.show{display:block}  .drawer{position:fixed;right:0;top:0;height:100%;width:460px;background:#fff;z-index:90;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column;box-shadow:-8px 0 24px #0f172a1a}  .drawer.show{transform:translateX(0)}  .drawer .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center}  .drawer .hd h2{font-size:16px;margin:0}  .drawer .hd .close{margin-left:auto;cursor:pointer;color:var(--ink-soft);font-size:20px}  .drawer .bd{padding:20px;overflow-y:auto;flex:1}  .drawer .ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}  /* 状态点 */  .state-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}  /* 双列布局 */  .split{display:grid;grid-template-columns:280px 1fr;gap:14px}  .dev-list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 220px)}  .dev-list .item{padding:12px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:10px}  .dev-list .item:hover{background:#f8fafc}  .dev-list .item.active{background:var(--brand-soft);border-left:3px solid var(--brand);padding-left:11px}  .dev-list .item .name{font-weight:600;font-size:13px}  .dev-list .item .meta{font-size:11px;color:var(--ink-soft);margin-top:2px}  /* Toast */  .toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px #0f172a40;z-index:120;display:none;border-left:3px solid var(--brand)}  .toast.show{display:block;animation:slideIn .25s}  @keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}  /* 日志—*/  .log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font-family:"Cascadia Code",Consolas,monospace;font-size:12px;line-height:1.7;max-height:calc(100vh - 280px);overflow:auto}  .log .ts{color:#64748b}  .log .lv-info{color:#38bdf8}  .log .lv-warn{color:#fbbf24}  .log .lv-err{color:#f87171}  .log .lv-debug{color:#94a3b8}  /* 进度—*/  .bar{height:6px;background:#eef2f7;border-radius:3px;overflow:hidden;width:120px;display:inline-block;vertical-align:middle}  .bar > i{display:block;height:100%;background:var(--brand);border-radius:3px}  .switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer}  .switch input{display:none}  .switch .track{width:34px;height:18px;background:#cbd5e1;border-radius:20px;position:relative;transition:.2s}  .switch .track::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:.2s}  .switch input:checked + .track{background:var(--brand)}  .switch input:checked + .track::after{left:18px}  .legend{display:flex;gap:14px;font-size:11px;color:var(--ink-soft);margin-top:8px;flex-wrap:wrap}  .legend span{display:inline-flex;align-items:center;gap:5px}  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}  .tabs a{padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;color:var(--ink-soft);font-size:13px}  .tabs a.active{color:var(--brand-deep);border-color:var(--brand);font-weight:600}  .empty{text-align:center;padding:30px;color:var(--ink-soft);font-size:12px}
@@ -208,6 +209,105 @@
 .nav-sec{display:none}
 .nav-sec.active{display:block}
 
+/* ===== 真实网络读取面板与真实拓扑 ===== */
+#real-network-panel .net-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#real-network-panel .net-chip{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--ink-soft)}
+#real-network-panel .net-chip b{color:var(--ink);font-weight:600;font-family:"Cascadia Code",Consolas,monospace}
+#real-network-panel .net-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+#real-network-panel h4{margin:0 0 8px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#real-network-panel h4 .sub{font-size:11px;color:var(--ink-soft);font-weight:400}
+#real-network-panel .net-scroll{overflow:auto;max-height:280px;border:1px solid var(--line);border-radius:10px}
+#real-network-panel .net-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#real-network-panel .net-kv .item{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;min-width:0;word-break:break-all}
+#real-network-panel .net-kv .item span{display:block;color:var(--ink-soft);font-size:11px;margin-bottom:3px}
+#real-network-panel .net-kv .item b{font-weight:600}
+#real-network-panel .net-warn{margin-top:10px;font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px;line-height:1.6}
+.topo-node{cursor:pointer}
+.topo-node:hover rect{filter:brightness(.98)}
+.topo-node.sel rect{stroke-width:2.8}
+@media (max-width:1200px){#real-network-panel .net-grid{grid-template-columns:1fr}}
+
+/* ===== 凭证与授权 ===== */
+.cred-modal{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:flex-start;justify-content:center;z-index:900;padding:48px 16px;overflow:auto}
+.cred-modal.open{display:flex}
+.cred-modal-box{background:#fff;border-radius:14px;width:min(620px,100%);padding:20px 22px;box-shadow:0 18px 48px rgba(15,23,42,.24)}
+.cred-modal-box h3{margin:0 0 14px;font-size:15px}
+.cred-modal-box .field{margin-bottom:10px}
+.cred-modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.cred-hint{font-size:12px;color:var(--ink-soft);background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.6}
+.cred-error{font-size:12px;color:var(--bad);margin-top:8px;min-height:16px;word-break:break-all}
+.cred-sub{font-size:11px;color:var(--ink-soft);word-break:break-all;margin-top:2px}
+.cred-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cred-node-auth{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.cred-node-auth .kv{margin-bottom:6px}
+
+/* ===== 资产盘点（真实资产台账） ===== */
+#page-assets .asset-statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+#page-assets .asset-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 0 3px var(--ok-soft);flex:0 0 auto}
+#page-assets .asset-dot.warn{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+#page-assets .asset-dot.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+#page-assets .asset-status-text{font-size:12px;color:var(--ink-soft)}
+#page-assets .asset-source-meta{font-size:12px;color:var(--ink-soft);margin-left:auto;text-align:right;line-height:1.5}
+#page-assets .asset-warn{margin-top:8px;width:100%;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px;line-height:1.6}
+#page-assets .asset-warn ul{margin:0;padding-left:16px}
+#page-assets .asset-tab-count{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:10px;background:#e9eef5;color:var(--ink-soft);font-size:11px;font-weight:600;text-align:center}
+#page-assets #asset-tabs a.active .asset-tab-count{background:var(--brand);color:#fff}
+#page-assets .asset-table-wrap{max-height:calc(100vh - 470px);min-height:240px}
+#page-assets table.asset-table th.asset-sortable{cursor:pointer;user-select:none}
+#page-assets table.asset-table th.asset-sortable:hover{color:var(--brand-deep)}
+#page-assets .asset-sort-ind{font-size:10px;color:var(--brand-deep)}
+#page-assets td.asset-col-name{white-space:normal;min-width:170px;line-height:1.45}
+#page-assets td.asset-col-note{white-space:normal;min-width:120px;max-width:220px;line-height:1.45}
+#page-assets td.asset-col-auth{white-space:normal;min-width:130px;line-height:1.45}
+#page-assets .asset-sub{font-size:11px;color:var(--ink-soft);margin-top:2px;white-space:normal}
+#page-assets .asset-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+#page-assets .asset-actions{display:flex;gap:6px;flex-wrap:wrap}
+#page-assets .asset-empty{text-align:center;color:var(--ink-soft);padding:26px 12px;white-space:normal}
+#page-assets .asset-rate{font-size:11px;color:var(--ink-soft);white-space:normal;line-height:1.45}
+#page-assets .asset-pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--ink-soft)}
+#page-assets .asset-pager-btns{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#page-assets .asset-page-btn{min-width:30px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;color:var(--ink);font-family:inherit}
+#page-assets .asset-page-btn:hover{border-color:var(--brand);color:var(--brand-deep)}
+#page-assets .asset-page-btn.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#page-assets .asset-page-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== 网络指标（真实数据） ===== */
+#page-metrics .nm-statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+#page-metrics .nm-statusbar .nm-spacer{margin-left:auto}
+#page-metrics .nm-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 0 3px var(--ok-soft);flex:0 0 auto}
+#page-metrics .nm-dot.warn{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+#page-metrics .nm-dot.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+#page-metrics .nm-status-text{font-size:12px;color:var(--ink-soft)}
+#page-metrics .nm-updated{font-size:12px;color:var(--ink-soft);font-family:"Cascadia Code",Consolas,monospace}
+#page-metrics .nm-warn{margin-top:10px;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px;line-height:1.6;word-break:break-word}
+#page-metrics .nm-warn ul{margin:0;padding-left:16px}
+#page-metrics .nm-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+@media (max-width:1180px){#page-metrics .nm-grid2{grid-template-columns:1fr}}
+#page-metrics .nm-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:1100px){#page-metrics .nm-chart-grid{grid-template-columns:1fr}}
+#page-metrics .nm-chart-box{min-width:0}
+#page-metrics .nm-chart-title{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-soft);margin-bottom:6px;flex-wrap:wrap}
+#page-metrics .nm-legend{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#page-metrics .nm-legend i{width:10px;height:3px;border-radius:2px;display:inline-block}
+#page-metrics canvas.nm-canvas{display:block;width:100%;height:180px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
+#page-metrics .nm-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#page-metrics .nm-kv.nm-kv-2,#page-metrics .nm-grid2 .nm-kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1180px){#page-metrics .nm-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#page-metrics .nm-probe-tbl th,#page-metrics .nm-probe-tbl td{padding:8px 7px;font-size:12px}
+#page-metrics .nm-kv .item{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;min-width:0;word-break:break-all}
+#page-metrics .nm-kv .item span{display:block;color:var(--ink-soft);font-size:11px;margin-bottom:3px}
+#page-metrics .nm-kv .item b{font-weight:600;font-family:"Cascadia Code",Consolas,monospace;font-size:12px}
+#page-metrics .table-wrap.nm-tbl{max-height:300px}
+#page-metrics .nm-muted{color:var(--ink-soft);font-size:12px;line-height:1.6}
+#page-metrics .nm-conn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#page-metrics .nm-conn-grid .item{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+#page-metrics .nm-conn-grid .item span{display:block;color:var(--ink-soft);font-size:11px}
+#page-metrics .nm-conn-grid .item b{font-size:16px;font-weight:700}
+#page-metrics .nm-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--ink-soft);font-size:12px;background:#f8fafc;border:1px dashed var(--line);border-radius:9px;line-height:1.6}
+#page-metrics tr.nm-active-row{background:#f0f9ff}
+#page-metrics tr.nm-active-row:hover{background:#e0f2fe}
+#page-metrics .nm-subhead{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+
 </style>
 </head>
 <body>
@@ -284,6 +384,7 @@
       <a data-page="ops"><span class="ic">▤</span>运维工具箱</a>
       <a data-page="diag"><span class="ic">≡</span>诊断日志</a>
       <div class="group">管理</div>
+      <a data-page="credentials"><span class="ic">⚿</span>凭证与授权</a>
       <a data-page="license"><span class="ic">§</span>授权与许可</a>
       <a data-page="account"><span class="ic">◉</span>平台与账号</a>
     </div>
@@ -465,8 +566,15 @@
         </div>
         <div class="acts">
           <button class="btn" onclick="toast('已刷新网络状态')">刷新</button>
+          <button class="btn primary" id="btn-network-read" onclick="window.readRealNetwork && window.readRealNetwork()">⚡ 一键读取当前网络</button>
+          <span id="network-read-status" style="align-self:center;font-size:12px;color:var(--ink-soft);white-space:nowrap">点击读取本机真实网络</span>
           <button class="btn primary" onclick="go('workbench')">开始评估</button>
         </div>
+      </div>
+
+      <div class="card" id="real-network-panel" style="margin-bottom:14px">
+        <h3>真实网络占用 <span class="sub">本机实时探测 · loopback 已排除</span><span class="right"><span class="tag idle" id="real-network-updated">尚未读取</span></span></h3>
+        <div id="real-network-body" class="empty">点击「⚡ 一键读取当前网络」读取本机真实网络状态（接口流量、连接占用、网关与 DNS）。</div>
       </div>
 
       <div class="grid cols-5" style="margin-bottom:14px">
@@ -626,7 +734,8 @@
         <div class="acts">
           <select class="sel" style="width:150px"><option>全部网段</option><option>192.168.10.0/24</option><option>192.168.30.0/24</option></select>
           <button class="btn" onclick="toast('已导出拓扑图 SVG')">导出拓扑</button>
-          <button class="btn primary" onclick="toast('已发起拓扑重算（LLDP + ARP）')">重新发现</button>
+          <button class="btn primary" id="btn-topology-discover" onclick="window.discoverTopology && window.discoverTopology()">⚡ 重新发现真实拓扑</button>
+          <span id="topology-discover-status" style="align-self:center;font-size:12px;color:var(--ink-soft);white-space:nowrap">首次读取前显示静态原型占位</span>
         </div>
       </div>
 
@@ -775,152 +884,115 @@
       <div class="page-head">
         <div>
           <h1>网络指标</h1>
-          <div class="desc">L1 工控链路质量来自采集 Agent，L2 网络基础设施来自 SNMP 只读采集</div>
+          <div class="desc">本机真实网络接口、实时速率、ICMP 延迟/丢包与 TCP 连接采样（只读采集，默认每 2 秒刷新）</div>
         </div>
         <div class="acts">
-          <button class="btn" onclick="toast('已导出指标 CSV')">导出指标</button>
-          <button class="btn primary" onclick="toast('已刷新指标（采集窗口 5 分钟）')">采集一轮</button>
+          <button class="btn primary" id="nm-refresh" type="button">立即刷新</button>
         </div>
       </div>
 
-      <div class="tabs" data-tabs="metrics">
-        <a class="active" data-tab="l1">L1 工控链路质量</a>
-        <a data-tab="l2">L2 网络基础设施</a>
+      <div class="card nm-statusbar" style="margin-bottom:14px">
+        <span class="nm-dot" id="nm-status-dot"></span>
+        <span class="nm-status-text" id="nm-status-text">等待采集…</span>
+        <span class="nm-updated" id="nm-updated">最后更新 --</span>
+        <span class="nm-spacer"></span>
+        <label class="chk" style="padding:5px 10px"><input type="checkbox" id="nm-auto" checked>自动刷新 2s</label>
+        <div class="nm-warn" id="nm-warnings" style="display:none;margin-top:0;flex:1 0 100%"></div>
       </div>
 
-      <!-- L1 -->
-      <div class="tab-body active" data-body="l1">
-        <div class="grid cols-4" style="margin-bottom:14px">
-          <div class="kpi ok"><div class="label">平均设备可用率</div><div class="value">97.8<span class="u">%</span></div><div class="delta"><span class="tag ok">5 台设备</span></div><div class="icon">◎</div></div>
-          <div class="kpi"><div class="label">采集成功率</div><div class="value">96.6<span class="u">%</span></div><div class="delta"><span class="tag info">12,841 点/时</span></div><div class="icon">◫</div></div>
-          <div class="kpi warn"><div class="label">RTT P95</div><div class="value">142<span class="u">ms</span></div><div class="delta"><span class="tag warn">PLC-FINS-003</span></div><div class="icon">⏱</div></div>
-          <div class="kpi bad"><div class="label">协议错误</div><div class="value">37<span class="u">次</span></div><div class="delta"><span class="tag bad">ConnectionRefused 22</span></div><div class="icon">▲</div></div>
+      <div class="grid cols-4" style="margin-bottom:14px">
+        <div class="kpi" id="nm-kpi-rx"><div class="label">实时下行速率</div><div class="value"><span id="nm-rx-val">--</span><span class="u" id="nm-rx-unit"></span></div><div class="delta"><span class="tag info" id="nm-rx-sub">等待采样</span></div><div class="icon">↓</div></div>
+        <div class="kpi" id="nm-kpi-tx"><div class="label">实时上行速率</div><div class="value"><span id="nm-tx-val">--</span><span class="u" id="nm-tx-unit"></span></div><div class="delta"><span class="tag info" id="nm-tx-sub">等待采样</span></div><div class="icon">↑</div></div>
+        <div class="kpi" id="nm-kpi-gw"><div class="label">网关延迟</div><div class="value"><span id="nm-gw-val">--</span><span class="u">ms</span></div><div class="delta"><span class="tag idle" id="nm-gw-sub">--</span></div><div class="icon">⏱</div></div>
+        <div class="kpi" id="nm-kpi-net"><div class="label">外网延迟</div><div class="value"><span id="nm-net-val">--</span><span class="u">ms</span></div><div class="delta"><span class="tag idle" id="nm-net-sub">--</span></div><div class="icon">◎</div></div>
+      </div>
+      <div class="grid cols-4" style="margin-bottom:14px">
+        <div class="kpi" id="nm-kpi-loss"><div class="label">丢包率 / 抖动</div><div class="value"><span id="nm-loss-val">--</span><span class="u">%</span></div><div class="delta"><span class="tag info" id="nm-loss-sub">--</span></div><div class="icon">▲</div></div>
+        <div class="kpi" id="nm-kpi-conn"><div class="label">活跃连接</div><div class="value"><span id="nm-conn-val">--</span><span class="u">个</span></div><div class="delta"><span class="tag info" id="nm-conn-sub">--</span></div><div class="icon">⇄</div></div>
+        <div class="kpi" id="nm-kpi-link"><div class="label">链路速率</div><div class="value"><span id="nm-link-val">--</span><span class="u" id="nm-link-unit">Mbps</span></div><div class="delta"><span class="tag idle" id="nm-link-sub">--</span></div><div class="icon">⚡</div></div>
+        <div class="kpi" id="nm-kpi-wifi"><div class="label">Wi‑Fi 信号</div><div class="value"><span id="nm-wifi-val">--</span><span class="u" id="nm-wifi-unit">dBm</span></div><div class="delta"><span class="tag idle" id="nm-wifi-sub">--</span></div><div class="icon">◫</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <h3>实时趋势 <span class="sub">最近 30 个采样点 · 每 2 秒轮询累积</span>
+          <span class="right"><span class="tag info" id="nm-sample-count">0 点</span></span>
+        </h3>
+        <div class="nm-chart-grid">
+          <div class="nm-chart-box">
+            <div class="nm-chart-title"><b>上下行速率</b>
+              <span class="nm-legend"><i style="background:#0ea5e9"></i>下行</span>
+              <span class="nm-legend"><i style="background:#07883b"></i>上行</span>
+              <span class="nm-muted" id="nm-rate-range"></span>
+            </div>
+            <canvas id="nm-chart-rate" class="nm-canvas" height="180">上下行速率趋势图</canvas>
+          </div>
+          <div class="nm-chart-box">
+            <div class="nm-chart-title"><b>网关 / 外网延迟</b>
+              <span class="nm-legend"><i style="background:#0ea5e9"></i>网关</span>
+              <span class="nm-legend"><i style="background:#b54708"></i>外网</span>
+              <span class="nm-muted" id="nm-lat-range"></span>
+            </div>
+            <canvas id="nm-chart-latency" class="nm-canvas" height="180">延迟趋势图</canvas>
+          </div>
+        </div>
+        <div class="legend"><span>抖动定义：相邻两次 RTT 差值的平均值（样本不足 2 个时为 0）；曲线只累积本页打开后的真实采样点</span></div>
+      </div>
+
+      <div class="nm-grid2">
+        <div class="card">
+          <h3>活动网络接口 <span class="sub" id="nm-active-name">--</span>
+            <span class="right" id="nm-active-badge"></span>
+          </h3>
+          <div class="nm-kv" id="nm-active-kv"><div class="nm-empty">等待采集…</div></div>
         </div>
         <div class="card">
-          <h3>L1 指标明细 <span class="sub">按设备聚合 · 采集窗口 5 分钟</span>
-            <span class="right"><span class="lv a">A</span><span class="lv-txt">全部为实测</span></span>
-          </h3>
-          <div class="table-wrap">
+          <h3>延迟与丢包探测 <span class="sub">ICMP ping · 3 包 · 缓存 3 秒</span></h3>
+          <div class="table-wrap nm-probe-tbl" style="max-height:none">
             <table>
               <thead>
-                <tr>
-                  <th>设备编码</th><th>协议</th><th>可用率</th><th>采集成功率</th>
-                  <th>RTT P50</th><th>RTT P95</th><th>RTT P99</th>
-                  <th>超时率</th><th>重连次数</th><th>主要错误</th><th>判定</th>
-                </tr>
+                <tr><th>目标</th><th>状态</th><th>最小 ms</th><th>平均 ms</th><th>最大 ms</th><th>抖动 ms</th><th>丢包</th></tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td class="mono">PLC-S7-001</td><td>Siemens S7</td>
-                  <td>99.8%</td><td>99.6%</td><td>18 ms</td><td>38 ms</td><td>52 ms</td>
-                  <td>0.2%</td><td>0</td><td>—</td><td><span class="tag ok">优</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">PLC-MB-002</td><td>Modbus TCP</td>
-                  <td>99.5%</td><td>99.1%</td><td>11 ms</td><td>24 ms</td><td>31 ms</td>
-                  <td>0.5%</td><td>1</td><td>—</td><td><span class="tag ok">优</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">PLC-FINS-003</td><td>Omron FINS</td>
-                  <td>97.2%</td><td>95.8%</td><td>62 ms</td><td>142 ms</td><td>286 ms</td>
-                  <td>2.8%</td><td>4</td><td class="mono">ReadTimeout</td><td><span class="tag warn">关注</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">METER-004</td><td>Modbus TCP</td>
-                  <td>99.9%</td><td>99.9%</td><td>8 ms</td><td>18 ms</td><td>22 ms</td>
-                  <td>0.1%</td><td>0</td><td>—</td><td><span class="tag ok">优</span></td>
-                </tr>
-                <tr class="hl-bad">
-                  <td class="mono">ROBOT-MC-005</td><td>Mitsubishi MC</td>
-                  <td>92.4%</td><td>88.6%</td><td>118 ms</td><td>268 ms</td><td>612 ms</td>
-                  <td>7.6%</td><td>9</td><td class="mono">ConnectionRefused</td><td><span class="tag bad">差</span></td>
-                </tr>
-              </tbody>
+              <tbody id="nm-probe-body"><tr><td colspan="7">等待采集…</td></tr></tbody>
             </table>
           </div>
-          <div class="legend">
-            <span>说明：ROBOT-MC-005 所在 ACC-SW-B1 存在严重错包，建议先排查物理层再判定 PLC 故障</span>
-          </div>
+          <div class="legend"><span id="nm-probe-note">网关与外网各发送 3 个 ICMP 包，超时 1.3 秒</span></div>
         </div>
       </div>
 
-      <!-- L2 -->
-      <div class="tab-body" data-body="l2">
-        <div class="grid cols-4" style="margin-bottom:14px">
-          <div class="kpi"><div class="label">网络设备</div><div class="value">18<span class="u">台</span></div><div class="delta"><span class="tag ok">SNMP 可读 16</span></div><div class="icon">⛁</div></div>
-          <div class="kpi"><div class="label">端口 UP 率</div><div class="value">64<span class="u">%</span></div><div class="delta"><span class="tag idle">96 / 150</span></div><div class="icon">◫</div></div>
-          <div class="kpi warn"><div class="label">高利用率链路</div><div class="value">2<span class="u">条</span></div><div class="delta"><span class="tag warn">&gt; 60%</span></div><div class="icon">▲</div></div>
-          <div class="kpi bad"><div class="label">累计错包</div><div class="value">652<span class="u">个</span></div><div class="delta"><span class="tag bad">ACC-SW-B1 占 78%</span></div><div class="icon">!</div></div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>网络接口详情 <span class="sub" id="nm-iface-sub">--</span></h3>
+        <div class="table-wrap nm-tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>接口</th><th>类型</th><th>状态</th><th>IPv4 / 前缀</th><th>MAC</th><th>MTU</th>
+                <th>链路速率</th><th>实时 ↓ / ↑</th><th>累计 收 / 发</th><th>包数 收 / 发</th>
+                <th>错包 收 / 发</th><th>丢包 收 / 发</th><th>利用率</th>
+              </tr>
+            </thead>
+            <tbody id="nm-iface-body"><tr><td colspan="13">等待采集…</td></tr></tbody>
+          </table>
         </div>
+      </div>
+
+      <div class="nm-grid2">
         <div class="card">
-          <h3>L2 设备指标 <span class="sub">SNMP v2c 只读 · 采集间隔 60 秒</span>
-            <span class="right"><span class="lv a">A</span><span class="lv-txt">全部为实测</span></span>
-          </h3>
-          <div class="table-wrap">
+          <h3>TCP 连接概况 <span class="sub">lsof 实时统计 · 活跃 = 非 LISTEN / TIME_WAIT</span></h3>
+          <div class="nm-conn-grid" id="nm-conn-grid"></div>
+          <div class="nm-subhead">连接数 Top5 进程</div>
+          <div class="table-wrap" style="max-height:230px">
             <table>
-              <thead>
-                <tr>
-                  <th>设备名称</th><th>IP</th><th>型号</th><th>层级</th>
-                  <th>端口 UP / 总</th><th>上联速率</th><th>带宽利用率</th>
-                  <th>入错包</th><th>出丢弃</th><th>CPU</th><th>内存</th><th>运行时长</th><th>判定</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>CORE-SW-01</td><td class="mono">.10.1</td><td>H3C S5560X-30C</td><td>核心</td>
-                  <td>31 / 48</td><td>10G</td>
-                  <td><span class="bar"><i style="width:42%"></i></span> 42%</td>
-                  <td>12</td><td>3</td><td>18%</td><td>46%</td><td>142d</td><td><span class="tag ok">正常</span></td>
-                </tr>
-                <tr>
-                  <td>AGG-SW-A</td><td class="mono">.10.2</td><td>H3C S5130-28S</td><td>汇聚</td>
-                  <td>18 / 24</td><td>10G</td>
-                  <td><span class="bar warn"><i style="width:61%"></i></span> 61%</td>
-                  <td>128</td><td>46</td><td>34%</td><td>58%</td><td>142d</td><td><span class="tag warn">关注</span></td>
-                </tr>
-                <tr>
-                  <td>AGG-SW-B</td><td class="mono">.10.3</td><td>H3C S5130-28S</td><td>汇聚</td>
-                  <td>21 / 24</td><td>10G</td>
-                  <td><span class="bar"><i style="width:55%"></i></span> 55%</td>
-                  <td>64</td><td>18</td><td>29%</td><td>51%</td><td>142d</td><td><span class="tag ok">正常</span></td>
-                </tr>
-                <tr>
-                  <td>ACC-A1</td><td class="mono">.10.11</td><td>H3C S5024PV3</td><td>接入</td>
-                  <td>9 / 24</td><td>1G</td>
-                  <td><span class="bar"><i style="width:23%"></i></span> 23%</td>
-                  <td>0</td><td>0</td><td>12%</td><td>37%</td><td>88d</td><td><span class="tag ok">正常</span></td>
-                </tr>
-                <tr>
-                  <td>ACC-A2</td><td class="mono">.10.12</td><td>H3C S5024PV3</td><td>接入</td>
-                  <td>6 / 24</td><td>1G</td>
-                  <td><span class="bar"><i style="width:18%"></i></span> 18%</td>
-                  <td>0</td><td>0</td><td>9%</td><td>33%</td><td>88d</td><td><span class="tag ok">正常</span></td>
-                </tr>
-                <tr class="hl-bad">
-                  <td>ACC-SW-B1</td><td class="mono">.30.21</td><td>H3C S5024PV3</td><td>接入</td>
-                  <td>14 / 24</td><td>1G</td>
-                  <td><span class="bar bad"><i style="width:77%"></i></span> 77%</td>
-                  <td>512</td><td>210</td><td>41%</td><td>62%</td><td>88d</td><td><span class="tag bad">告警</span></td>
-                </tr>
-                <tr>
-                  <td>AP-A1</td><td class="mono">.10.31</td><td>H3C WA6320</td><td>无线</td>
-                  <td>18 客户端</td><td>1G</td>
-                  <td><span class="bar"><i style="width:31%"></i></span> 31%</td>
-                  <td>0</td><td>0</td><td>22%</td><td>44%</td><td>61d</td><td><span class="tag ok">正常</span></td>
-                </tr>
-                <tr>
-                  <td>FW-01</td><td class="mono">.10.254</td><td>Sangfor AF-1000</td><td>边界</td>
-                  <td>4 / 8</td><td>1G</td>
-                  <td><span class="bar"><i style="width:26%"></i></span> 26%</td>
-                  <td>0</td><td>0</td><td>16%</td><td>39%</td><td>205d</td><td><span class="tag ok">正常</span></td>
-                </tr>
-              </tbody>
+              <thead><tr><th>进程</th><th>PID</th><th>连接数</th></tr></thead>
+              <tbody id="nm-top-body"><tr><td colspan="3">等待采集…</td></tr></tbody>
             </table>
           </div>
-          <div class="legend">
-            <span>ACC-SW-B1 端口 Gi1/0/14 错包 512 个，连接 ROBOT-MC-005，建议更换网线或光模块</span>
-            <span>2 台设备 SNMP 不可达（ROBOT-MC-005 网段内交换机、AP-B2）</span>
-          </div>
+        </div>
+        <div class="card">
+          <h3>Wi‑Fi 与路由器 <span class="sub">后台缓存采集，不阻塞指标接口</span></h3>
+          <div class="nm-subhead">Wi‑Fi 信息</div>
+          <div class="nm-kv nm-kv-2" id="nm-wifi-kv" style="margin-bottom:12px"><div class="nm-empty">等待采集…</div></div>
+          <div class="nm-subhead">华为路由器（只读）</div>
+          <div class="nm-kv nm-kv-2" id="nm-router-kv"><div class="nm-empty">等待采集…</div></div>
         </div>
       </div>
     </section>
@@ -930,134 +1002,105 @@
       <div class="page-head">
         <div>
           <h1>资产盘点</h1>
-          <div class="desc">IP-MAC-厂商-端口 四维台账，识别未登记设备与 MAC 漂移</div>
+          <div class="desc">真实资产台账：数据来源 华为路由器（在线 + 离线）+ 本机 ARP + 手工标注；与网络拓扑、凭证授权联动</div>
         </div>
         <div class="acts">
-          <button class="btn" onclick="toast('已导出资产台账 Excel')">导出台账</button>
-          <button class="btn primary" onclick="toast('已发起增量扫描（ARP + ICMP）')">重新扫描</button>
+          <span class="tag idle" id="asset-updated">尚未加载</span>
+          <button class="btn" id="asset-export" type="button">导出 CSV</button>
+          <button class="btn primary" id="asset-refresh" type="button">刷新资产</button>
         </div>
       </div>
 
-      <div class="grid cols-4" style="margin-bottom:14px">
-        <div class="kpi ok">
-          <div class="label">已登记设备</div>
-          <div class="value">44<span class="u">台</span></div>
-          <div class="delta"><span class="tag ok">台账完整</span></div>
-          <div class="icon">✓</div>
-        </div>
-        <div class="kpi warn">
-          <div class="label">未登记设备</div>
-          <div class="value">3<span class="u">台</span></div>
-          <div class="delta"><span class="tag warn">影响 技术-信息安全</span></div>
-          <div class="icon">!</div>
-        </div>
-        <div class="kpi bad">
-          <div class="label">MAC 漂移</div>
-          <div class="value">1<span class="u">项</span></div>
-          <div class="delta"><span class="tag bad">疑似私接</span></div>
-          <div class="icon">⇄</div>
-        </div>
-        <div class="kpi">
-          <div class="label">SNMP 可管率</div>
-          <div class="value">38<span class="u">%</span></div>
-          <div class="delta"><span class="tag info">18 / 47</span></div>
-          <div class="icon">⛁</div>
-        </div>
+      <div class="card asset-statusbar" style="margin-bottom:14px">
+        <span class="asset-dot" id="asset-status-dot"></span>
+        <span class="asset-status-text" id="asset-status-text">等待加载资产台账…</span>
+        <span class="asset-source-meta" id="asset-source-meta"></span>
+        <div class="asset-warn" id="asset-warnings" style="display:none"></div>
+      </div>
+
+      <div class="grid cols-5" style="margin-bottom:14px">
+        <div class="kpi" id="asset-kpi-total"><div class="label">资产总数</div><div class="value"><span id="asset-v-total">--</span><span class="u">台</span></div><div class="delta"><span class="tag info" id="asset-d-total">路由器 + ARP + 本机 + 标注</span></div><div class="icon">▤</div></div>
+        <div class="kpi ok" id="asset-kpi-online"><div class="label">在线</div><div class="value"><span id="asset-v-online">--</span><span class="u">台</span></div><div class="delta"><span class="tag ok" id="asset-d-online">在线状态已知</span></div><div class="icon">●</div></div>
+        <div class="kpi" id="asset-kpi-offline"><div class="label">离线</div><div class="value"><span id="asset-v-offline">--</span><span class="u">台</span></div><div class="delta"><span class="tag idle" id="asset-d-offline">路由器离线设备</span></div><div class="icon">○</div></div>
+        <div class="kpi" id="asset-kpi-unknown"><div class="label">未知状态</div><div class="value"><span id="asset-v-unknown">--</span><span class="u">台</span></div><div class="delta"><span class="tag idle" id="asset-d-unknown">仅 ARP 邻居</span></div><div class="icon">?</div></div>
+        <div class="kpi" id="asset-kpi-annotated"><div class="label">已标注</div><div class="value"><span id="asset-v-annotated">--</span><span class="u">台</span></div><div class="delta"><span class="tag info" id="asset-d-annotated">手工名称/类型/备注</span></div><div class="icon">✎</div></div>
+      </div>
+      <div class="grid cols-5" style="margin-bottom:14px">
+        <div class="kpi" id="asset-kpi-wired"><div class="label">有线</div><div class="value"><span id="asset-v-wired">--</span><span class="u">台</span></div><div class="delta"><span class="tag info">wired</span></div><div class="icon">⇄</div></div>
+        <div class="kpi" id="asset-kpi-wifi24"><div class="label">2.4G</div><div class="value"><span id="asset-v-wifi24">--</span><span class="u">台</span></div><div class="delta"><span class="tag info">Wi-Fi 2.4G</span></div><div class="icon">≈</div></div>
+        <div class="kpi" id="asset-kpi-wifi5"><div class="label">5G</div><div class="value"><span id="asset-v-wifi5">--</span><span class="u">台</span></div><div class="delta"><span class="tag info">Wi-Fi 5G</span></div><div class="icon">≈</div></div>
+        <div class="kpi ok" id="asset-kpi-authorized"><div class="label">已授权</div><div class="value"><span id="asset-v-authorized">--</span><span class="u">台</span></div><div class="delta"><span class="tag ok" id="asset-d-authorized">凭证验证通过</span></div><div class="icon">✓</div></div>
+        <div class="kpi" id="asset-kpi-unbound"><div class="label">未授权</div><div class="value"><span id="asset-v-unbound">--</span><span class="u">台</span></div><div class="delta"><span class="tag idle" id="asset-d-unbound">未绑定凭证</span></div><div class="icon">⚿</div></div>
+      </div>
+
+      <div class="card" id="asset-auth-panel" style="margin-bottom:14px">
+        <h3>受管资源授权 <span class="sub" id="asset-auth-sub">动态读取凭证与授权绑定</span>
+          <span class="right"><span class="tag ok" id="asset-auth-summary">已授权 -- · 未授权 --</span><button class="btn sm primary" onclick="go('credentials')">前往凭证与授权 →</button></span>
+        </h3>
+        <div id="asset-auth-body" class="empty">正在加载授权状态…</div>
       </div>
 
       <div class="card" style="margin-bottom:14px">
+        <div class="tabs" id="asset-tabs" style="margin-bottom:12px">
+          <a data-asset-tab="all" class="active">全部 <span class="asset-tab-count" data-count="all">0</span></a>
+          <a data-asset-tab="online">在线 <span class="asset-tab-count" data-count="online">0</span></a>
+          <a data-asset-tab="offline">离线 <span class="asset-tab-count" data-count="offline">0</span></a>
+          <a data-asset-tab="annotated">已标注 <span class="asset-tab-count" data-count="annotated">0</span></a>
+          <a data-asset-tab="unbound">未授权 <span class="asset-tab-count" data-count="unbound">0</span></a>
+        </div>
         <div class="row r4">
-          <div class="field" style="margin-bottom:0"><label>网段</label><select class="sel"><option>全部网段</option><option>192.168.10.0/24</option><option>192.168.30.0/24</option></select></div>
-          <div class="field" style="margin-bottom:0"><label>设备类型</label><select class="sel"><option>全部类型</option><option>交换机</option><option>PLC</option><option>仪表</option><option>主机</option></select></div>
-          <div class="field" style="margin-bottom:0"><label>登记状态</label><select class="sel"><option>全部</option><option>已登记</option><option>未登记</option></select></div>
-          <div class="field" style="margin-bottom:0"><label>关键字</label><input class="ipt" placeholder="IP / MAC / 设备名"></div>
+          <div class="field" style="margin-bottom:0"><label for="asset-search">搜索（名称 / IP / MAC）</label><input class="ipt" id="asset-search" placeholder="输入设备名、IP 或 MAC 模糊过滤"></div>
+          <div class="field" style="margin-bottom:0"><label for="asset-filter-conn">连接方式</label><select class="sel" id="asset-filter-conn"><option value="">全部连接方式</option><option value="wired">有线</option><option value="wifi24">2.4G</option><option value="wifi5">5G</option><option value="unknown">未知</option></select></div>
+          <div class="field" style="margin-bottom:0"><label for="asset-filter-cat">设备类型</label><select class="sel" id="asset-filter-cat"><option value="">全部类型</option><option value="__none__">未分类</option></select></div>
+          <div class="field" style="margin-bottom:0"><label for="asset-page-size">每页条数</label><select class="sel" id="asset-page-size"><option value="20">20 条 / 页</option><option value="50">50 条 / 页</option><option value="100">100 条 / 页</option></select></div>
         </div>
       </div>
 
       <div class="card">
-        <h3>资产台账 <span class="sub">共 47 条 · 3 条未登记需现场确认</span>
-          <span class="right">
-            <span class="lv a">A</span><span class="lv-txt">实测</span>
-            <span class="lv b">B</span><span class="lv-txt">对接</span>
-            <span class="lv c">C</span><span class="lv-txt">问卷</span>
-          </span>
+        <h3>资产台账 <span class="sub" id="asset-table-sub">共 -- 条</span>
+          <span class="right"><span class="tag info" id="asset-source-tags">来源：路由器 + ARP + 本机 + 手工标注</span></span>
         </h3>
-        <div class="table-wrap">
-          <table>
+        <div class="table-wrap asset-table-wrap">
+          <table class="asset-table">
             <thead>
               <tr>
-                <th>状态</th><th>IP 地址</th><th>MAC 地址</th><th>厂商</th><th>设备名称</th>
-                <th>类型</th><th>所属网段</th><th>上联交换机 / 端口</th><th>SNMP</th>
-                <th>首次发现</th><th>最后发现</th><th>来源</th>
+                <th class="asset-sortable" data-sort="name">设备名称 <span class="asset-sort-ind"></span></th>
+                <th>类型 / 分类</th>
+                <th class="asset-sortable" data-sort="ip">IP 地址 <span class="asset-sort-ind"></span></th>
+                <th>MAC 地址</th>
+                <th class="asset-sortable" data-sort="connection">连接方式 / 频段 <span class="asset-sort-ind"></span></th>
+                <th class="asset-sortable" data-sort="online">在线状态 <span class="asset-sort-ind"></span></th>
+                <th>速率 / 信号</th>
+                <th>授权状态</th>
+                <th>备注</th>
+                <th>操作</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.1</td><td class="mono">3C-8C-40-1A-2F-00</td>
-                <td>H3C</td><td>CORE-SW-01</td><td>交换机</td><td class="mono">.10.0/24</td><td class="mono">— / 本机</td>
-                <td><span class="tag ok">v2c</span></td><td>2026-12-29</td><td class="mono">14:32:18</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.2</td><td class="mono">3C-8C-40-1A-2F-11</td>
-                <td>H3C</td><td>AGG-SW-A</td><td>交换机</td><td class="mono">.10.0/24</td><td class="mono">CORE-SW-01 / Gi1/0/2</td>
-                <td><span class="tag ok">v2c</span></td><td>2026-12-29</td><td class="mono">14:32:17</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.30.21</td><td class="mono">3C-8C-40-2B-07-4A</td>
-                <td>H3C</td><td>ACC-SW-B1</td><td>交换机</td><td class="mono">.30.0/24</td><td class="mono">AGG-SW-B / Gi1/0/1</td>
-                <td><span class="tag ok">v2c</span></td><td>2026-12-29</td><td class="mono">14:32:16</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.101</td><td class="mono">00-1B-1B-3C-22-01</td>
-                <td>Siemens</td><td>PLC-S7-001</td><td>PLC</td><td class="mono">.10.0/24</td><td class="mono">ACC-A1 / Gi1/0/5</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:18</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.102</td><td class="mono">00-0C-29-AA-BB-02</td>
-                <td>Schneider</td><td>PLC-MB-002</td><td>PLC</td><td class="mono">.10.0/24</td><td class="mono">ACC-A1 / Gi1/0/8</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:18</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.103</td><td class="mono">00-0C-29-AA-BB-03</td>
-                <td>Omron</td><td>PLC-FINS-003</td><td>PLC</td><td class="mono">.10.0/24</td><td class="mono">ACC-A2 / Gi1/0/3</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:31:50</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.10.104</td><td class="mono">00-11-22-33-44-04</td>
-                <td>Schneider</td><td>METER-004</td><td>仪表</td><td class="mono">.10.0/24</td><td class="mono">ACC-A2 / Gi1/0/9</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:17</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr class="hl-bad">
-                <td><span class="tag warn">未登记</span></td><td class="mono">192.168.10.105</td><td class="mono">00-D0-C9-77-11-05</td>
-                <td>Advantech</td><td>HMI-A1</td><td>主机</td><td class="mono">.10.0/24</td><td class="mono">ACC-A1 / Gi1/0/14</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:11</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr class="hl-bad">
-                <td><span class="tag warn">未登记</span></td><td class="mono">192.168.30.88</td><td class="mono">B8-27-EB-4C-88-01</td>
-                <td>Raspberry Pi</td><td>—</td><td>主机</td><td class="mono">.30.0/24</td><td class="mono">ACC-SW-B1 / Gi1/0/22</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:30:05</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr class="hl-bad">
-                <td><span class="tag bad">MAC 漂移</span></td><td class="mono">192.168.30.71</td><td class="mono">AC-1F-6B-90-71-02</td>
-                <td>Apple</td><td>—</td><td>主机</td><td class="mono">.30.0/24</td><td class="mono">ACC-SW-B1 / Gi1/0/18</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-27</td><td class="mono">14:29:44</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.30.101</td><td class="mono">00-0C-29-CC-DD-05</td>
-                <td>Mitsubishi</td><td>ROBOT-MC-005</td><td>PLC</td><td class="mono">.30.0/24</td><td class="mono">ACC-SW-B1 / Gi1/0/14</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:20:31</td><td><span class="lv a">A</span></td>
-              </tr>
-              <tr>
-                <td><span class="tag ok">已登记</span></td><td class="mono">192.168.40.10</td><td class="mono">3C-8C-40-5E-90-01</td>
-                <td>H3C</td><td>MES-APP-01</td><td>主机</td><td class="mono">.40.0/24</td><td class="mono">AGG-SW-B / Gi1/0/7</td>
-                <td><span class="tag idle">不支持</span></td><td>2026-12-29</td><td class="mono">14:32:19</td><td><span class="lv b">B</span></td>
-              </tr>
-            </tbody>
+            <tbody id="asset-tbody"><tr><td colspan="10" class="asset-empty">点击「刷新资产」加载真实资产台账…</td></tr></tbody>
           </table>
         </div>
-        <div class="legend">
-          <span>扫描耗时 00:03:42</span><span>发包数 1,284</span><span>累计发现 47 台</span>
-          <span>未登记 3 台已进入差距清单（技术-信息安全）</span>
+        <div class="asset-pager" id="asset-pager">
+          <span class="asset-pager-info" id="asset-pager-info">--</span>
+          <div class="asset-pager-btns" id="asset-pager-btns"></div>
+        </div>
+      </div>
+
+      <div id="asset-edit-modal" class="cred-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="cred-modal-box" style="width:min(520px,100%)">
+          <h3 id="asset-edit-title">编辑设备标注</h3>
+          <div class="cred-sub" id="asset-edit-meta" style="margin-bottom:10px"></div>
+          <input type="hidden" id="asset-edit-key">
+          <div class="field"><label for="asset-edit-name">设备名称（留空沿用路由器/原始名称）</label><input class="ipt" id="asset-edit-name" maxlength="64" placeholder="如：办公室打印机"></div>
+          <div class="field"><label for="asset-edit-category">设备类型</label><select class="sel" id="asset-edit-category"></select></div>
+          <div class="field"><label for="asset-edit-note">备注</label><input class="ipt" id="asset-edit-note" maxlength="500" placeholder="如：2楼东侧"></div>
+          <div class="cred-hint">保存后即时同步到网络拓扑与资产台账；清除标注将恢复路由器/原始名称。标注仅用于本地资产台账展示，不发送任何设备指令。</div>
+          <div class="cred-error" id="asset-edit-error"></div>
+          <div class="cred-modal-actions">
+            <button class="btn danger" id="asset-edit-clear" type="button">清除标注</button>
+            <span style="flex:1"></span>
+            <button class="btn" id="asset-edit-cancel" type="button">取消</button>
+            <button class="btn primary" id="asset-edit-save" type="button">保存</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2856,6 +2899,55 @@
     <!-- ===== diag ===== -->
     <section class="page" id="page-diag">      <div class="page-head">        <div><h1>诊断日志</h1><div class="desc">实时查看 Agent 运行日志、采集异常与上报错误,支持级别筛选与关键字检</div></div>        <div class="acts">          <button class="btn">—暂停</button>          <button class="btn">—导出</button>          <button class="btn primary">—清空</button>        </div>      </div>      <div class="card" style="margin-bottom:14px">        <div class="row r4">          <div class="field" style="margin:0"><label>级别</label><select class="sel"><option>全部</option><option>Info</option><option>Warn</option><option>Error</option><option>Debug</option></select></div>          <div class="field" style="margin:0"><label>设备</label><select class="sel"><option>全部</option><option>PLC-S7-001</option><option>PLC-MB-002</option><option>PLC-FINS-003</option></select></div>          <div class="field" style="margin:0"><label>关联 ID</label><input class="ipt" placeholder="correlationId"></div>          <div class="field" style="margin:0"><label>关键</label><input class="ipt" placeholder="搜索日志内容"></div>        </div>      </div>      <div class="log" id="log-stream">        <div><span class="ts">14:32:18.412</span> <span class="lv-info">[INFO]</span> [PLC-S7-001] read 8 points in 42ms quality=Good seq=12841</div>        <div><span class="ts">14:32:18.108</span> <span class="lv-info">[INFO]</span> [PLC-MB-002] read 6 points in 38ms quality=Good seq=9302</div>        <div><span class="ts">14:32:17.905</span> <span class="lv-info">[INFO]</span> [PLC-MB-004] read 4 points in 51ms quality=Good seq=3508</div>        <div><span class="ts">14:32:17.500</span> <span class="lv-info">[INFO]</span> [MQTT] published batch=64 qos=1 topic=sme/edge/F-HEFEI-01/telemetry</div>        <div><span class="ts">14:31:55.221</span> <span class="lv-warn">[WARN]</span> [PLC-FINS-003] read timeout on D100, retry 1/3</div>        <div><span class="ts">14:31:50.221</span> <span class="lv-info">[INFO]</span> [PLC-FINS-003] read 5 points in 312ms quality=Uncertain seq=6118</div>        <div><span class="ts">14:31:20.118</span> <span class="lv-err">[ERR ]</span> [PLC-MC-006] connect failed: Connection refused 192.168.10.61:5000</div>        <div><span class="ts">14:30:00.000</span> <span class="lv-info">[INFO]</span> [Agent] heartbeat ok uptime=12m configVersion=128</div>        <div><span class="ts">14:28:42.330</span> <span class="lv-debug">[DBG]</span> [Outbox] flush 64 messages in 18ms pending=7</div>      </div>    </section>
 
+    <!-- ===== credentials ===== -->
+    <section class="page" id="page-credentials">
+      <div class="page-head">
+        <div>
+          <h1>凭证与授权</h1>
+          <div class="desc">统一管理受限资源凭据（华为路由器 / 服务器 / 网关等），为拓扑节点与资产盘点提供接入授权</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="window.CredentialsPage && window.CredentialsPage.load()">刷新</button>
+          <button class="btn primary" id="btn-cred-new" onclick="window.CredentialsPage && window.CredentialsPage.openEditor()">＋ 新增凭证</button>
+          <span id="cred-page-status" style="align-self:center;font-size:12px;color:var(--ink-soft);white-space:nowrap">尚未读取</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;background:#f8fafc">
+        <div style="font-size:12px;line-height:1.8;color:var(--ink-soft)">
+          <b style="color:var(--ink)">说明：</b>本页统一管理受限资源凭据；密钥仅写入系统钥匙串（macOS Keychain，service <span class="mono">com.local.plantprofile.credentials</span>），SQLite 只保存凭证元数据与引用，接口与日志均不回显密钥。
+          环境变量 <span class="mono">PLANTPROFILE_ROUTER_PASSWORD</span> 作为只读兜底条目保留；优先级：凭证中心已启用且匹配的凭证 &gt; 环境变量。
+          非路由器类型当前仅做 TCP 端口连通探测（登录适配后续支持）。
+        </div>
+      </div>
+
+      <div class="grid cols-4" id="cred-stats" style="margin-bottom:14px"></div>
+
+      <div class="card" style="margin-bottom:14px">
+        <h3>凭证列表 <span class="sub" id="cred-list-sub">正在加载…</span>
+          <span class="right"><span class="tag info">密钥不回显</span></span>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>名称</th><th>类型</th><th>地址</th><th>用户名</th><th>来源</th><th>状态</th><th>最近验证</th><th>绑定资产</th><th>操作</th></tr>
+            </thead>
+            <tbody id="cred-tbody"><tr><td colspan="9">正在加载凭证列表…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>资产授权绑定 <span class="sub">AssetKey（拓扑 deviceKey）↔ 凭证 / 能力</span></h3>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>AssetKey</th><th>凭证</th><th>能力</th><th>凭证状态</th><th>绑定时间</th></tr></thead>
+            <tbody id="cred-bindings-tbody"><tr><td colspan="5">暂无绑定，点击凭证行的「绑定」或拓扑节点详情中的「绑定凭证」。</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== license ===== -->
     <section class="page" id="page-license">
   <div class="page-head">
@@ -3027,7 +3119,7 @@
 (function(){
   'use strict';
 
-  var PAGE_SEC={"net-overview":"infra","topology":"infra","metrics":"infra","assets":"infra","servers":"infra","protocols":"collect","devices":"collect","points":"collect","collect-overview":"collect","collect":"collect","standard":"collect","mqtt":"collect","outbox":"collect","node":"collect","template":"collect","config":"collect","systems":"govern","islands":"govern","kpi-library":"govern","indicators":"govern","workbench":"govern","reports":"govern","deploy":"system","ops":"system","diag":"system","license":"system","account":"system","home":"home"};
+  var PAGE_SEC={"net-overview":"infra","topology":"infra","metrics":"infra","assets":"infra","servers":"infra","protocols":"collect","devices":"collect","points":"collect","collect-overview":"collect","collect":"collect","standard":"collect","mqtt":"collect","outbox":"collect","node":"collect","template":"collect","config":"collect","systems":"govern","islands":"govern","kpi-library":"govern","indicators":"govern","workbench":"govern","reports":"govern","deploy":"system","ops":"system","diag":"system","license":"system","account":"system","credentials":"system","home":"home"};
   var DEFAULT_PAGE='home';
 
   function showSection(sec){
@@ -3053,6 +3145,24 @@
     var main=document.querySelector('.main');
     if(main) main.scrollTop=0;
     if(location.hash!=='#'+page) history.replaceState(null,'','#'+page);
+    if(page==='topology' && typeof window.edgeOnTopologyShown==='function'){
+      try{ window.edgeOnTopologyShown(); }catch(err){}
+    }
+    if(page==='credentials' && window.CredentialsPage && typeof window.CredentialsPage.load==='function'){
+      try{ window.CredentialsPage.load({silent:true}); }catch(err){}
+    }
+    if(page==='metrics' && typeof window.edgeOnMetricsShown==='function'){
+      try{ window.edgeOnMetricsShown(); }catch(err){}
+    }
+    if(page!=='metrics' && typeof window.edgeOnMetricsHidden==='function'){
+      try{ window.edgeOnMetricsHidden(); }catch(err){}
+    }
+    if(page==='assets' && typeof window.edgeOnAssetsShown==='function'){
+      try{ window.edgeOnAssetsShown(); }catch(err){}
+    }
+    if(page!=='assets' && typeof window.edgeOnAssetsHidden==='function'){
+      try{ window.edgeOnAssetsHidden(); }catch(err){}
+    }
     return true;
   }
   window.go=go;
@@ -3896,5 +4006,2323 @@
 })();
 
 </script>
+<!-- ===== 凭证与授权弹窗 ===== -->
+<div id="cred-modal" class="cred-modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="cred-modal-box">
+    <h3 id="cred-modal-title">新增凭证</h3>
+    <input type="hidden" id="cred-f-id">
+    <div class="row r2">
+      <div class="field"><label for="cred-f-name">名称</label><input class="ipt" id="cred-f-name" maxlength="80" placeholder="如：华为路由 AX6"></div>
+      <div class="field"><label for="cred-f-type">资源类型</label><select class="sel" id="cred-f-type"></select></div>
+    </div>
+    <div class="row r2">
+      <div class="field"><label for="cred-f-host">地址（主机名 / IP / URL）</label><input class="ipt" id="cred-f-host" maxlength="200" placeholder="如：192.168.3.1"></div>
+      <div class="field"><label for="cred-f-port">端口</label><input class="ipt" id="cred-f-port" type="number" min="1" max="65535" placeholder="80"></div>
+    </div>
+    <div class="row r2">
+      <div class="field"><label for="cred-f-username">用户名</label><input class="ipt" id="cred-f-username" maxlength="80" placeholder="如：admin" autocomplete="off"></div>
+      <div class="field"><label for="cred-f-password">密码（仅写入系统钥匙串，不回显）</label><input class="ipt" id="cred-f-password" type="password" maxlength="512" placeholder="仅写入系统钥匙串，不回显" autocomplete="new-password"></div>
+    </div>
+    <div class="field"><label for="cred-f-notes">备注</label><input class="ipt" id="cred-f-notes" maxlength="500" placeholder="用途 / 位置等"></div>
+    <div id="cred-f-bind-wrap">
+      <div class="row r2">
+        <div class="field"><label for="cred-f-assetkey">可选绑定资产（AssetKey / 拓扑节点 deviceKey）</label><input class="ipt" id="cred-f-assetkey" maxlength="160" list="cred-assetkey-list" placeholder="如：mac:d0:0d:f7:4d:b6:85"><datalist id="cred-assetkey-list"></datalist></div>
+        <div class="field"><label for="cred-f-capability">能力（Capability）</label><input class="ipt" id="cred-f-capability" maxlength="60" placeholder="router-admin"></div>
+      </div>
+    </div>
+    <div class="cred-hint" id="cred-f-hint"></div>
+    <div class="cred-error" id="cred-f-error"></div>
+    <div class="cred-modal-actions">
+      <button class="btn" id="cred-f-cancel" type="button">取消</button>
+      <button class="btn primary" id="cred-f-save" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="cred-bind-modal" class="cred-modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="cred-modal-box" style="width:min(480px,100%)">
+    <h3>绑定凭证到资产</h3>
+    <div class="field"><label for="cred-bind-select">选择凭证（凭证中心）</label><select class="sel" id="cred-bind-select"></select></div>
+    <div class="field"><label for="cred-bind-assetkey">AssetKey（拓扑节点 deviceKey）</label><input class="ipt" id="cred-bind-assetkey" maxlength="160" list="cred-assetkey-list" placeholder="mac:... / node:..."></div>
+    <div class="field"><label for="cred-bind-capability">能力（Capability）</label><input class="ipt" id="cred-bind-capability" maxlength="60" placeholder="router-admin"></div>
+    <div class="cred-sub">说明：非路由器类型当前仅做 TCP 端口可达探测，登录适配后续支持。</div>
+    <div class="cred-error" id="cred-bind-error"></div>
+    <div class="cred-modal-actions">
+      <button class="btn" id="cred-bind-cancel" type="button">取消</button>
+      <button class="btn primary" id="cred-bind-save" type="button">保存绑定</button>
+    </div>
+  </div>
+</div>
+
+<script id="credential-center-guard">
+(function(){
+  'use strict';
+  var API='/api/console/credentials';
+  var STATUS_META={
+    authorized:{text:'已授权',kind:'ok'},
+    failed:{text:'验证失败',kind:'bad'},
+    unverified:{text:'未验证',kind:'idle'},
+    disabled:{text:'已停用',kind:'idle'},
+    reachable:{text:'端口可达',kind:'info'},
+    untested:{text:'未测试',kind:'idle'}
+  };
+  var TYPE_LABEL={'huawei-router':'华为路由器','ssh':'SSH 服务器','snmp':'SNMP 设备','ipmi':'IPMI / BMC','http-basic':'HTTP Basic'};
+  var DEFAULT_CAP={'huawei-router':'router-admin','ssh':'ssh-admin','snmp':'snmp-read','ipmi':'ipmi-admin','http-basic':'http-basic'};
+  var DEFAULT_PORT={'huawei-router':80,'ssh':22,'snmp':161,'ipmi':623,'http-basic':80};
+  var state={items:[],bindings:[],stats:{},types:[],routerSession:null,loading:false,saving:false};
+
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  function fmtTime(iso){
+    if(!iso) return '-';
+    var d=new Date(iso);
+    if(isNaN(d.getTime())) return String(iso);
+    try{ return d.toLocaleString('zh-CN',{hour12:false}); }catch(e){ return d.toISOString(); }
+  }
+  function errorText(err){ return (err&&err.message)?err.message:String(err||'未知错误'); }
+  function statusTag(item){
+    var meta=STATUS_META[item.status]||{text:item.status||'未验证',kind:'idle'};
+    var html='<span class="tag '+meta.kind+'">'+esc(meta.text)+'</span>';
+    if(item.resourceType!=='huawei-router' && item.enabled) html+=' <span class="tag idle" title="仅端口可达，登录适配后续支持">仅端口探测</span>';
+    if(item.readOnly) html+=' <span class="tag info">只读兜底</span>';
+    return html;
+  }
+  function keyOf(node){
+    if(!node) return '';
+    if(node.deviceKey) return String(node.deviceKey);
+    var mac=String(node.mac||'').trim().toLowerCase();
+    if(/^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/.test(mac)) return 'mac:'+mac;
+    return 'node:'+(node.id||'');
+  }
+  function openModal(id){ var el=document.getElementById(id); if(!el) return; el.classList.add('open'); el.setAttribute('aria-hidden','false'); }
+  function closeModal(id){
+    var el=document.getElementById(id); if(!el) return;
+    el.classList.remove('open'); el.setAttribute('aria-hidden','true');
+    if(id==='cred-modal'){ var pwd=document.getElementById('cred-f-password'); if(pwd) pwd.value=''; }
+  }
+
+  function renderStats(){
+    var el=document.getElementById('cred-stats'); if(!el) return;
+    var s=state.stats||{};
+    el.innerHTML=
+      '<div class="kpi"><div class="label">凭证总数</div><div class="value">'+esc(s.total||0)+'<span class="u">条</span></div><div class="delta"><span class="tag info">启用 '+esc(s.enabled||0)+'</span>'+(s.envFallbackConfigured?'<span class="tag idle">含环境变量兜底</span>':'')+'</div><div class="icon">⚿</div></div>'+
+      '<div class="kpi ok"><div class="label">已授权</div><div class="value">'+esc(s.authorized||0)+'<span class="u">条</span></div><div class="delta"><span class="tag ok">最近验证通过</span></div><div class="icon">✓</div></div>'+
+      '<div class="kpi '+(s.failed?'bad':'')+'"><div class="label">验证失败</div><div class="value">'+esc(s.failed||0)+'<span class="u">条</span></div><div class="delta"><span class="tag '+(s.failed?'bad':'idle')+'">需排查 LastError</span></div><div class="icon">!</div></div>'+
+      '<div class="kpi"><div class="label">已绑定资产</div><div class="value">'+esc(s.boundAssets||0)+'<span class="u">个</span></div><div class="delta"><span class="tag info">AssetKey 维度</span></div><div class="icon">⛓</div></div>';
+  }
+
+  function renderList(){
+    var tb=document.getElementById('cred-tbody'); if(!tb) return;
+    var sub=document.getElementById('cred-list-sub');
+    var session=state.routerSession;
+    if(sub){
+      var srcText=session?(session.source==='credential'?('凭证中心「'+(session.credentialName||'')+'」'):(session.source==='environment'?'环境变量兜底':'未配置')):'-';
+      sub.textContent='共 '+state.items.length+' 条 · 当前路由器会话来源：'+srcText+(session?(session.configured?(session.connected?'（已连接）':'（未连接）'):'（未配置）'):'');
+    }
+    if(!state.items.length){ tb.innerHTML='<tr><td colspan="9">暂无凭证，点击「＋ 新增凭证」创建。</td></tr>'; return; }
+    tb.innerHTML=state.items.map(function(it){
+      var bindings=(it.bindings||[]).map(function(b){
+        return '<div class="cred-sub"><span class="mono">'+esc(b.assetKey)+'</span> · '+esc(b.capability)+
+          (it.readOnly?'':' <a href="javascript:void(0)" data-cred-unbind="'+esc(it.id)+'" data-cred-assetkey="'+esc(b.assetKey)+'" data-cred-capability="'+esc(b.capability)+'" title="解绑" style="color:var(--bad)">✕</a>')+'</div>';
+      }).join('')||'<span style="color:var(--ink-soft)">未绑定</span>';
+      var actions='<div class="cred-actions">'+
+        '<button class="btn sm" data-cred-action="test" data-cred-id="'+esc(it.id)+'">测试连接</button>'+
+        (it.readOnly?'':
+          '<button class="btn sm" data-cred-action="edit" data-cred-id="'+esc(it.id)+'">编辑/换密</button>'+
+          '<button class="btn sm" data-cred-action="toggle" data-cred-id="'+esc(it.id)+'">'+(it.enabled?'停用':'启用')+'</button>'+
+          '<button class="btn sm" data-cred-action="bind" data-cred-id="'+esc(it.id)+'">绑定</button>'+
+          '<button class="btn sm" data-cred-action="delete" data-cred-id="'+esc(it.id)+'">删除</button>')+
+      '</div>';
+      var err=it.lastError?('<div class="cred-sub" style="color:var(--bad)">'+esc(it.lastError)+'</div>'):'';
+      var notes=it.notes?('<div class="cred-sub">'+esc(it.notes)+'</div>'):'';
+      return '<tr>'+
+        '<td><b>'+esc(it.name)+'</b><div class="cred-sub mono">'+esc(it.id)+'</div></td>'+
+        '<td>'+esc(TYPE_LABEL[it.resourceType]||it.resourceType)+'</td>'+
+        '<td class="mono">'+esc(it.host)+':'+esc(it.port)+'</td>'+
+        '<td>'+esc(it.username||'-')+'</td>'+
+        '<td>'+(it.secretSource==='environment'?'<span class="tag info">环境变量</span>':'<span class="tag ok">钥匙串</span>')+'<div class="cred-sub mono">'+esc(it.secretRef||'')+'</div></td>'+
+        '<td>'+statusTag(it)+err+'</td>'+
+        '<td class="mono">'+(it.lastVerifiedAtUtc?esc(fmtTime(it.lastVerifiedAtUtc)):'-')+'</td>'+
+        '<td>'+bindings+notes+'</td>'+
+        '<td>'+actions+'</td>'+
+      '</tr>';
+    }).join('');
+  }
+
+  function renderBindings(){
+    var tb=document.getElementById('cred-bindings-tbody'); if(!tb) return;
+    var byId={}; state.items.forEach(function(i){ byId[i.id]=i; });
+    if(!state.bindings.length){ tb.innerHTML='<tr><td colspan="5">暂无绑定，点击凭证行的「绑定」或拓扑节点详情中的「绑定凭证」。</td></tr>'; return; }
+    tb.innerHTML=state.bindings.map(function(b){
+      var c=byId[b.credentialId];
+      var name=c?c.name:'（凭证已删除）';
+      var st=c?statusTag(c):'<span class="tag bad">未找到凭证</span>';
+      return '<tr><td class="mono wrap">'+esc(b.assetKey)+'</td><td>'+esc(name)+'</td><td>'+esc(b.capability)+'</td><td>'+st+'</td><td class="mono">'+esc(fmtTime(b.createdAtUtc))+'</td></tr>';
+    }).join('');
+  }
+
+  function renderAssetAuth(){
+    var body=document.getElementById('asset-auth-body'); if(!body) return;
+    var sub=document.getElementById('asset-auth-sub');
+    var byId={}; state.items.forEach(function(i){ byId[i.id]=i; });
+    var session=state.routerSession;
+    var rows=state.bindings.map(function(b){
+      var c=byId[b.credentialId];
+      var name=c?c.name:'（凭证已删除）';
+      var st=c?statusTag(c):'<span class="tag bad">未找到凭证</span>';
+      var err=(c&&c.lastError)?'<div class="cred-sub" style="color:var(--bad)">'+esc(c.lastError)+'</div>':'';
+      return '<tr><td class="mono wrap">'+esc(b.assetKey)+'</td><td>'+esc(name)+'</td><td>'+esc(c?(TYPE_LABEL[c.resourceType]||c.resourceType):'-')+'</td><td>'+esc(b.capability)+'</td><td>'+st+err+'</td><td class="mono">'+esc(fmtTime(b.createdAtUtc))+'</td></tr>';
+    }).join('');
+    var html='';
+    if(rows){
+      html+='<div class="table-wrap compact"><table><thead><tr><th>资产 AssetKey</th><th>凭证名称</th><th>资源类型</th><th>能力</th><th>授权状态</th><th>绑定时间</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    }else{
+      html+='<div class="empty">尚未配置资产授权绑定。可在「凭证与授权」新增凭证并绑定拓扑节点 deviceKey，或从拓扑节点详情直接绑定凭证。</div>';
+    }
+    if(session){
+      var src=session.source==='credential'?('凭证中心「'+(session.credentialName||'')+'」'):(session.source==='environment'?'环境变量兜底':'未配置');
+      html+='<div class="legend" style="margin-top:10px"><span>当前路由器采集会话来源：<b>'+esc(src)+'</b></span><span>'+(session.configured?(session.connected?'<span class="tag ok">已连接</span>':'<span class="tag bad">未连接</span>'):'<span class="tag idle">未配置</span>')+'</span>'+(session.lastWarning?'<span style="color:var(--bad)">'+esc(session.lastWarning)+'</span>':'')+'</div>';
+    }
+    html+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="window.CredentialsPage && window.CredentialsPage.openEditor()">＋ 新增凭证</button><button class="btn sm" onclick="go(\'topology\')">前往网络拓扑绑定节点</button></div>';
+    body.className=''; body.innerHTML=html;
+    if(sub) sub.textContent='共 '+state.bindings.length+' 条绑定 · 动态读取凭证中心';
+  }
+
+  function renderAssetKeyList(){
+    var dl=document.getElementById('cred-assetkey-list'); if(!dl) return;
+    var nodes=[]; var rw=window.NetworkReal;
+    if(rw && rw.data && rw.data.topology && Array.isArray(rw.data.topology.nodes)) nodes=rw.data.topology.nodes;
+    dl.innerHTML=nodes.filter(function(n){ return n && n.deviceKey; }).map(function(n){
+      var label=(n.label||n.id||'')+(n.ip?' · '+n.ip:'')+(n.type==='gateway'?' · 网关':'');
+      return '<option value="'+esc(n.deviceKey)+'">'+esc(label)+'</option>';
+    }).join('');
+  }
+
+  function nodeAuthHtml(key,node){
+    var bindings=state.bindings.filter(function(b){ return String(b.assetKey).toLowerCase()===String(key).toLowerCase(); });
+    var byId={}; state.items.forEach(function(i){ byId[i.id]=i; });
+    var isGateway=!!(node&&node.type==='gateway');
+    var html='<div class="cred-node-auth"><h3 style="margin:0 0 10px;font-size:13px">接入授权 <span class="sub mono" style="word-break:break-all">'+esc(key)+'</span></h3>';
+    if(bindings.length){
+      html+=bindings.map(function(b){
+        var c=byId[b.credentialId];
+        if(!c) return '<div class="kv"><span class="k">'+esc(b.capability)+'</span><span class="v"><span class="tag bad">凭证已删除</span></span></div>';
+        var err=c.lastError?'<div class="cred-sub" style="color:var(--bad)">'+esc(c.lastError)+'</div>':'';
+        return '<div class="kv"><span class="k">'+esc(b.capability)+'</span><span class="v">'+esc(c.name)+' '+statusTag(c)+'<div class="cred-sub">'+esc(TYPE_LABEL[c.resourceType]||c.resourceType)+' · '+(c.lastVerifiedAtUtc?'最近验证 '+esc(fmtTime(c.lastVerifiedAtUtc)):'尚未验证')+'</div>'+err+'</span></div>';
+      }).join('');
+      var first=byId[bindings[0].credentialId];
+      html+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+        (first?'<button class="btn sm" data-cred-node-test="'+esc(first.id)+'">测试连接</button>':'')+
+        '<button class="btn sm" data-cred-node-bind="'+esc(key)+'" data-cred-node-cap="'+esc(bindings[0].capability||'')+'">绑定其他凭证</button>'+
+      '</div>';
+    }else{
+      html+='<div class="kv"><span class="k">授权状态</span><span class="v"><span class="tag warn">未配置授权</span></span></div>';
+      if(isGateway) html+='<div class="cred-sub">检测到网关/路由节点：建议配置华为路由器凭证，启用只读采集并统一授权状态。</div>';
+      html+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+        '<button class="btn sm primary" data-cred-node-new="'+esc(key)+'" data-cred-node-type="'+(isGateway?'huawei-router':'')+'">绑定凭证</button>'+
+        '<button class="btn sm" data-cred-node-bind="'+esc(key)+'" data-cred-node-cap="'+(isGateway?'router-admin':'')+'">绑定已有凭证</button>'+
+      '</div>';
+    }
+    html+='</div>';
+    return html;
+  }
+
+  function attachNodeAuth(box,node){
+    if(!box || !node) return;
+    renderAssetKeyList();
+    var key=keyOf(node);
+    if(!key) return;
+    var wrap=document.createElement('div');
+    wrap.innerHTML=nodeAuthHtml(key,node);
+    var sec=wrap.firstChild;
+    if(sec) box.appendChild(sec);
+  }
+
+  function populateTypeSelect(){
+    var sel=document.getElementById('cred-f-type'); if(!sel) return;
+    if(sel.options.length) return;
+    var types=state.types.length?state.types:Object.keys(TYPE_LABEL).map(function(k){ return {code:k,label:TYPE_LABEL[k],defaultPort:DEFAULT_PORT[k],loginSupported:k==='huawei-router'}; });
+    sel.innerHTML=types.map(function(t){ return '<option value="'+esc(t.code)+'">'+esc(t.label)+'</option>'; }).join('');
+  }
+  function syncEditorHint(){
+    var type=document.getElementById('cred-f-type').value;
+    var editing=!!document.getElementById('cred-f-id').value;
+    var hintEl=document.getElementById('cred-f-hint');
+    if(type==='huawei-router'){
+      hintEl.textContent='华为路由器：保存后点击「测试连接」执行 SCRAM 登录与只读探测验证；密码仅写入系统钥匙串（不回显），环境变量仅作为兜底。';
+    }else{
+      hintEl.textContent='仅端口可达，登录适配后续支持：该类型当前测试仅做 TCP 端口连通探测，不会校验登录凭据。';
+    }
+    var pwd=document.getElementById('cred-f-password');
+    if(pwd) pwd.placeholder=editing?'留空表示不更换密钥（换密时填写）':'仅写入系统钥匙串，不回显';
+  }
+  function openEditor(item,prefill){
+    populateTypeSelect();
+    prefill=prefill||{};
+    renderAssetKeyList();
+    var isEdit=!!(item&&item.id);
+    document.getElementById('cred-modal-title').textContent=isEdit?'编辑凭证':'新增凭证';
+    document.getElementById('cred-f-id').value=isEdit?item.id:'';
+    document.getElementById('cred-f-name').value=isEdit?item.name:(prefill.name||'');
+    var typeSel=document.getElementById('cred-f-type');
+    var type=isEdit?item.resourceType:(prefill.resourceType||'huawei-router');
+    typeSel.value=type; if(!typeSel.value) typeSel.value='huawei-router';
+    document.getElementById('cred-f-host').value=isEdit?item.host:(prefill.host||'');
+    document.getElementById('cred-f-port').value=isEdit?item.port:(prefill.port||DEFAULT_PORT[typeSel.value]||80);
+    document.getElementById('cred-f-username').value=isEdit?item.username:(prefill.username||'');
+    document.getElementById('cred-f-password').value='';
+    document.getElementById('cred-f-notes').value=isEdit?item.notes:'';
+    document.getElementById('cred-f-bind-wrap').style.display=isEdit?'none':'';
+    document.getElementById('cred-f-assetkey').value=prefill.assetKey||'';
+    document.getElementById('cred-f-capability').value=prefill.capability||(DEFAULT_CAP[typeSel.value]||'');
+    document.getElementById('cred-f-error').textContent='';
+    syncEditorHint();
+    openModal('cred-modal');
+    setTimeout(function(){ var el=document.getElementById('cred-f-name'); if(el) el.focus(); },30);
+  }
+  function openBindModal(id,assetKey,capability){
+    renderAssetKeyList();
+    var sel=document.getElementById('cred-bind-select');
+    var options=state.items.filter(function(i){ return !i.readOnly; });
+    if(!options.length){ if(window.toast) window.toast('请先新增一条凭证'); openEditor(null,{assetKey:assetKey||''}); return; }
+    sel.innerHTML=options.map(function(i){ return '<option value="'+esc(i.id)+'">'+esc(i.name)+'（'+esc(TYPE_LABEL[i.resourceType]||i.resourceType)+'）</option>'; }).join('');
+    sel.value=(id && options.some(function(i){return i.id===id;}))?id:options[0].id;
+    var chosen=options.filter(function(i){ return i.id===sel.value; })[0];
+    document.getElementById('cred-bind-assetkey').value=assetKey||'';
+    document.getElementById('cred-bind-capability').value=capability||(chosen?(DEFAULT_CAP[chosen.resourceType]||'admin'):'');
+    document.getElementById('cred-bind-error').textContent='';
+    openModal('cred-bind-modal');
+  }
+
+  async function saveEditor(){
+    if(state.saving) return;
+    var id=document.getElementById('cred-f-id').value;
+    var name=document.getElementById('cred-f-name').value.trim();
+    var resourceType=document.getElementById('cred-f-type').value;
+    var host=document.getElementById('cred-f-host').value.trim();
+    var portRaw=document.getElementById('cred-f-port').value.trim();
+    var port=portRaw?Number(portRaw):(DEFAULT_PORT[resourceType]||0);
+    var username=document.getElementById('cred-f-username').value.trim();
+    var password=document.getElementById('cred-f-password').value;
+    var notes=document.getElementById('cred-f-notes').value.trim();
+    var assetKey=document.getElementById('cred-f-assetkey').value.trim();
+    var capability=document.getElementById('cred-f-capability').value.trim();
+    var errEl=document.getElementById('cred-f-error');
+    if(!name){ errEl.textContent='请填写名称'; return; }
+    if(!host){ errEl.textContent='请填写地址'; return; }
+    if(!isFinite(port)||port<=0||port>65535){ errEl.textContent='端口必须在 1-65535 之间'; return; }
+    if(resourceType==='huawei-router'&&!username){ errEl.textContent='华为路由器凭证需要填写用户名'; return; }
+    if(!id&&resourceType==='huawei-router'&&!password){ errEl.textContent='华为路由器凭证需要填写密码（仅保存到系统钥匙串）'; return; }
+    var payload={name:name,resourceType:resourceType,host:host,port:port,username:username,notes:notes};
+    if(password) payload.password=password;
+    if(!id && assetKey){ payload.assetKey=assetKey; payload.capability=capability||DEFAULT_CAP[resourceType]||'admin'; }
+    var btn=document.getElementById('cred-f-save');
+    btn.disabled=true; btn.textContent='保存中…'; state.saving=true;
+    try{
+      var resp=await fetch(API+(id?('/'+encodeURIComponent(id)):''),{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status));
+      closeModal('cred-modal');
+      if(window.toast) window.toast(id?'凭证已更新':'凭证已创建，密钥已写入系统钥匙串');
+      await load({silent:true});
+    }catch(err){
+      errEl.textContent='保存失败：'+errorText(err);
+    }finally{
+      btn.disabled=false; btn.textContent='保存'; state.saving=false;
+    }
+  }
+  async function saveBinding(){
+    var id=document.getElementById('cred-bind-select').value;
+    var assetKey=document.getElementById('cred-bind-assetkey').value.trim();
+    var capability=document.getElementById('cred-bind-capability').value.trim();
+    var errEl=document.getElementById('cred-bind-error');
+    if(!id){ errEl.textContent='请选择凭证'; return; }
+    if(!assetKey){ errEl.textContent='请填写 AssetKey（拓扑节点 deviceKey）'; return; }
+    var btn=document.getElementById('cred-bind-save');
+    if(btn.disabled) return;
+    btn.disabled=true; btn.textContent='保存中…';
+    try{
+      var resp=await fetch(API+'/'+encodeURIComponent(id)+'/bindings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assetKey:assetKey,capability:capability})});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status));
+      closeModal('cred-bind-modal');
+      if(window.toast) window.toast('资产绑定已保存');
+      await load({silent:true});
+    }catch(err){
+      errEl.textContent='保存失败：'+errorText(err);
+    }finally{
+      btn.disabled=false; btn.textContent='保存绑定';
+    }
+  }
+  async function testCredential(id){
+    if(window.toast) window.toast('正在测试连接…');
+    try{
+      var resp=await fetch(API+'/'+encodeURIComponent(id)+'/test',{method:'POST'});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status));
+      if(window.toast) window.toast((data&&data.ok?'测试通过：':'测试失败：')+((data&&data.message)||''));
+      await load({silent:true});
+      return data;
+    }catch(err){
+      if(window.toast) window.toast('测试失败：'+errorText(err));
+    }
+  }
+  async function toggleCredential(id){
+    var item=state.items.filter(function(i){ return i.id===id; })[0];
+    if(!item||item.readOnly) return;
+    if(item.enabled && !window.confirm('确认停用「'+item.name+'」？停用后不参与路由器和资产授权，环境变量兜底规则不受影响。')) return;
+    try{
+      var resp=await fetch(API+'/'+encodeURIComponent(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!item.enabled})});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status));
+      if(window.toast) window.toast(item.enabled?'凭证已停用':'凭证已启用');
+      await load({silent:true});
+    }catch(err){
+      if(window.toast) window.toast('操作失败：'+errorText(err));
+    }
+  }
+  async function deleteCredential(id){
+    var item=state.items.filter(function(i){ return i.id===id; })[0];
+    if(!item||item.readOnly) return;
+    if(!window.confirm('确认删除「'+item.name+'」？将同时删除元数据、资产绑定与系统钥匙串中的密钥。')) return;
+    try{
+      var resp=await fetch(API+'/'+encodeURIComponent(id),{method:'DELETE'});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status));
+      if(window.toast) window.toast('凭证已删除');
+      await load({silent:true});
+    }catch(err){
+      if(window.toast) window.toast('删除失败：'+errorText(err));
+    }
+  }
+  async function unbindCredential(id,assetKey,capability){
+    if(!window.confirm('确认解绑资产 '+assetKey+' 与当前凭证？')) return;
+    try{
+      var url=API+'/'+encodeURIComponent(id)+'/bindings/'+encodeURIComponent(assetKey)+(capability?('?capability='+encodeURIComponent(capability)):'');
+      var resp=await fetch(url,{method:'DELETE'});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status));
+      if(window.toast) window.toast('已解绑');
+      await load({silent:true});
+    }catch(err){
+      if(window.toast) window.toast('解绑失败：'+errorText(err));
+    }
+  }
+
+  async function load(opts){
+    var silent=!!(opts&&opts.silent);
+    if(state.loading) return;
+    state.loading=true;
+    var statusEl=document.getElementById('cred-page-status');
+    if(statusEl) statusEl.textContent='读取中…';
+    try{
+      var resp=await fetch(API,{cache:'no-store'});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status+' '+(resp.statusText||'')));
+      state.items=(data&&data.items)||[];
+      state.bindings=(data&&data.bindings)||[];
+      state.stats=(data&&data.stats)||{};
+      state.types=(data&&data.resourceTypes)||[];
+      state.routerSession=(data&&data.routerSession)||null;
+      renderStats(); renderList(); renderBindings(); renderAssetAuth(); renderAssetKeyList();
+      if(statusEl) statusEl.textContent='已更新 '+fmtTime(new Date().toISOString());
+      try{ window.dispatchEvent(new CustomEvent('pp-credentials-updated')); }catch(dispatchErr){}
+      if(typeof window.refreshTopologyNodeDetail==='function'){ try{ window.refreshTopologyNodeDetail(); }catch(refreshErr){} }
+      if(!silent && window.toast) window.toast('已刷新凭证与授权状态');
+      return data;
+    }catch(err){
+      if(statusEl) statusEl.textContent='读取失败：'+errorText(err);
+      var tb=document.getElementById('cred-tbody');
+      if(tb && !state.items.length) tb.innerHTML='<tr><td colspan="9">加载凭证列表失败：'+esc(errorText(err))+'</td></tr>';
+      if(!silent && window.toast) window.toast('读取凭证失败：'+errorText(err));
+    }finally{
+      state.loading=false;
+    }
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target.closest && e.target.closest('[data-cred-action],[data-cred-unbind],[data-cred-node-test],[data-cred-node-bind],[data-cred-node-new]');
+    if(!t) return;
+    if(t.hasAttribute('data-cred-action')){
+      e.preventDefault();
+      var action=t.getAttribute('data-cred-action');
+      var id=t.getAttribute('data-cred-id');
+      if(action==='test') testCredential(id);
+      else if(action==='edit'){ var it=state.items.filter(function(i){ return i.id===id; })[0]; if(it) openEditor(it); }
+      else if(action==='toggle') toggleCredential(id);
+      else if(action==='bind') openBindModal(id,'','');
+      else if(action==='delete') deleteCredential(id);
+      return;
+    }
+    if(t.hasAttribute('data-cred-unbind')){ e.preventDefault(); unbindCredential(t.getAttribute('data-cred-unbind'), t.getAttribute('data-cred-assetkey'), t.getAttribute('data-cred-capability')); return; }
+    if(t.hasAttribute('data-cred-node-test')){ e.preventDefault(); testCredential(t.getAttribute('data-cred-node-test')); return; }
+    if(t.hasAttribute('data-cred-node-bind')){ e.preventDefault(); openBindModal('', t.getAttribute('data-cred-node-bind'), t.getAttribute('data-cred-node-cap')||''); return; }
+    if(t.hasAttribute('data-cred-node-new')){
+      e.preventDefault();
+      var nodeType=t.getAttribute('data-cred-node-type')||'';
+      openEditor(null,{assetKey:t.getAttribute('data-cred-node-new'), resourceType:nodeType||'huawei-router', capability:nodeType==='huawei-router'?'router-admin':''});
+      return;
+    }
+  }, true);
+
+  document.addEventListener('click',function(e){
+    var m=e.target.closest && e.target.closest('.cred-modal');
+    if(!m) return;
+    if(e.target===m){ closeModal(m.id); return; }
+    var id=e.target.id;
+    if(id==='cred-f-cancel'){ e.preventDefault(); closeModal('cred-modal'); }
+    else if(id==='cred-f-save'){ e.preventDefault(); saveEditor(); }
+    else if(id==='cred-bind-cancel'){ e.preventDefault(); closeModal('cred-bind-modal'); }
+    else if(id==='cred-bind-save'){ e.preventDefault(); saveBinding(); }
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      if(document.getElementById('cred-modal').classList.contains('open')) closeModal('cred-modal');
+      if(document.getElementById('cred-bind-modal').classList.contains('open')) closeModal('cred-bind-modal');
+    }
+  });
+  document.addEventListener('change',function(e){
+    if(!e.target) return;
+    if(e.target.id==='cred-f-type'){
+      var type=e.target.value;
+      var portEl=document.getElementById('cred-f-port');
+      var capEl=document.getElementById('cred-f-capability');
+      var prevDefaults=Object.keys(DEFAULT_PORT).map(function(k){ return String(DEFAULT_PORT[k]); });
+      if(!portEl.value || prevDefaults.indexOf(String(portEl.value))>=0) portEl.value=DEFAULT_PORT[type]||80;
+      var caps=Object.keys(DEFAULT_CAP).map(function(k){ return DEFAULT_CAP[k]; });
+      if(!capEl.value || caps.indexOf(capEl.value)>=0) capEl.value=DEFAULT_CAP[type]||'';
+      syncEditorHint();
+    }
+    if(e.target.id==='cred-bind-select'){
+      var chosen=state.items.filter(function(i){ return i.id===e.target.value; })[0];
+      var cap=document.getElementById('cred-bind-capability');
+      if(chosen && (!cap.value || Object.keys(DEFAULT_CAP).map(function(k){return DEFAULT_CAP[k];}).indexOf(cap.value)>=0)) cap.value=DEFAULT_CAP[chosen.resourceType]||'';
+    }
+  });
+
+  window.CredentialsPage={
+    load:load,
+    openEditor:openEditor,
+    openBind:openBindModal,
+    test:testCredential,
+    go:function(){ if(window.go) window.go('credentials'); }
+  };
+  window.CredentialAuth={attachNodeSection:attachNodeAuth};
+
+  function boot(){
+    renderAssetKeyList();
+    load({silent:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+})();
+</script>
+
+<script id="real-network-guard">
+(function(){
+  'use strict';
+  var API='/api/console/network/status';
+  var ANN_API='/api/console/network/annotations';
+  var ANN_CATEGORIES=['路由器/网关','交换机/AP','服务器','笔记本/台式机','手机/平板','打印机','摄像头','NAS/存储','物联网设备','其他'];
+  var annotations=new Map();
+  var state={data:null,loading:false,nodesById:{},linkCount:0,selectedNode:null};
+
+  function esc(v){
+    return String(v==null?'':v).replace(/[&<>"']/g,function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; });
+  }
+  function num(v){ var n=Number(v); return isFinite(n)?n:0; }
+  function fmtRate(bps){
+    var bytes=num(bps)/8;
+    if(bytes<=0) return '0 B/s';
+    if(bytes<1024) return (bytes<10?bytes.toFixed(1):Math.round(bytes))+' B/s';
+    if(bytes<1048576) return (bytes/1024).toFixed(1)+' KB/s';
+    if(bytes<1073741824) return (bytes/1048576).toFixed(2)+' MB/s';
+    return (bytes/1073741824).toFixed(2)+' GB/s';
+  }
+  function fmtRouterRate(kbps){
+    var k=num(kbps)*8;
+    if(k<=0) return '0 Kbps';
+    if(k>=1024) return (k/1024).toFixed(2)+' Mbps';
+    return Math.round(k)+' Kbps';
+  }
+  function routerSourceText(source){
+    var s=String(source||'');
+    if(s==='router+host') return '华为路由器 + 本机信息';
+    if(s==='router+arp') return '华为路由器 + ARP 邻居';
+    if(s==='router'||s==='router+gateway') return '华为路由器';
+    return '';
+  }
+  function fmtBytes(v){
+    var n=num(v);
+    if(n<1024) return Math.round(n)+' B';
+    if(n<1048576) return (n/1024).toFixed(1)+' KB';
+    if(n<1073741824) return (n/1048576).toFixed(2)+' MB';
+    return (n/1073741824).toFixed(2)+' GB';
+  }
+  function fmtTime(iso){
+    if(!iso) return '-';
+    var d=new Date(iso);
+    if(isNaN(d.getTime())) return String(iso);
+    try{ return d.toLocaleString('zh-CN',{hour12:false}); }catch(e){ return d.toISOString(); }
+  }
+  function tag(text,kind){ return '<span class="tag '+(kind||'idle')+'">'+esc(text)+'</span>'; }
+  function setText(id,text){ var el=document.getElementById(id); if(el) el.textContent=text; }
+  function setButtons(loading){
+    ['btn-network-read','btn-topology-discover'].forEach(function(id){
+      var btn=document.getElementById(id); if(!btn) return;
+      if(btn.dataset.defaultText===undefined) btn.dataset.defaultText=btn.textContent;
+      btn.disabled=!!loading;
+      btn.textContent=loading?'读取中…':btn.dataset.defaultText;
+    });
+  }
+  function errorText(err){ return (err&&err.message)?err.message:String(err||'未知错误'); }
+  function isValidMac(mac){ return /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i.test(String(mac||'').trim()); }
+  function deviceKeyOf(node){
+    if(!node) return '';
+    if(node.deviceKey) return String(node.deviceKey);
+    var mac=String(node.mac||'').trim().toLowerCase();
+    if(isValidMac(mac)) return 'mac:'+mac;
+    return 'node:'+(node.id||'');
+  }
+  function kvItem(k,v,mono){
+    return '<div class="item"><span>'+esc(k)+'</span><b'+(mono?' class="mono"':'')+'>'+esc(v)+'</b></div>';
+  }
+
+  function renderOverview(data){
+    var body=document.getElementById('real-network-body');
+    if(!body) return;
+    var host=data.host||{};
+    var summary=data.summary||{};
+    var gw=data.gateway||{};
+    var dns=Array.isArray(data.dns)?data.dns:[];
+    var ifaces=Array.isArray(data.interfaces)?data.interfaces:[];
+    var conns=data.connections||{};
+    var top=Array.isArray(conns.topProcesses)?conns.topProcesses:[];
+    var warnings=Array.isArray(data.warnings)?data.warnings:[];
+    var router=data.router||{};
+    var upd=document.getElementById('real-network-updated');
+    if(upd){ upd.className='tag ok'; upd.textContent='已更新 '+fmtTime(host.collectedAtUtc); }
+
+    var chips=[
+      ['本机 IP', summary.hostIpv4||'-'],
+      ['默认网关', (gw.ip||'-')+(gw['interface']?' · '+gw['interface']:'')],
+      ['实时下行', fmtRate(summary.rxRateBps)],
+      ['实时上行', fmtRate(summary.txRateBps)],
+      ['活跃连接', num(summary.activeConnections)+' / 已建立 '+num(summary.established)],
+      ['监听端口', String(num(summary.listeningPorts))],
+      ['局域网设备', String(num(summary.neighborCount))],
+      ['华为路由器', router.connected ? ((router.model||'华为路由器')+' · 在线 '+num(router.onlineCount)) : (router.configured ? '只读采集暂不可用' : '未配置')]
+    ];
+    var html='<div class="net-chips">'+chips.map(function(c){
+      return '<span class="net-chip">'+esc(c[0])+' <b>'+esc(c[1])+'</b></span>';
+    }).join('')+'</div>';
+
+    html+='<div class="net-grid"><div><h4>网络接口占用 <span class="sub">'+
+      esc(ifaces.length)+' 个接口 · Up '+esc(num(summary.interfaceUp))+
+      ' · 累计收 '+esc(fmtBytes(summary.totalRxBytes))+' / 发 '+esc(fmtBytes(summary.totalTxBytes))+'</span></h4>';
+    html+='<div class="net-scroll"><table><thead><tr><th>接口</th><th>状态</th><th>IP</th><th>MAC</th><th>实时↓</th><th>实时↑</th><th>累计收发</th><th>错包</th></tr></thead><tbody>';
+    if(!ifaces.length){
+      html+='<tr><td colspan="8">未读取到网络接口</td></tr>';
+    }else{
+      html+=ifaces.map(function(it){
+        var ips=(Array.isArray(it.ipv4)&&it.ipv4.length)?it.ipv4.join(', '):((Array.isArray(it.ipv6)&&it.ipv6.length)?it.ipv6[0]:'-');
+        var up=it.status==='Up';
+        var title=(it.description||'')+' · 类型 '+(it.type||'-')+' · MTU '+(it.mtu||0)+' · 协商速率 '+(num(it.speedMbps))+' Mbps';
+        return '<tr title="'+esc(title)+'">'+
+          '<td class="mono">'+esc(it.name||'-')+'</td>'+
+          '<td>'+tag(it.status||'Down',up?'ok':'idle')+'</td>'+
+          '<td class="mono">'+esc(ips)+'</td>'+
+          '<td class="mono">'+esc(it.mac||'-')+'</td>'+
+          '<td class="mono">'+esc(fmtRate(it.rxRateBps))+'</td>'+
+          '<td class="mono">'+esc(fmtRate(it.txRateBps))+'</td>'+
+          '<td class="mono">'+esc(fmtBytes(it.rxBytes))+' / '+esc(fmtBytes(it.txBytes))+'</td>'+
+          '<td class="mono">'+esc(num(it.rxErrors))+' / '+esc(num(it.txErrors))+'</td>'+
+        '</tr>';
+      }).join('');
+    }
+    html+='</tbody></table></div></div>';
+
+    html+='<div><h4>TCP 连接占用（按进程 Top） <span class="sub">总计 '+esc(num(conns.total))+
+      ' · ESTABLISHED '+esc(num(conns.established))+' · LISTEN '+esc(num(conns.listen))+
+      ' · TIME_WAIT '+esc(num(conns.timeWait))+' · 其他 '+esc(num(conns.other))+'</span></h4>';
+    html+='<div class="net-scroll"><table><thead><tr><th>进程</th><th>PID</th><th>连接数</th><th>示例远端</th></tr></thead><tbody>';
+    if(!top.length){
+      html+='<tr><td colspan="4">未读取到 TCP 连接</td></tr>';
+    }else{
+      html+=top.map(function(p){
+        return '<tr><td>'+esc(p.process||'-')+'</td><td class="mono">'+esc(p.pid)+'</td><td>'+esc(p.count)+'</td><td class="mono wrap">'+esc(p.remote||'（监听/本地）')+'</td></tr>';
+      }).join('');
+    }
+    html+='</tbody></table></div></div></div>';
+
+    html+='<div class="net-grid"><div><h4>网关与 DNS</h4><div class="net-kv">'+
+      kvItem('默认网关 IP', gw.ip||'-', true)+
+      kvItem('网关接口', gw['interface']||'-', true)+
+      kvItem('网关 MAC', gw.mac||'未在 ARP 表中发现', true)+
+      kvItem('系统 DNS', dns.length?dns.join('  ·  '):'-', true)+
+      kvItem('路由器型号', router.connected ? (router.model||'-') : (router.configured?'只读采集暂不可用':'未配置'), false)+
+      kvItem('路由器固件', router.connected ? (router.firmware||'-') : '-', true)+
+      kvItem('路由器设备', router.connected ? ('在线 '+num(router.onlineCount)+' · 离线 '+num(router.offlineCount)+' · 共 '+num(router.totalCount)) : '-', false)+
+      kvItem('路由器 WAN', router.connected ? ((router.wanConnectionType||'-')+(router.wanAccessType?' · '+router.wanAccessType:'')) : '-', false)+
+      '</div></div><div><h4>本机信息</h4><div class="net-kv">'+
+      kvItem('主机名', host.hostname||'-', true)+
+      kvItem('操作系统', host.os||'-', false)+
+      kvItem('采集时间', fmtTime(host.collectedAtUtc), true)+
+      kvItem('Loopback', host.loopbackExcluded===false?'已包含':'已排除', false)+
+      '</div></div></div>';
+
+    if(warnings.length){
+      var routerWarn=!router.connected || warnings.some(function(w){ var s=String(w); return s.indexOf('路由器')>=0 || s.indexOf('凭据')>=0 || s.indexOf('凭证')>=0; });
+      html+='<div class="net-warn"><b>采集提示：</b>'+warnings.map(esc).join('；')+
+        (routerWarn?' <button class="btn sm" style="margin-left:6px" onclick="window.go && window.go(\'credentials\')">前往凭证与授权</button>':'')+'</div>';
+    }
+    body.className='';
+    body.innerHTML=html;
+  }
+
+  function estTextWidth(text,fontSize){
+    var w=0;
+    for(var i=0;i<text.length;i++){
+      w += text.charCodeAt(i)>255 ? fontSize : fontSize*0.56;
+    }
+    return w;
+  }
+  function fitText(text,maxWidth,fontSize){
+    text=String(text==null?'':text);
+    if(estTextWidth(text,fontSize)<=maxWidth) return text;
+    var out='';
+    for(var i=0;i<text.length;i++){
+      if(estTextWidth(out+text[i]+'…',fontSize)>maxWidth) break;
+      out+=text[i];
+    }
+    return (out||text.slice(0,1))+'…';
+  }
+
+  function renderTopology(topo,data){
+    var svg=document.querySelector('#page-topology .topo-wrap svg');
+    if(!svg || !topo) return;
+    var nodes=Array.isArray(topo.nodes)?topo.nodes:[];
+    var links=Array.isArray(topo.links)?topo.links:[];
+    state.nodesById={};
+    nodes.forEach(function(n){ if(n&&n.id) state.nodesById[n.id]=n; });
+    state.linkCount=links.length;
+
+    var W=880;
+    var positions={};
+    var internet=nodes.filter(function(n){return n.type==='internet';})[0]||{id:'internet',label:'互联网',type:'internet',ip:''};
+    var gateway=nodes.filter(function(n){return n.type==='gateway';})[0]||{id:'gateway',label:'网关',type:'gateway',ip:''};
+    var host=nodes.filter(function(n){return n.type==='host';})[0]||null;
+    var devices=nodes.filter(function(n){return n.type==='device';});
+
+    positions[internet.id]={x:365,y:22,w:150,h:44,cx:440,node:internet};
+    positions[gateway.id]={x:350,y:118,w:180,h:56,cx:440,node:gateway};
+
+    var bottom=[];
+    if(host){
+      var half=Math.ceil(devices.length/2);
+      bottom=devices.slice(0,half).concat([host]).concat(devices.slice(half));
+    }else{
+      bottom=devices.slice();
+    }
+    var total=bottom.length;
+    if(total>0){
+      var cols=Math.min(total, total>6?5:total);
+      var rows=Math.ceil(total/cols);
+      var gap=cols>1?14:0;
+      var nodeW=cols===1?180:Math.max(66,Math.min(160,(840-gap*(cols-1))/cols));
+      var totalW=cols*nodeW+gap*(cols-1);
+      var startX=(W-totalW)/2;
+      var nodeH=48;
+      var rowGap=16;
+      var baseY=rows===1?392:382;
+      bottom.forEach(function(node,idx){
+        var row=Math.floor(idx/cols), col=idx%cols;
+        var x=startX+col*(nodeW+gap);
+        var y=baseY+row*(nodeH+rowGap);
+        positions[node.id]={x:x,y:y,w:nodeW,h:nodeH,cx:x+nodeW/2,node:node};
+      });
+    }
+
+    var svgParts=[];
+    svgParts.push('<defs><filter id="topo-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12"/></filter></defs>');
+    svgParts.push('<g fill="none" stroke-width="2" stroke-linecap="round">');
+    links.forEach(function(link){
+      var s=positions[link.source], t=positions[link.target];
+      if(!s||!t) return;
+      var path,labelX,labelY,anchor='middle';
+      var sx=s.cx, sy=s.y+s.h, tx=t.cx, ty=t.y;
+      var vertical=Math.abs(sx-tx)<1;
+      if(vertical){
+        path='M'+sx+','+sy+' L'+tx+','+ty;
+        labelX=sx+8; labelY=(sy+ty)/2+3; anchor='start';
+      }else{
+        var dy=ty-sy;
+        var c1y=sy+dy*0.45, c2y=ty-dy*0.45;
+        path='M'+sx+','+sy+' C'+sx+','+c1y+' '+tx+','+c2y+' '+tx+','+ty;
+        labelX=tx; labelY=ty-6;
+      }
+      var color=(s.node&&s.node.type==='internet')?'#0ea5e9':'#07883b';
+      svgParts.push('<path d="'+path+'" stroke="'+color+'" stroke-width="'+(link.label==='WAN'?2.2:1.8)+'"><title>'+esc((link.source||'')+' → '+(link.target||'')+' · '+String(link.label||''))+'</title></path>');
+      if(link.label){
+        svgParts.push('<text x="'+labelX+'" y="'+labelY+'" text-anchor="'+anchor+'" font-size="9" fill="#667085">'+esc(fitText(link.label,190,9))+'</text>');
+      }
+    });
+    svgParts.push('</g>');
+
+    function drawNode(pos){
+      var n=pos.node;
+      var key=deviceKeyOf(n);
+      var ann=annotations.get(key);
+      var routerNode=!!(n.source&&String(n.source).indexOf('router')>=0);
+      var routerName=n.routerName||'';
+      var connText=routerNode?(n.connectionType||((n.layer2Interface&&String(n.layer2Interface).indexOf('LAN')>=0)?'有线':'')):'';
+      var fill='#fff', stroke='#07883b', sw=1.5, titleFill='#172033', subFill='#667085', second='';
+      if(n.type==='internet'){ fill='#fff'; stroke='#0ea5e9'; sw=1.7; titleFill='#0369a1'; second=n.ip||'WAN 出口'; }
+      else if(n.type==='gateway'){
+        fill='#e0f2fe'; stroke='#0369a1'; sw=2; titleFill='#0369a1';
+        second=routerNode ? ((n.ip||'网关')+(routerName?' · 在线':'')) : ((n.ip||'')+(n['interface']?' · '+n['interface']:''));
+      }
+      else if(n.type==='host'){
+        fill='#dcfce7'; stroke='#07883b'; sw=2; titleFill='#07883b';
+        second=routerNode ? ((connText?connText+' · 在线':'在线')+(n.ip?' · '+n.ip:'')) : ((n.ip||'')+(n['interface']?' · '+n['interface']:''));
+      }
+      else {
+        fill='#fff'; stroke='#07883b'; sw=1.4; titleFill='#172033';
+        second=routerNode ? (connText?connText+' · 在线':'在线') : (n.ip||'');
+      }
+      var routerLabel=(n.type==='host'&&routerName)?('本机（'+routerName+'）'):routerName;
+      var displayLabel=(ann&&ann.displayName)?ann.displayName:(routerLabel||n.label||n.id||'');
+      var titleText=fitText(displayLabel, pos.w-14, 10.5);
+      var subText=fitText(second||'', pos.w-12, 9);
+      var tip=displayLabel+(ann&&ann.displayName&&n.label?'（'+n.label+'）':'')+(routerNode&&routerName&&n.type!=='gateway'?' · 路由器识别：'+routerName:'')+(routerNode&&connText?' · 连接方式：'+connText+' · 在线':'')+(routerNode&&typeof n.upRate!=='undefined'?' · 上传 '+fmtRouterRate(n.upRate)+' / 下载 '+fmtRouterRate(n.downRate):'')+(n.ip?' · '+n.ip:'')+(n.mac?' · '+n.mac:'')+(ann&&ann.category?' · 类型：'+ann.category:'')+(ann&&ann.note?' · 备注：'+ann.note:'');
+      var badge='';
+      if(ann&&(ann.category||ann.note)){
+        var badgeText=ann.category?ann.category:'📝';
+        var maxBadgeW=Math.max(24,pos.w-8);
+        badgeText=fitText(badgeText, maxBadgeW-8, 8);
+        var bw=Math.min(maxBadgeW, estTextWidth(badgeText,8)+10);
+        var bx=pos.x+pos.w-bw-3;
+        badge='<rect x="'+bx+'" y="'+(pos.y-7)+'" width="'+bw+'" height="14" rx="7" fill="#e0f2fe" stroke="#0369a1" stroke-width="0.8"/>'+
+          '<text x="'+(bx+bw/2)+'" y="'+(pos.y+3)+'" text-anchor="middle" font-size="8" font-weight="600" fill="#0369a1">'+esc(badgeText)+'</text>';
+      }
+      return '<g class="topo-node" data-node="'+esc(n.id)+'" data-real="1">'+
+        '<title>'+esc(tip)+'</title>'+
+        '<rect x="'+pos.x+'" y="'+pos.y+'" width="'+pos.w+'" height="'+pos.h+'" rx="10" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" filter="url(#topo-shadow)"/>'+
+        '<text x="'+pos.cx+'" y="'+(pos.y+20)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+titleFill+'">'+esc(titleText)+'</text>'+
+        '<text x="'+pos.cx+'" y="'+(pos.y+36)+'" text-anchor="middle" font-size="9" fill="'+subFill+'">'+esc(subText)+'</text>'+
+        badge+
+      '</g>';
+    }
+    svgParts.push('<g fill="#98a2b3" font-size="9.5" font-family="Segoe UI">'+
+      '<text x="10" y="48">互联网层</text>'+
+      '<text x="10" y="150">网关层</text>'+
+      (bottom.length?'<text x="10" y="'+(positions[bottom[0].id].y-12)+'">本机 / 局域网设备层</text>':'')+
+    '</g>');
+    svgParts.push(drawNode(positions[internet.id]));
+    svgParts.push(drawNode(positions[gateway.id]));
+    bottom.forEach(function(n){ if(positions[n.id]) svgParts.push(drawNode(positions[n.id])); });
+    svg.innerHTML=svgParts.join('');
+    svg.setAttribute('viewBox','0 0 880 520');
+
+    var focusNode=null;
+    if(state.selectedNode && state.selectedNode.id){
+      nodes.forEach(function(n){ if(n.id===state.selectedNode.id) focusNode=n; });
+    }
+    if(!focusNode) focusNode=host||gateway||internet;
+    if(focusNode && positions[focusNode.id]){
+      state.selectedNode=focusNode;
+      var target=null;
+      svg.querySelectorAll('.topo-node').forEach(function(g){ if(g.dataset.node===focusNode.id) target=g; });
+      if(target){ target.classList.add('sel'); renderNodeDetail(focusNode,data); }
+    }
+    var status=document.getElementById('topology-discover-status');
+    if(status && data && data.host){
+      var r=data&&data.router;
+      status.textContent='真实拓扑 · 节点 '+nodes.length+' / 连线 '+links.length+(r&&r.connected?(' · 路由器在线 '+num(r.onlineCount)+(r.model?'（'+r.model+'）':'')):'')+' · 采集于 '+fmtTime(data.host.collectedAtUtc);
+    }
+  }
+
+  function renderNodeDetail(node,data){
+    var box=document.getElementById('node-detail');
+    if(!box||!node) return;
+    data=data||state.data||{};
+    var host=data.host||{}, summary=data.summary||{}, gw=data.gateway||{};
+    var typeLabel={internet:'互联网出口',gateway:'网关 / 路由器',host:'本机',device:'局域网设备'}[node.type]||node.type||'-';
+    var extra=node.extra||{};
+    var router=data.router||{};
+    var routerNode=!!(node.source&&String(node.source).indexOf('router')>=0);
+    var rows=[];
+    rows.push(['节点类型',typeLabel,false]);
+    rows.push(['IP 地址',node.ip||'-',true]);
+    rows.push(['MAC 地址',node.mac||'-',true]);
+    var iface=node['interface']||extra['interface']||'';
+    if(iface) rows.push(['网络接口',iface,true]);
+    if(node.type==='internet'){
+      rows.push(['说明',node.detail||'公网出口（WAN）',false]);
+      rows.push(['采集时间',fmtTime(host.collectedAtUtc),true]);
+    }else if(node.type==='gateway'){
+      rows.push(['角色','默认网关（默认路由）',false]);
+      rows.push(['主机名',host.hostname||'-',false]);
+      rows.push(['采集时间',fmtTime(host.collectedAtUtc),true]);
+    }else if(node.type==='host'){
+      rows.push(['主机名',host.hostname||'-',false]);
+      rows.push(['操作系统',host.os||'-',false]);
+      rows.push(['接口状态',num(summary.interfaceUp)+' 个 Up',false]);
+      rows.push(['实时下行',fmtRate(summary.rxRateBps),true]);
+      rows.push(['实时上行',fmtRate(summary.txRateBps),true]);
+      rows.push(['累计接收',fmtBytes(summary.totalRxBytes),true]);
+      rows.push(['累计发送',fmtBytes(summary.totalTxBytes),true]);
+      rows.push(['活跃连接',num(summary.activeConnections)+'（已建立 '+num(summary.established)+'）',true]);
+      rows.push(['监听端口',String(num(summary.listeningPorts)),true]);
+      rows.push(['局域网设备',String(num(summary.neighborCount)),false]);
+      rows.push(['默认网关',gw.ip?gw.ip+(gw['interface']?' · '+gw['interface']:''):'-',true]);
+    }else{
+      rows.push(['来源',routerNode?(routerSourceText(node.source)||'华为路由器'):'ARP 邻居表',false]);
+      rows.push(['说明',node.detail||'ARP 邻居',false]);
+      rows.push(['是否网关',extra.isGateway?'是':'否',false]);
+      rows.push(['采集时间',fmtTime(host.collectedAtUtc),true]);
+    }
+    if(routerNode){
+      if(node.type==='gateway'){
+        rows.push(['路由器型号',router.model||node.routerName||'-',false]);
+        rows.push(['固件版本',router.firmware||node.firmware||'-',true]);
+        if(router.hardwareVersion||node.hardwareVersion) rows.push(['硬件版本',router.hardwareVersion||node.hardwareVersion,true]);
+        if(router.wanConnectionType||node.wanConnectionType) rows.push(['WAN 接入',(router.wanConnectionType||node.wanConnectionType)+(router.wanAccessType?' · '+router.wanAccessType:''),false]);
+        rows.push(['在线状态','在线',false]);
+        rows.push(['路由器设备','在线 '+num(router.onlineCount)+' · 离线 '+num(router.offlineCount)+' · 共 '+num(router.totalCount),false]);
+      }else{
+        rows.push(['路由器名称',node.routerName||'-',false]);
+        rows.push(['在线状态',node.online===false?'离线':'在线',false]);
+        if(node.connectionType) rows.push(['连接方式',node.connectionType+(node.layer2Interface?' · '+node.layer2Interface:''),false]);
+        if(typeof node.rate!=='undefined') rows.push(['链路速率',num(node.rate)+' Mbps',true]);
+        if(typeof node.upRate!=='undefined') rows.push(['实时上传',fmtRouterRate(node.upRate),true]);
+        if(typeof node.downRate!=='undefined') rows.push(['实时下载',fmtRouterRate(node.downRate),true]);
+        if(node.rssi) rows.push(['信号强度',String(node.rssi),true]);
+        if(node.brands||node.vendor) rows.push(['品牌 / 厂商',[node.brands,node.vendor].filter(Boolean).join(' · '),false]);
+        if(node.type==='host') rows.push(['数据来源',routerSourceText(node.source)||'华为路由器',false]);
+      }
+    }
+    var kvHtml=rows.map(function(r){
+      return '<div class="kv"><span class="k">'+esc(r[0])+'</span><span class="v'+(r[2]?' mono':'')+'">'+esc(r[1])+'</span></div>';
+    }).join('');
+    var key=deviceKeyOf(node);
+    var ann=annotations.get(key)||{};
+    var currentCategory=ann.category||'';
+    var catList=ANN_CATEGORIES.slice();
+    if(currentCategory && catList.indexOf(currentCategory)<0) catList.push(currentCategory);
+    var catOptions=['<option value="">未设置</option>'];
+    catList.forEach(function(c){
+      catOptions.push('<option value="'+esc(c)+'"'+(c===currentCategory?' selected':'')+'>'+esc(c)+'</option>');
+    });
+    var annHtml='<div class="ann-editor" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">'+
+      '<h3 style="margin:0 0 10px;font-size:13px">设备标记 <span class="sub mono" style="word-break:break-all">'+esc(key)+'</span></h3>'+
+      '<div class="field"><label for="ann-display-name">设备名称 / 别名</label><input class="ipt" id="ann-display-name" maxlength="64" placeholder="如：办公室打印机" value="'+esc(ann.displayName||'')+'"></div>'+
+      '<div class="field"><label for="ann-category">设备类型</label><select class="sel" id="ann-category">'+catOptions.join('')+'</select></div>'+
+      '<div class="field"><label for="ann-note">备注</label><input class="ipt" id="ann-note" maxlength="500" placeholder="如：2楼东侧" value="'+esc(ann.note||'')+'"></div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+        '<button class="btn primary sm" id="btn-ann-save">保存标记</button>'+
+        '<button class="btn sm" id="btn-ann-clear">清除标记</button>'+
+        '<span id="ann-status" style="font-size:12px;color:var(--ink-soft);word-break:break-all"></span>'+
+      '</div>'+
+    '</div>';
+    box.innerHTML='<h3>节点详情 <span class="sub">'+esc(node.label||node.id)+'</span></h3>'+kvHtml+
+      annHtml+
+      '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
+      '<button class="btn sm" onclick="window.discoverTopology && window.discoverTopology()">重新读取真实拓扑</button>'+
+      '<button class="btn sm" onclick="window.goToNetOverview && window.goToNetOverview()">查看网络总览</button>'+
+      '</div>';
+    if(window.CredentialAuth && typeof window.CredentialAuth.attachNodeSection==='function'){
+      try{ window.CredentialAuth.attachNodeSection(box,node); }catch(err){ if(window.console&&console.warn) console.warn('渲染接入授权失败：'+errorText(err)); }
+    }
+  }
+  async function loadAnnotations(){
+    try{
+      var resp=await fetch(ANN_API,{cache:'no-store'});
+      if(!resp.ok) throw new Error('HTTP '+resp.status+' '+(resp.statusText||''));
+      var data=await resp.json();
+      annotations.clear();
+      var items=(data&&Array.isArray(data.items))?data.items:[];
+      items.forEach(function(it){ if(it&&it.deviceKey) annotations.set(String(it.deviceKey),it); });
+    }catch(err){
+      if(window.console&&console.warn) console.warn('读取设备标记失败：'+errorText(err));
+    }
+  }
+  function setAnnStatus(text,color){
+    var el=document.getElementById('ann-status');
+    if(!el) return;
+    el.textContent=text;
+    el.style.color=color||'var(--ink-soft)';
+  }
+  function refreshTopologyPreservingSelection(node){
+    state.selectedNode=node||state.selectedNode||null;
+    if(state.data) renderTopology(state.data.topology||{nodes:[],links:[]},state.data);
+  }
+  async function saveAnnotation(){
+    var node=state.selectedNode;
+    if(!node) return;
+    var btn=document.getElementById('btn-ann-save');
+    if(btn && btn.disabled) return;
+    var nameEl=document.getElementById('ann-display-name');
+    var catEl=document.getElementById('ann-category');
+    var noteEl=document.getElementById('ann-note');
+    if(!nameEl||!catEl||!noteEl) return;
+    var key=deviceKeyOf(node);
+    var payload={deviceKey:key,displayName:nameEl.value.trim(),category:catEl.value.trim(),note:noteEl.value.trim()};
+    if(btn){ btn.disabled=true; btn.textContent='保存中…'; }
+    setAnnStatus('保存中…','var(--ink-soft)');
+    try{
+      var resp=await fetch(ANN_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      var data=null;
+      try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status+' '+(resp.statusText||'')));
+      if(data&&data.deleted){
+        annotations.delete(key);
+      }else if(data&&data.deviceKey){
+        annotations.set(String(data.deviceKey),data);
+      }else{
+        annotations.set(key,{deviceKey:key,displayName:payload.displayName,category:payload.category,note:payload.note,updatedAtUtc:new Date().toISOString()});
+      }
+      refreshTopologyPreservingSelection(node);
+      setAnnStatus('已保存','var(--ok)');
+      if(window.toast) window.toast('设备标记已保存');
+    }catch(err){
+      setAnnStatus('保存失败：'+errorText(err),'var(--bad)');
+      if(btn){ btn.disabled=false; btn.textContent='保存标记'; }
+    }
+  }
+  async function clearAnnotation(){
+    var node=state.selectedNode;
+    if(!node) return;
+    var btn=document.getElementById('btn-ann-clear');
+    if(btn && btn.disabled) return;
+    var key=deviceKeyOf(node);
+    if(btn) btn.disabled=true;
+    setAnnStatus('清除中…','var(--ink-soft)');
+    try{
+      var resp=await fetch(ANN_API+'/'+encodeURIComponent(key),{method:'DELETE'});
+      var data=null;
+      try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status+' '+(resp.statusText||'')));
+      annotations.delete(key);
+      refreshTopologyPreservingSelection(node);
+      var nameEl=document.getElementById('ann-display-name'); if(nameEl) nameEl.value='';
+      var catEl=document.getElementById('ann-category'); if(catEl) catEl.value='';
+      var noteEl=document.getElementById('ann-note'); if(noteEl) noteEl.value='';
+      setAnnStatus('已清除','var(--ok)');
+      if(window.toast) window.toast('设备标记已清除');
+    }catch(err){
+      setAnnStatus('清除失败：'+errorText(err),'var(--bad)');
+      if(btn) btn.disabled=false;
+    }
+  }
+  document.addEventListener('click',function(e){
+    var saveBtn=e.target.closest&&e.target.closest('#btn-ann-save');
+    if(saveBtn){ e.preventDefault(); saveAnnotation(); return; }
+    var clearBtn=e.target.closest&&e.target.closest('#btn-ann-clear');
+    if(clearBtn){ e.preventDefault(); clearAnnotation(); return; }
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter') return;
+    var id=e.target&&e.target.id;
+    if(id==='ann-display-name'||id==='ann-category'||id==='ann-note'){ e.preventDefault(); saveAnnotation(); }
+  });
+
+  document.addEventListener('click',function(e){
+    var g=e.target.closest&&e.target.closest('#page-topology .topo-node');
+    if(!g) return;
+    var id=g.dataset.node;
+    var node=state.nodesById&&state.nodesById[id];
+    if(!node) return;
+    state.selectedNode=node;
+    document.querySelectorAll('#page-topology .topo-node').forEach(function(x){ x.classList.remove('sel'); });
+    g.classList.add('sel');
+    renderNodeDetail(node,state.data);
+  });
+
+  async function loadNetwork(opts){
+    var silent=!!(opts&&opts.silent);
+    if(state.loading) return state.data;
+    state.loading=true;
+    setButtons(true);
+    setText('network-read-status','读取中…');
+    setText('topology-discover-status','读取中…');
+    try{
+      var annPromise=loadAnnotations();
+      var resp=await fetch(API,{cache:'no-store'});
+      if(!resp.ok) throw new Error('HTTP '+resp.status+' '+(resp.statusText||''));
+      var data=await resp.json();
+      if(!data||typeof data!=='object') throw new Error('响应格式异常');
+      await annPromise;
+      state.data=data;
+      renderOverview(data);
+      renderTopology(data.topology||{nodes:[],links:[]},data);
+      setText('network-read-status','已读取 · '+fmtTime(data.host&&data.host.collectedAtUtc));
+      if(!silent && window.toast) window.toast('已读取本机真实网络状态');
+      return data;
+    }catch(err){
+      var msg=errorText(err);
+      setText('network-read-status','读取失败：'+msg);
+      setText('topology-discover-status','读取失败：'+msg);
+      if(!state.data){
+        var body=document.getElementById('real-network-body');
+        if(body){ body.className='empty'; body.innerHTML='读取真实网络失败：'+esc(msg)+'（请确认本机 Agent 正在运行并稍后重试）'; }
+        var upd=document.getElementById('real-network-updated');
+        if(upd){ upd.className='tag bad'; upd.textContent='读取失败'; }
+      }
+      if(!silent && window.toast) window.toast('读取真实网络失败：'+msg);
+      return null;
+    }finally{
+      state.loading=false;
+      setButtons(false);
+    }
+  }
+
+  window.readRealNetwork=function(){ return loadNetwork(); };
+  window.discoverTopology=function(){ return loadNetwork(); };
+  window.goToNetOverview=function(){ if(window.go) window.go('net-overview'); };
+  window.refreshTopologyNodeDetail=function(){
+    if(state.selectedNode && state.data){
+      try{ renderNodeDetail(state.selectedNode, state.data); }catch(err){ if(window.console&&console.warn) console.warn('刷新节点详情失败：'+errorText(err)); }
+    }
+  };
+  window.NetworkAnnotations={
+    reload:async function(){
+      await loadAnnotations();
+      if(state.data) refreshTopologyPreservingSelection(state.selectedNode);
+    }
+  };
+  window.focusTopologyDevice=function(key){
+    var wanted=String(key||'').trim().toLowerCase();
+    if(!wanted) return;
+    var attempts=10;
+    function attempt(){
+      if(state.data){
+        var nodes=(state.data.topology&&Array.isArray(state.data.topology.nodes))?state.data.topology.nodes:[];
+        var found=null;
+        nodes.forEach(function(n){ if(n && String(deviceKeyOf(n)).toLowerCase()===wanted) found=n; });
+        if(found){
+          state.selectedNode=found;
+          renderTopology(state.data.topology||{nodes:[],links:[]},state.data);
+          var g=document.querySelector('#page-topology .topo-node[data-node="'+(window.CSS&&CSS.escape?CSS.escape(found.id):found.id)+'"]');
+          if(g&&g.scrollIntoView){ try{ g.scrollIntoView({block:'nearest'}); }catch(e){} }
+          return;
+        }
+      }
+      if(attempts-- > 0){ setTimeout(attempt,300); return; }
+      if(window.toast) window.toast('该资产未出现在当前拓扑中（可能为离线设备或仅 ARP 发现）');
+    }
+    attempt();
+  };
+  window.NetworkReal=state;
+
+  /* 进入 / 刷新「网络拓扑」页时自动静默加载真实拓扑（带防重入与短冷却，避免重复请求和闪烁） */
+  var lastAutoLoadAt=0;
+  function autoLoadTopology(){
+    var page=document.getElementById('page-topology');
+    if(!page || !page.classList.contains('active')) return;
+    if(state.loading) return;
+    var now=Date.now();
+    if(now-lastAutoLoadAt<1200) return;
+    lastAutoLoadAt=now;
+    loadNetwork({silent:true});
+  }
+  window.edgeOnTopologyShown=autoLoadTopology;
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){
+      loadAnnotations();
+      autoLoadTopology();
+    });
+  }else{
+    loadAnnotations();
+    autoLoadTopology();
+  }
+})();
+
+</script>
+<script id="network-metrics-page">
+(function(){
+  'use strict';
+  var API='/api/console/network/metrics';
+  var POLL_MS=2000;
+  var MAX_POINTS=30;
+  var state={active:false,timer:null,abort:null,loading:false,auto:true,points:[]};
+
+  function $(id){ return document.getElementById(id); }
+  function setText(id,text){ var el=$(id); if(el) el.textContent=(text===null||text===undefined)?'':String(text); }
+  function isNum(v){ if(v===null||v===undefined||v==='') return false; var n=Number(v); return isFinite(n); }
+  function pad2(n){ return n<10?'0'+n:String(n); }
+  function fmtClock(ms){ var d=new Date(ms); if(isNaN(d.getTime())) return '--'; return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()); }
+  function fmtTime(iso){ if(!iso) return '--'; var d=new Date(iso); if(isNaN(d.getTime())) return String(iso); return fmtClock(d.getTime()); }
+  function fmtInt(v){ if(!isNum(v)) return '--'; return Math.round(Number(v)).toLocaleString('en-US'); }
+  function fmtRateParts(v){
+    if(!isNum(v)) return ['--',''];
+    var n=Number(v); if(n<0) n=0;
+    if(n<1024) return [n<10?n.toFixed(1):String(Math.round(n)),'B/s'];
+    if(n<1048576) return [(n/1024).toFixed(1),'KB/s'];
+    if(n<1073741824) return [(n/1048576).toFixed(2),'MB/s'];
+    return [(n/1073741824).toFixed(2),'GB/s'];
+  }
+  function fmtRate(v){ var p=fmtRateParts(v); return p[0]+(p[1]?' '+p[1]:''); }
+  function fmtBytes(v){
+    if(!isNum(v)) return '--';
+    var n=Number(v);
+    if(n<1024) return Math.round(n)+' B';
+    if(n<1048576) return (n/1024).toFixed(1)+' KB';
+    if(n<1073741824) return (n/1048576).toFixed(2)+' MB';
+    return (n/1073741824).toFixed(2)+' GB';
+  }
+  function fmtMs(v,digits){
+    if(!isNum(v)) return '--';
+    var n=Number(v);
+    var d=(digits===undefined)?(n>=100?0:1):digits;
+    return n.toFixed(d);
+  }
+  function fmtPct(v){ if(!isNum(v)) return '--'; return Number(v).toFixed(2)+'%'; }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined&&text!==null) e.textContent=String(text); return e; }
+  function tagEl(text,kind){ return el('span','tag '+(kind||'idle'),text); }
+  function clear(el){ if(el){ while(el.firstChild) el.removeChild(el.firstChild); } }
+  function kvItem(label,value){
+    var d=el('div','item');
+    d.appendChild(el('span','',label));
+    d.appendChild(el('b','',(value===null||value===undefined||value==='')?'--':String(value)));
+    return d;
+  }
+  function setTag(id,text,kind){ var e=$(id); if(!e) return; e.textContent=text; e.className='tag '+(kind||'idle'); }
+  function setKpiState(id,kind){ var c=$(id); if(!c) return; c.classList.remove('ok','warn','bad'); if(kind) c.classList.add(kind); }
+
+  function setStatusOk(data){
+    var warnings=Array.isArray(data.warnings)?data.warnings:[];
+    var dot=$('nm-status-dot'); if(dot) dot.className='nm-dot'+(warnings.length?' warn':'');
+    setText('nm-status-text','实时采集中 · 接口耗时 '+fmtInt(data.durationMs)+' ms');
+  }
+  function setStatusError(msg){
+    var dot=$('nm-status-dot'); if(dot) dot.className='nm-dot bad';
+    setText('nm-status-text','刷新失败：'+msg);
+  }
+
+  function render(d){
+    if(!d||typeof d!=='object') return;
+    var ai=d.activeInterface||null;
+    var traffic=d.traffic||{};
+    var gw=d.gateway||{};
+    var net=d.internet||{};
+    var conns=d.connections||{};
+    var router=d.router||{};
+    var wifi=d.wifi||null;
+    var warnings=Array.isArray(d.warnings)?d.warnings:[];
+
+    setText('nm-updated','最后更新 '+fmtTime(d.collectedAtUtc));
+    var warnBox=$('nm-warnings');
+    if(warnBox){
+      clear(warnBox);
+      if(warnings.length){
+        warnBox.style.display='block';
+        var ul=el('ul');
+        warnings.forEach(function(w){ ul.appendChild(el('li','',w)); });
+        warnBox.appendChild(ul);
+      }else{
+        warnBox.style.display='none';
+      }
+    }
+
+    // 顶部 KPI：实时速率
+    var rx=fmtRateParts(traffic.rxBytesPerSec);
+    setText('nm-rx-val',rx[0]); setText('nm-rx-unit',rx[1]);
+    var tx=fmtRateParts(traffic.txBytesPerSec);
+    setText('nm-tx-val',tx[0]); setText('nm-tx-unit',tx[1]);
+    var intervalText=(traffic.sampleIntervalMs!==null&&traffic.sampleIntervalMs!==undefined&&isNum(traffic.sampleIntervalMs))
+      ? ('采样间隔 '+(Number(traffic.sampleIntervalMs)/1000).toFixed(1)+'s')
+      : '等待下一次采样';
+    setTag('nm-rx-sub',(ai?('接口 '+(ai.name||'--')+' · '):'')+intervalText,'info');
+    setTag('nm-tx-sub',(ai?('接口 '+(ai.name||'--')+' · '):'')+intervalText,'info');
+
+    // 网关延迟
+    setText('nm-gw-val',gw.reachable===false?'--':fmtMs(gw.avgMs,1));
+    setTag('nm-gw-sub',(gw.target?gw.target+' · ':'')+(gw.reachable?'可达':'不可达')+(isNum(gw.jitterMs)?' · 抖动 '+fmtMs(gw.jitterMs,2)+'ms':''),gw.reachable?'ok':'bad');
+    setKpiState('nm-kpi-gw',gw.reachable?'ok':'bad');
+    // 外网延迟
+    setText('nm-net-val',net.reachable===false?'--':fmtMs(net.avgMs,1));
+    setTag('nm-net-sub',(net.target?net.target+' · ':'')+(net.reachable?'可达':'不可达')+(isNum(net.jitterMs)?' · 抖动 '+fmtMs(net.jitterMs,2)+'ms':''),net.reachable?'ok':'bad');
+    setKpiState('nm-kpi-net',net.reachable?'ok':'bad');
+
+    // 丢包率 / 抖动
+    var lossVal=isNum(net.lossPercent)?Number(net.lossPercent):(isNum(gw.lossPercent)?Number(gw.lossPercent):null);
+    setText('nm-loss-val',lossVal===null?'--':lossVal.toFixed(1));
+    setTag('nm-loss-sub','网关丢包 '+(isNum(gw.lossPercent)?Number(gw.lossPercent).toFixed(1)+'%':'--')+' · 外网抖动 '+(isNum(net.jitterMs)?fmtMs(net.jitterMs,2)+'ms':'--'),lossVal===null?'idle':(lossVal>0?'warn':'ok'));
+    setKpiState('nm-kpi-loss',lossVal===null?'':(lossVal>0?'warn':'ok'));
+
+    // 活跃连接
+    var activeConn=isNum(conns.active)?conns.active:(isNum(conns.activeConnections)?conns.activeConnections:null);
+    setText('nm-conn-val',fmtInt(activeConn));
+    setTag('nm-conn-sub','已建立 '+fmtInt(conns.established)+' · 监听 '+fmtInt(conns.listen),'info');
+
+    // 链路速率
+    setText('nm-link-val',ai&&isNum(ai.linkSpeedMbps)?Number(ai.linkSpeedMbps).toFixed(1):'--');
+    setText('nm-link-unit','Mbps');
+    setTag('nm-link-sub',ai?('接口 '+(ai.name||'--')+' · 利用率 '+fmtPct(traffic.utilizationPercent)):'无活动接口','idle');
+
+    // Wi-Fi 信号
+    if(wifi&&isNum(wifi.rssiDbm)){
+      var rssi=Number(wifi.rssiDbm);
+      setText('nm-wifi-val',String(Math.round(rssi)));
+      setText('nm-wifi-unit','dBm');
+      setTag('nm-wifi-sub',(wifi.ssid||'--')+' · 信道 '+(wifi.channel||'--'),rssi>=-67?'ok':(rssi>=-75?'warn':'bad'));
+      setKpiState('nm-kpi-wifi',rssi>=-67?'ok':(rssi>=-75?'warn':'bad'));
+    }else{
+      setText('nm-wifi-val','--');
+      setText('nm-wifi-unit','dBm');
+      setTag('nm-wifi-sub',wifi?'Wi‑Fi 信息不完整':'Wi‑Fi 信息不可用','idle');
+      setKpiState('nm-kpi-wifi','');
+    }
+
+    // 活动接口详情
+    var activeKv=$('nm-active-kv');
+    if(activeKv){
+      clear(activeKv);
+      if(!ai){
+        activeKv.appendChild(el('div','nm-empty','未发现活动网络接口'));
+        setText('nm-active-name','--');
+        clear($('nm-active-badge'));
+      }else{
+        setText('nm-active-name',ai.name||'--');
+        var badge=$('nm-active-badge');
+        if(badge){ clear(badge); badge.appendChild(tagEl(ai.status==='up'?'UP':'DOWN',ai.status==='up'?'ok':'bad')); }
+        var items=[
+          ['接口名称',ai.name||'--'],
+          ['接口类型',ai.type||'--'],
+          ['状态',ai.status==='up'?'up':'down'],
+          ['IPv4 地址',ai.ipv4||'--'],
+          ['子网掩码 / 前缀',(ai.subnetMask||'--')+(isNum(ai.prefixLength)?' / '+ai.prefixLength:'')],
+          ['MAC 地址',ai.mac||'--'],
+          ['MTU',isNum(ai.mtu)?String(ai.mtu):'--'],
+          ['链路速率',isNum(ai.linkSpeedMbps)?Number(ai.linkSpeedMbps).toFixed(1)+' Mbps':'--'],
+          ['实时下行',fmtRate(ai.rxBytesPerSec)],
+          ['实时上行',fmtRate(ai.txBytesPerSec)],
+          ['累计接收',fmtBytes(ai.rxBytes)],
+          ['累计发送',fmtBytes(ai.txBytes)],
+          ['收 / 发包',fmtInt(ai.rxPackets)+' / '+fmtInt(ai.txPackets)],
+          ['错包 收 / 发',fmtInt(ai.rxErrors)+' / '+fmtInt(ai.txErrors)],
+          ['丢包 收 / 发',fmtInt(ai.rxDrops)+' / '+fmtInt(ai.txDrops)],
+          ['链路利用率',fmtPct(ai.utilizationPercent)]
+        ];
+        items.forEach(function(it){ activeKv.appendChild(kvItem(it[0],it[1])); });
+      }
+    }
+
+    // 延迟与丢包探测表
+    var probeBody=$('nm-probe-body');
+    if(probeBody){
+      clear(probeBody);
+      var probes=[['网关',gw,gw.target||'--'],['外网',net,net.target||'--']];
+      probes.forEach(function(pair){
+        var label=pair[0], p=pair[1]||{}, target=pair[2]||'--';
+        var row=el('tr');
+        row.appendChild(el('td','mono',target));
+        var reachCell=el('td'); reachCell.appendChild(tagEl(p.reachable?'可达':'不可达',p.reachable?'ok':'bad')); reachCell.appendChild(el('span','nm-muted',' '+fmtInt(p.received)+'/'+fmtInt(p.transmitted))); row.appendChild(reachCell);
+        row.appendChild(el('td','',fmtMs(p.minMs,2)));
+        row.appendChild(el('td','',fmtMs(p.avgMs,2)));
+        row.appendChild(el('td','',fmtMs(p.maxMs,2)));
+        row.appendChild(el('td','',fmtMs(p.jitterMs,2)));
+        row.appendChild(el('td','',isNum(p.lossPercent)?Number(p.lossPercent).toFixed(1)+'%':'--'));
+        probeBody.appendChild(row);
+      });
+    }
+    setText('nm-probe-note','网关与外网各发送 3 个 ICMP 包，超时 1.3 秒；抖动 = 相邻 RTT 差的平均值');
+
+    // 接口表
+    var ifaceBody=$('nm-iface-body');
+    var list=Array.isArray(d.interfaces)?d.interfaces.slice():[];
+    list.sort(function(a,b){
+      if(!!a.isActive!==!!b.isActive) return a.isActive?-1:1;
+      if(a.status!==b.status) return a.status==='up'?-1:1;
+      return String(a.name||'').localeCompare(String(b.name||''));
+    });
+    setText('nm-iface-sub',list.length+' 个非回环接口 · 活动 '+((ai&&ai.name)||'--'));
+    if(ifaceBody){
+      clear(ifaceBody);
+      if(!list.length){
+        var emptyRow=el('tr'); var emptyTd=el('td','','未读取到网络接口'); emptyTd.colSpan=13; emptyRow.appendChild(emptyTd); ifaceBody.appendChild(emptyRow);
+      }else{
+        list.forEach(function(it){
+          var row=el('tr');
+          if(it.isActive) row.className='nm-active-row';
+          row.appendChild(el('td','mono',it.name||'--'));
+          row.appendChild(el('td','',it.type||'--'));
+          var statusCell=el('td');
+          statusCell.appendChild(tagEl(it.status==='up'?'up':'down',it.status==='up'?'ok':'idle'));
+          if(it.isActive){ statusCell.appendChild(document.createTextNode(' ')); statusCell.appendChild(tagEl('活动','info')); }
+          row.appendChild(statusCell);
+          row.appendChild(el('td','mono',(it.ipv4||'--')+(isNum(it.prefixLength)&&it.prefixLength?' / '+it.prefixLength:'')));
+          row.appendChild(el('td','mono',it.mac||'--'));
+          row.appendChild(el('td','',isNum(it.mtu)?String(it.mtu):'--'));
+          row.appendChild(el('td','',isNum(it.linkSpeedMbps)?Number(it.linkSpeedMbps).toFixed(1)+' Mbps':'--'));
+          row.appendChild(el('td','',fmtRate(it.rxBytesPerSec)+' / '+fmtRate(it.txBytesPerSec)));
+          row.appendChild(el('td','',fmtBytes(it.rxBytes)+' / '+fmtBytes(it.txBytes)));
+          row.appendChild(el('td','',fmtInt(it.rxPackets)+' / '+fmtInt(it.txPackets)));
+          row.appendChild(el('td','',fmtInt(it.rxErrors)+' / '+fmtInt(it.txErrors)));
+          row.appendChild(el('td','',fmtInt(it.rxDrops)+' / '+fmtInt(it.txDrops)));
+          row.appendChild(el('td','',isNum(it.utilizationPercent)?Number(it.utilizationPercent).toFixed(2)+'%':'--'));
+          ifaceBody.appendChild(row);
+        });
+      }
+    }
+
+    // 连接概况
+    var connGrid=$('nm-conn-grid');
+    if(connGrid){
+      clear(connGrid);
+      [
+        ['已建立 ESTABLISHED',fmtInt(conns.established)],
+        ['监听 LISTEN',fmtInt(conns.listen)],
+        ['TIME_WAIT',fmtInt(conns.timeWait)],
+        ['其他状态',fmtInt(conns.other)],
+        ['连接总数',fmtInt(conns.total)],
+        ['活跃连接',fmtInt(activeConn)]
+      ].forEach(function(it){
+        var box=el('div','item'); box.appendChild(el('span','',it[0])); box.appendChild(el('b','',it[1])); connGrid.appendChild(box);
+      });
+    }
+    var topBody=$('nm-top-body');
+    if(topBody){
+      clear(topBody);
+      var tops=Array.isArray(conns.topProcesses)?conns.topProcesses:[];
+      if(!tops.length){
+        var tr0=el('tr'); var td0=el('td','','暂无进程数据'); td0.colSpan=3; tr0.appendChild(td0); topBody.appendChild(tr0);
+      }else{
+        tops.forEach(function(p){
+          var row=el('tr');
+          row.appendChild(el('td','',p.process||'--'));
+          row.appendChild(el('td','mono',isNum(p.pid)?String(p.pid):'--'));
+          row.appendChild(el('td','',fmtInt(p.count)));
+          topBody.appendChild(row);
+        });
+      }
+    }
+
+    // Wi-Fi
+    var wifiKv=$('nm-wifi-kv');
+    if(wifiKv){
+      clear(wifiKv);
+      if(wifi){
+        [
+          ['SSID',wifi.ssid||'--'],
+          ['RSSI',isNum(wifi.rssiDbm)?Math.round(Number(wifi.rssiDbm))+' dBm':'--'],
+          ['噪声',isNum(wifi.noiseDbm)?Math.round(Number(wifi.noiseDbm))+' dBm':'--'],
+          ['信噪比 SNR',isNum(wifi.snrDb)?Number(wifi.snrDb)+' dB':'--'],
+          ['信道',(wifi.channel||'--')+(isNum(wifi.channelWidthMhz)?' · '+wifi.channelWidthMhz+' MHz':'')],
+          ['频段',wifi.band||'--'],
+          ['PHY 模式',wifi.phyMode||'--'],
+          ['协商速率',isNum(wifi.txRateMbps)?Number(wifi.txRateMbps)+' Mbps':'--'],
+          ['网卡',wifi.interfaceName||'--'],
+          ['采集时间',wifi.source?('system_profiler · '+fmtTime(wifi.collectedAtUtc)):fmtTime(wifi.collectedAtUtc)]
+        ].forEach(function(it){ wifiKv.appendChild(kvItem(it[0],it[1])); });
+      }else{
+        wifiKv.appendChild(el('div','nm-empty',d.wifiReason||'Wi‑Fi 信息不可用（可能未关联或无系统权限）'));
+      }
+    }
+
+    // 路由器
+    var routerKv=$('nm-router-kv');
+    if(routerKv){
+      clear(routerKv);
+      var routerState=router.pending?'采集中…':(router.connected?'已连接（只读）':(router.configured?'暂不可用':'未配置'));
+      [
+        ['连接状态',routerState],
+        ['型号',router.model||router.friendlyName||'--'],
+        ['WAN 接入',(router.wanConnectionType||'--')+(router.wanAccessType?' / '+router.wanAccessType:'')],
+        ['在线设备',router.connected?fmtInt(router.onlineCount)+' 台':'--'],
+        ['离线设备',router.connected?fmtInt(router.offlineCount)+' 台':'--'],
+        ['设备总数',router.connected?fmtInt(router.totalCount)+' 台':'--'],
+        ['采集时间',router.collectedAtUtc?fmtTime(router.collectedAtUtc):'--'],
+        ['提示',router.connected?'华为路由器只读采集':(router.warning||(router.pending?'后台刷新中…':'--'))]
+      ].forEach(function(it){ routerKv.appendChild(kvItem(it[0],it[1])); });
+    }
+  }
+
+  function pushPoint(d){
+    var traffic=d.traffic||{};
+    var gw=d.gateway||{};
+    var net=d.internet||{};
+    var t=new Date(d.collectedAtUtc||Date.now()).getTime();
+    if(isNaN(t)) t=Date.now();
+    state.points.push({
+      t:t,
+      rx:isNum(traffic.rxBytesPerSec)?Number(traffic.rxBytesPerSec):0,
+      tx:isNum(traffic.txBytesPerSec)?Number(traffic.txBytesPerSec):0,
+      gw:isNum(gw.avgMs)?Number(gw.avgMs):null,
+      net:isNum(net.avgMs)?Number(net.avgMs):null
+    });
+    if(state.points.length>MAX_POINTS) state.points.shift();
+    setText('nm-sample-count',state.points.length+' 点');
+    drawCharts();
+  }
+
+  function niceCeil(v){
+    if(!(v>0)) return 1;
+    var exp=Math.floor(Math.log(v)/Math.LN10);
+    var base=Math.pow(10,exp);
+    var f=v/base;
+    var nice=f<=1?1:(f<=2?2:(f<=2.5?2.5:(f<=5?5:10)));
+    return nice*base;
+  }
+
+  function prepareCanvas(canvasId){
+    var canvas=$(canvasId);
+    if(!canvas||!canvas.getContext) return null;
+    var rect=canvas.getBoundingClientRect();
+    var w=Math.max(240,Math.round(rect.width||600));
+    var h=Math.max(140,Math.round(rect.height||180));
+    var dpr=window.devicePixelRatio||1;
+    var pw=Math.round(w*dpr), ph=Math.round(h*dpr);
+    if(canvas.width!==pw) canvas.width=pw;
+    if(canvas.height!==ph) canvas.height=ph;
+    var ctx=canvas.getContext('2d');
+    if(!ctx) return null;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx:ctx,w:w,h:h};
+  }
+
+  function drawLineChart(canvasId,series,rangeId,formatter){
+    var c=prepareCanvas(canvasId);
+    if(!c) return;
+    var ctx=c.ctx,w=c.w,h=c.h;
+    ctx.clearRect(0,0,w,h);
+    var pad={l:58,r:14,t:12,b:24};
+    var plotW=Math.max(10,w-pad.l-pad.r);
+    var plotH=Math.max(10,h-pad.t-pad.b);
+    var pts=state.points;
+    var maxVal=0;
+    series.forEach(function(s){
+      pts.forEach(function(pt){
+        var v=s.get(pt);
+        if(v!==null&&v!==undefined&&isFinite(v)&&v>maxVal) maxVal=v;
+      });
+    });
+    var scaleMax=maxVal<=0?1:niceCeil(maxVal);
+    ctx.font='10px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.lineWidth=1;
+    for(var i=0;i<=4;i++){
+      var y=pad.t+plotH*i/4;
+      ctx.strokeStyle='#e4e7ec';
+      ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+plotW,y); ctx.stroke();
+      ctx.fillStyle='#667085';
+      ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText(formatter(scaleMax*(1-i/4)),pad.l-6,y);
+    }
+    if(pts.length){
+      ctx.fillStyle='#667085';
+      ctx.textBaseline='top';
+      ctx.textAlign='left';
+      ctx.fillText(fmtClock(pts[0].t),pad.l,pad.t+plotH+5);
+      if(pts.length>1){
+        ctx.textAlign='right';
+        ctx.fillText(fmtClock(pts[pts.length-1].t),pad.l+plotW,pad.t+plotH+5);
+      }
+    }else{
+      ctx.fillStyle='#667085';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('等待采样数据…',pad.l+plotW/2,pad.t+plotH/2);
+      setText(rangeId,'峰值 --');
+      return;
+    }
+    var denom=Math.max(1,MAX_POINTS-1);
+    series.forEach(function(s){
+      ctx.strokeStyle=s.color;
+      ctx.lineWidth=2;
+      ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.beginPath();
+      var started=false;
+      pts.forEach(function(pt,i){
+        var v=s.get(pt);
+        if(v===null||v===undefined||!isFinite(v)){ started=false; return; }
+        var x=pad.l+plotW*(i/denom);
+        var y=pad.t+plotH-(Math.max(0,v)/scaleMax)*plotH;
+        if(!started){ ctx.moveTo(x,y); started=true; } else { ctx.lineTo(x,y); }
+      });
+      ctx.stroke();
+      ctx.fillStyle=s.color;
+      pts.forEach(function(pt,i){
+        var v=s.get(pt);
+        if(v===null||v===undefined||!isFinite(v)) return;
+        var x=pad.l+plotW*(i/denom);
+        var y=pad.t+plotH-(Math.max(0,v)/scaleMax)*plotH;
+        ctx.beginPath(); ctx.arc(x,y,2.2,0,Math.PI*2); ctx.fill();
+      });
+    });
+    setText(rangeId,'峰值 '+formatter(maxVal));
+  }
+
+  function drawCharts(){
+    if(!$('page-metrics')) return;
+    drawLineChart('nm-chart-rate',[
+      {color:'#0ea5e9',get:function(p){return p.rx;}},
+      {color:'#07883b',get:function(p){return p.tx;}}
+    ],'nm-rate-range',function(v){
+      if(v<=0) return '0';
+      var p=fmtRateParts(v);
+      return p[0]+(p[1]?p[1].replace('/s',''):'');
+    });
+    drawLineChart('nm-chart-latency',[
+      {color:'#0ea5e9',get:function(p){return p.gw;}},
+      {color:'#b54708',get:function(p){return p.net;}}
+    ],'nm-lat-range',function(v){
+      if(v<=0) return '0ms';
+      return (v>=100?Math.round(v):Number(v).toFixed(1))+'ms';
+    });
+  }
+
+  function scheduleNext(){
+    if(state.timer){ clearTimeout(state.timer); state.timer=null; }
+    if(!state.active||!state.auto) return;
+    state.timer=setTimeout(function(){
+      state.timer=null;
+      if(state.active&&state.auto) loadMetrics(false);
+    },POLL_MS);
+  }
+
+  function loadMetrics(manual){
+    if(!state.active) return;
+    if(state.loading) return;
+    state.loading=true;
+    var btn=$('nm-refresh'); if(btn) btn.disabled=true;
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    state.abort=ctrl;
+    setStatusLoading();
+    fetch(API,{cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+      .then(function(resp){
+        if(!resp.ok) throw new Error('HTTP '+resp.status+' '+(resp.statusText||''));
+        return resp.json();
+      })
+      .then(function(data){
+        if(!state.active) return;
+        setStatusOk(data);
+        render(data);
+        pushPoint(data);
+      })
+      .catch(function(err){
+        if(err&&err.name==='AbortError') return;
+        if(!state.active) return;
+        var msg=(err&&err.message)?err.message:String(err||'未知错误');
+        setStatusError(msg);
+        if(window.console&&console.warn) console.warn('网络指标刷新失败：'+msg);
+      })
+      .finally(function(){
+        state.loading=false;
+        if(state.abort===ctrl) state.abort=null;
+        if(btn) btn.disabled=false;
+        scheduleNext();
+      });
+  }
+
+  function setStatusLoading(){
+    var dot=$('nm-status-dot'); if(dot) dot.className='nm-dot';
+    var st=$('nm-status-text');
+    if(st&&st.textContent==='等待采集…') st.textContent='正在读取真实网络指标…';
+  }
+
+  function stopPolling(){
+    state.active=false;
+    if(state.timer){ clearTimeout(state.timer); state.timer=null; }
+    if(state.abort){ try{ state.abort.abort(); }catch(e){} state.abort=null; }
+    state.loading=false;
+  }
+
+  function startPolling(){
+    var page=$('page-metrics');
+    if(!page||!page.classList.contains('active')) return;
+    if(state.active) return;
+    state.active=true;
+    state.points=[];
+    setText('nm-sample-count','0 点');
+    setText('nm-status-text','正在读取真实网络指标…');
+    var dot=$('nm-status-dot'); if(dot) dot.className='nm-dot';
+    drawCharts();
+    loadMetrics(false);
+  }
+
+  window.edgeOnMetricsShown=function(){ startPolling(); };
+  window.edgeOnMetricsHidden=function(){ stopPolling(); };
+
+  function init(){
+    var auto=$('nm-auto');
+    if(auto){
+      auto.checked=true;
+      state.auto=true;
+      auto.addEventListener('change',function(){
+        state.auto=!!auto.checked;
+        if(state.auto){
+          if(state.active){ if(state.timer){ clearTimeout(state.timer); state.timer=null; } loadMetrics(false); }
+        }else if(state.timer){
+          clearTimeout(state.timer); state.timer=null;
+        }
+      });
+    }
+    var btn=$('nm-refresh');
+    if(btn){
+      btn.addEventListener('click',function(e){
+        e.preventDefault();
+        if(!state.active){ startPolling(); return; }
+        if(state.timer){ clearTimeout(state.timer); state.timer=null; }
+        loadMetrics(true);
+      });
+    }
+    window.addEventListener('resize',function(){ if(state.active) drawCharts(); });
+    var page=$('page-metrics');
+    if(page&&page.classList.contains('active')) startPolling();
+    drawCharts();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();
+</script>
+<script id="asset-inventory-page">
+(function(){
+  'use strict';
+  var API='/api/console/assets';
+  var ANN_API='/api/console/network/annotations';
+  var CATEGORIES=['路由器/网关','交换机/AP','服务器','笔记本/台式机','手机/平板','打印机','摄像头','NAS/存储','物联网设备','其他'];
+  var AUTH_META={
+    authorized:{t:'已授权',k:'ok'},
+    failed:{t:'验证失败',k:'bad'},
+    unverified:{t:'未验证',k:'idle'},
+    disabled:{t:'已停用',k:'idle'},
+    missing:{t:'凭证已删除',k:'bad'},
+    reachable:{t:'端口可达',k:'ok'}
+  };
+  var state={active:false,loading:false,loaded:false,data:null,items:[],error:'',tab:'all',search:'',conn:'',cat:'',sortKey:'online',sortDir:'desc',page:1,pageSize:20,abort:null,reqId:0,byKey:{}};
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined&&text!==null) e.textContent=String(text); return e; }
+  function clear(e){ if(e){ while(e.firstChild) e.removeChild(e.firstChild); } }
+  function setText(id,text){ var e=$(id); if(e) e.textContent=(text===null||text===undefined)?'':String(text); }
+  function num(v){ var n=Number(v); return isFinite(n)?n:0; }
+  function pad2(n){ return n<10?'0'+n:String(n); }
+  function fmtTime(iso){ if(!iso) return '-'; var d=new Date(iso); if(isNaN(d.getTime())) return String(iso); try{ return d.toLocaleString('zh-CN',{hour12:false}); }catch(e){ return d.toISOString(); } }
+  function errorText(err){ return (err&&err.message)?err.message:String(err||'未知错误'); }
+  function makeTag(text,kind){ return el('span','tag '+(kind||'idle'),text); }
+  function fmtKbps(kbps){ var k=num(kbps)*8; if(k<=0) return ''; if(k>=1024) return (k/1024).toFixed(1)+' Mbps'; return Math.round(k)+' Kbps'; }
+  function ipValue(ip){
+    if(!ip) return Number.MAX_SAFE_INTEGER;
+    var p=String(ip).split('.');
+    if(p.length!==4) return Number.MAX_SAFE_INTEGER;
+    var v=0;
+    for(var i=0;i<4;i++){ var n=parseInt(p[i],10); if(!isFinite(n)||n<0||n>255) return Number.MAX_SAFE_INTEGER; v=v*256+n; }
+    return v;
+  }
+  function isAnnotated(it){ return !!(it&&(it.annotated||it.category||it.note||(it.displayName&&it.displayName.length>0))); }
+  function hasAuth(it){ return !!(it&&it.authorization&&it.authorization.bound); }
+  function connKey(it){
+    if(!it) return 'unknown';
+    if(it.connectionType==='wired') return 'wired';
+    if(it.connectionType==='wifi'&&it.band==='2.4G') return 'wifi24';
+    if(it.connectionType==='wifi'&&it.band==='5G') return 'wifi5';
+    return 'unknown';
+  }
+  function connText(it){
+    if(!it) return '未知';
+    if(it.connectionType==='wired') return it.isGateway?'有线（网关）':'有线';
+    if(it.connectionType==='wifi'){
+      if(it.band==='2.4G') return 'Wi-Fi 2.4G';
+      if(it.band==='5G') return 'Wi-Fi 5G';
+      return 'Wi-Fi';
+    }
+    return '未知';
+  }
+  function onlineText(v){ if(v===true) return '在线'; if(v===false) return '离线'; return '未知'; }
+  function authStatusText(a){
+    if(!a||!a.bound) return '未授权';
+    var m=AUTH_META[a.status];
+    return (m?m.t:(a.status||'已绑定'))+(a.credentialName?'（'+a.credentialName+'）':'');
+  }
+  function sourceText(sources){ return (sources&&sources.length)?sources.join(' + '):'-'; }
+  function baseFiltered(){
+    var q=String(state.search||'').trim().toLowerCase();
+    return state.items.filter(function(it){
+      if(!it) return false;
+      if(state.conn && connKey(it)!==state.conn) return false;
+      if(state.cat){
+        if(state.cat==='__none__'){ if(it.category) return false; }
+        else if(String(it.category||'')!==state.cat) return false;
+      }
+      if(q){
+        var hay=[it.name,it.rawName,it.ip,it.mac,it.routerName,it.category,it.note,it.assetKey].join(' ').toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    });
+  }
+  function matchTab(it,tab){
+    if(tab==='online') return it.online===true;
+    if(tab==='offline') return it.online===false;
+    if(tab==='annotated') return isAnnotated(it);
+    if(tab==='unbound') return !hasAuth(it);
+    return true;
+  }
+  function currentFiltered(){
+    var tab=state.tab;
+    return baseFiltered().filter(function(it){ return matchTab(it,tab); });
+  }
+  function onlineRank(v){ return v===true?2:(v===null||v===undefined?1:0); }
+  function connRank(it){ var k=connKey(it); return k==='wired'?0:(k==='wifi24'?1:(k==='wifi5'?2:3)); }
+  function sortItems(list){
+    var key=state.sortKey;
+    var dir=state.sortDir==='asc'?1:-1;
+    var arr=list.slice();
+    arr.sort(function(a,b){
+      var r=0;
+      if(key==='name') r=String(a.name||'').localeCompare(String(b.name||''),'zh-CN',{sensitivity:'base'});
+      else if(key==='ip') r=ipValue(a.ip)-ipValue(b.ip);
+      else if(key==='online') r=onlineRank(a.online)-onlineRank(b.online);
+      else if(key==='connection') r=connRank(a)-connRank(b);
+      if(r!==0) return r*dir;
+      var t=ipValue(a.ip)-ipValue(b.ip);
+      if(t!==0) return t;
+      return String(a.assetKey||'').localeCompare(String(b.assetKey||''));
+    });
+    return arr;
+  }
+  function sortedFiltered(){ return sortItems(currentFiltered()); }
+
+  function setStatusLoading(){
+    var dot=$('asset-status-dot'); if(dot) dot.className='asset-dot';
+    setText('asset-status-text', state.loaded?'正在刷新资产台账…':'正在读取资产台账…');
+    var upd=$('asset-updated');
+    if(upd&&!state.loaded){ upd.className='tag idle'; upd.textContent='读取中…'; }
+  }
+  function setStatusOk(data){
+    var warnings=Array.isArray(data.warnings)?data.warnings:[];
+    var dot=$('asset-status-dot'); if(dot) dot.className='asset-dot'+(warnings.length?' warn':'');
+    setText('asset-status-text','已加载 · 数据生成 '+fmtTime(data.generatedAtUtc)+' · 接口耗时 '+num(data.durationMs)+' ms');
+    var upd=$('asset-updated'); if(upd){ upd.className='tag ok'; upd.textContent='已更新 '+fmtTime(data.generatedAtUtc); }
+    var meta=$('asset-source-meta');
+    if(meta){
+      var srcs=Array.isArray(data.sources)?data.sources:[];
+      meta.textContent=srcs.map(function(s){
+        var ok=(s.status==='connected'||s.status==='ok');
+        return (s.label||s.key)+' '+(ok?'✓':'!')+' '+num(s.count);
+      }).join(' · ');
+    }
+    var tags=$('asset-source-tags');
+    if(tags){
+      var srcs2=Array.isArray(data.sources)?data.sources:[];
+      tags.textContent='来源：'+srcs2.map(function(s){ return (s.label||s.key)+' '+num(s.count); }).join(' · ');
+    }
+    var warnBox=$('asset-warnings');
+    if(warnBox){
+      clear(warnBox);
+      if(warnings.length){
+        warnBox.style.display='block';
+        warnBox.appendChild(el('b','','采集提示：'));
+        var ul=el('ul');
+        warnings.forEach(function(w){ ul.appendChild(el('li','',w)); });
+        warnBox.appendChild(ul);
+      }else{
+        warnBox.style.display='none';
+      }
+    }
+  }
+  function setStatusError(msg){
+    var dot=$('asset-status-dot'); if(dot) dot.className='asset-dot bad';
+    setText('asset-status-text','读取失败：'+msg);
+    var upd=$('asset-updated'); if(upd){ upd.className='tag bad'; upd.textContent='读取失败'; }
+  }
+  function renderStats(){
+    var s=(state.data&&state.data.stats)||{};
+    setText('asset-v-total',num(s.total)); setText('asset-v-online',num(s.online)); setText('asset-v-offline',num(s.offline));
+    setText('asset-v-unknown',num(s.unknown)); setText('asset-v-annotated',num(s.annotated));
+    setText('asset-v-wired',num(s.wired)); setText('asset-v-wifi24',num(s.wifi24)); setText('asset-v-wifi5',num(s.wifi5));
+    setText('asset-v-authorized',num(s.authorized)); setText('asset-v-unbound',num(s.unbound));
+    setText('asset-d-total','路由器在线 '+num(s.routerOnline)+' · 离线 '+num(s.routerOffline)+' · ARP '+num(s.arpNeighbors));
+    setText('asset-d-authorized','凭证验证通过 · 绑定 '+num(s.bound));
+    setText('asset-d-unbound','未绑定凭证 · 失败 '+num(s.failed));
+    setText('asset-auth-summary','已授权 '+num(s.authorized)+' · 未授权 '+num(s.unbound));
+  }
+  function renderTabs(){
+    var base=baseFiltered();
+    var counts={all:base.length,online:0,offline:0,annotated:0,unbound:0};
+    base.forEach(function(it){
+      if(it.online===true) counts.online++;
+      if(it.online===false) counts.offline++;
+      if(isAnnotated(it)) counts.annotated++;
+      if(!hasAuth(it)) counts.unbound++;
+    });
+    var box=$('asset-tabs');
+    if(!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-asset-tab]'),function(a){
+      var tab=a.getAttribute('data-asset-tab')||'all';
+      a.classList.toggle('active',tab===state.tab);
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.asset-tab-count'),function(sp){
+      var key=sp.getAttribute('data-count')||'all';
+      sp.textContent=String(num(counts[key]));
+    });
+  }
+  function renderCategoryOptions(){
+    var sel=$('asset-filter-cat');
+    if(!sel) return;
+    var present={};
+    state.items.forEach(function(it){ if(it&&it.category) present[it.category]=true; });
+    var cats=Object.keys(present).sort(function(a,b){
+      var ia=CATEGORIES.indexOf(a), ib=CATEGORIES.indexOf(b);
+      if(ia<0) ia=999; if(ib<0) ib=999;
+      if(ia!==ib) return ia-ib;
+      return a.localeCompare(b,'zh-CN');
+    });
+    if(state.cat && state.cat!=='__none__' && !present[state.cat]) cats.push(state.cat);
+    clear(sel);
+    sel.appendChild(el('option','','全部类型')); sel.lastChild.value='';
+    sel.appendChild(el('option','','未分类')); sel.lastChild.value='__none__';
+    cats.forEach(function(c){ var o=el('option','',c); o.value=c; sel.appendChild(o); });
+    sel.value=state.cat||'';
+  }
+  function renderTable(){
+    var tbody=$('asset-tbody');
+    if(!tbody) return;
+    clear(tbody);
+    if(!state.data && !state.error){
+      var tr0=el('tr'); var td0=el('td','asset-empty','点击「刷新资产」加载真实资产台账…'); td0.colSpan=10; tr0.appendChild(td0); tbody.appendChild(tr0);
+      setText('asset-table-sub','共 -- 条');
+      setText('asset-pager-info','--');
+      var pb0=$('asset-pager-btns'); if(pb0) clear(pb0);
+      return;
+    }
+    if(!state.data && state.error){
+      var trE=el('tr'); var tdE=el('td','asset-empty','资产台账加载失败：'+state.error); tdE.colSpan=10; trE.appendChild(tdE); tbody.appendChild(trE);
+      return;
+    }
+    var allCount=state.items.length;
+    var list=sortedFiltered();
+    var totalPages=Math.max(1,Math.ceil(list.length/state.pageSize));
+    if(state.page>totalPages) state.page=totalPages;
+    if(state.page<1) state.page=1;
+    var start=(state.page-1)*state.pageSize;
+    var pageItems=list.slice(start,start+state.pageSize);
+    setText('asset-table-sub','全部 '+allCount+' 条 · 当前筛选 '+list.length+' 条');
+    if(!pageItems.length){
+      var trN=el('tr'); var tdN=el('td','asset-empty','没有符合条件的资产，可尝试清空搜索或切换筛选条件。'); tdN.colSpan=10; trN.appendChild(tdN); tbody.appendChild(trN);
+    }else{
+      pageItems.forEach(function(it){ tbody.appendChild(buildRow(it)); });
+    }
+    renderPager(list.length,state.page,totalPages);
+  }
+  function buildRow(it){
+    var tr=el('tr');
+    tr.setAttribute('data-key',it.assetKey||'');
+
+    var tdName=el('td','asset-col-name');
+    var strong=el('b','',it.name||'(未命名)'); strong.title=it.assetKey||'';
+    tdName.appendChild(strong);
+    var badges=el('div','asset-badges');
+    if(it.isGateway) badges.appendChild(makeTag('网关','info'));
+    if(it.isSelf) badges.appendChild(makeTag('本机','ok'));
+    if(isAnnotated(it)) badges.appendChild(makeTag('手工标注','warn'));
+    if(badges.childNodes.length) tdName.appendChild(badges);
+    var subParts=[];
+    if(it.rawName && it.rawName!==it.name) subParts.push('原名：'+it.rawName);
+    if(it.vendor) subParts.push(it.vendor);
+    if(it.model) subParts.push(it.model);
+    if(subParts.length) tdName.appendChild(el('div','asset-sub',subParts.join(' · ')));
+    tr.appendChild(tdName);
+
+    var tdCat=el('td');
+    if(it.category) tdCat.appendChild(makeTag(it.category,'info'));
+    else { var sp=el('span','asset-sub','未分类'); sp.style.marginTop='0'; tdCat.appendChild(sp); }
+    tr.appendChild(tdCat);
+
+    tr.appendChild(el('td','mono',it.ip||'-'));
+    tr.appendChild(el('td','mono',it.mac||'-'));
+    var tdConn=el('td');
+    tdConn.appendChild(el('span','',connText(it)));
+    if(it.interface) tdConn.appendChild(el('div','asset-sub',it.interface));
+    tr.appendChild(tdConn);
+
+    var tdOnline=el('td');
+    if(it.online===true) tdOnline.appendChild(makeTag('在线','ok'));
+    else if(it.online===false) tdOnline.appendChild(makeTag('离线','idle'));
+    else tdOnline.appendChild(makeTag('未知','warn'));
+    tr.appendChild(tdOnline);
+
+    var tdRate=el('td');
+    var rateEl=el('div','asset-rate');
+    var rateParts=[];
+    var up=fmtKbps(it.upRate), down=fmtKbps(it.downRate);
+    if(up||down) rateParts.push('↑'+(up||'0')+' ↓'+(down||'0'));
+    if(it.rssi!==null&&it.rssi!==undefined) rateParts.push('信号 '+it.rssi);
+    if(it.linkRate&&num(it.linkRate)>0) rateParts.push('协商 '+num(it.linkRate)+'M');
+    rateEl.textContent=rateParts.length?rateParts.join(' · '):'-';
+    tdRate.appendChild(rateEl);
+    tr.appendChild(tdRate);
+
+    var tdAuth=el('td','asset-col-auth');
+    var a=it.authorization||{};
+    tdAuth.style.cursor='pointer';
+    tdAuth.title='点击'+(a.bound?'查看凭证与授权':'绑定凭证');
+    tdAuth.setAttribute('data-asset-action','auth');
+    tdAuth.setAttribute('data-key',it.assetKey||'');
+    if(a.bound){
+      var meta=AUTH_META[a.status]||{t:a.status||'已绑定',k:'idle'};
+      tdAuth.appendChild(makeTag(meta.t,meta.k));
+      if(a.credentialName) tdAuth.appendChild(el('div','asset-sub',a.credentialName+(a.capability?' · '+a.capability:'')));
+      if(a.lastVerifiedAtUtc) tdAuth.appendChild(el('div','asset-sub','验证 '+fmtTime(a.lastVerifiedAtUtc)));
+      if(a.readOnly) tdAuth.appendChild(el('div','asset-sub','只读凭证'));
+    }else{
+      tdAuth.appendChild(makeTag('未授权','warn'));
+    }
+    tr.appendChild(tdAuth);
+
+    var tdNote=el('td','asset-col-note',it.note||'-');
+    tr.appendChild(tdNote);
+
+    var tdAct=el('td');
+    var acts=el('div','asset-actions');
+    var btnEdit=el('button','btn sm','编辑标注'); btnEdit.type='button'; btnEdit.setAttribute('data-asset-action','edit'); btnEdit.setAttribute('data-key',it.assetKey||'');
+    var btnAuth=el('button','btn sm',a.bound?'查看凭证':'绑定凭证'); btnAuth.type='button'; btnAuth.setAttribute('data-asset-action','auth'); btnAuth.setAttribute('data-key',it.assetKey||'');
+    var btnTopo=el('button','btn sm','查看拓扑'); btnTopo.type='button'; btnTopo.setAttribute('data-asset-action','topology'); btnTopo.setAttribute('data-key',it.assetKey||'');
+    acts.appendChild(btnEdit); acts.appendChild(btnAuth); acts.appendChild(btnTopo);
+    tdAct.appendChild(acts);
+    tr.appendChild(tdAct);
+    return tr;
+  }
+  function renderPager(total,page,totalPages){
+    setText('asset-pager-info','第 '+page+' / '+totalPages+' 页 · 当前筛选 '+total+' 条（全部 '+state.items.length+' 条，每页 '+state.pageSize+' 条）');
+    var box=$('asset-pager-btns');
+    if(!box) return;
+    clear(box);
+    function addBtn(text,value,disabled,active){
+      var b=el('button','asset-page-btn'+(active?' active':''),text);
+      b.type='button';
+      b.setAttribute('data-asset-page',String(value));
+      if(disabled) b.disabled=true;
+      box.appendChild(b);
+    }
+    addBtn('上一页','prev',page<=1,false);
+    var pages=[];
+    if(totalPages<=7){
+      for(var i=1;i<=totalPages;i++) pages.push(i);
+    }else{
+      var s=Math.max(1,page-2), e=Math.min(totalPages,s+4);
+      if(e-s<4) s=Math.max(1,e-4);
+      if(s>1){ pages.push(1); if(s>2) pages.push('…'); }
+      for(var p=s;p<=e;p++) pages.push(p);
+      if(e<totalPages){ if(e<totalPages-1) pages.push('…'); pages.push(totalPages); }
+    }
+    pages.forEach(function(p){
+      if(p==='…'){ box.appendChild(el('span','','…')); return; }
+      addBtn(String(p),p,false,p===page);
+    });
+    addBtn('下一页','next',page>=totalPages,false);
+  }
+  function updateSortIndicators(){
+    var page=$('page-assets');
+    if(!page) return;
+    Array.prototype.forEach.call(page.querySelectorAll('th[data-sort]'),function(th){
+      var key=th.getAttribute('data-sort');
+      var ind=th.querySelector('.asset-sort-ind');
+      if(!ind) return;
+      ind.textContent=(key===state.sortKey)?(state.sortDir==='asc'?'▲':'▼'):'';
+    });
+  }
+  function renderAll(){
+    state.byKey={};
+    state.items.forEach(function(it){ if(it&&it.assetKey) state.byKey[String(it.assetKey)]=it; });
+    renderStats();
+    renderTabs();
+    renderCategoryOptions();
+    renderTable();
+    updateSortIndicators();
+  }
+
+  async function loadAssets(opts){
+    opts=opts||{};
+    var silent=!!opts.silent;
+    if(state.loading) return;
+    state.loading=true;
+    state.error='';
+    var reqId=++state.reqId;
+    var btn=$('asset-refresh');
+    if(btn){ btn.disabled=true; btn.textContent='刷新中…'; }
+    setStatusLoading();
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    state.abort=ctrl;
+    try{
+      var resp=await fetch(API,{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(reqId!==state.reqId) return;
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status+' '+(resp.statusText||'')));
+      if(!data||typeof data!=='object'||!Array.isArray(data.items)) throw new Error('响应格式异常');
+      state.data=data;
+      state.items=data.items;
+      state.loaded=true;
+      renderAll();
+      setStatusOk(data);
+      if(!silent && window.toast) window.toast('资产台账已刷新（'+data.items.length+' 条）');
+    }catch(err){
+      if(err&&err.name==='AbortError') return;
+      if(reqId!==state.reqId) return;
+      var msg=errorText(err);
+      state.error=msg;
+      setStatusError(msg);
+      renderTable();
+      if(!silent && window.toast) window.toast('读取资产台账失败：'+msg);
+    }finally{
+      if(reqId===state.reqId){
+        state.loading=false;
+        if(state.abort===ctrl) state.abort=null;
+        if(btn){ btn.disabled=false; btn.textContent='刷新资产'; }
+      }
+    }
+  }
+
+  function ensureCategoryOption(cat){
+    var sel=$('asset-edit-category');
+    if(!sel||!cat) return;
+    var found=false;
+    Array.prototype.forEach.call(sel.options,function(o){ if(o.value===cat) found=true; });
+    if(!found){ var o=el('option','',cat); o.value=cat; sel.appendChild(o); }
+  }
+  function populateEditCategories(){
+    var sel=$('asset-edit-category');
+    if(!sel||sel.options.length) return;
+    sel.appendChild(el('option','','未设置')); sel.lastChild.value='';
+    CATEGORIES.forEach(function(c){ var o=el('option','',c); o.value=c; sel.appendChild(o); });
+  }
+  function openAssetModal(){
+    var m=$('asset-edit-modal');
+    if(!m) return;
+    m.classList.add('open'); m.setAttribute('aria-hidden','false');
+    setTimeout(function(){ var eln=$('asset-edit-name'); if(eln) eln.focus(); },30);
+  }
+  function closeAssetModal(){
+    var m=$('asset-edit-modal');
+    if(!m) return;
+    m.classList.remove('open'); m.setAttribute('aria-hidden','true');
+  }
+  function openEdit(item){
+    populateEditCategories();
+    ensureCategoryOption(item.category||'');
+    $('asset-edit-key').value=item.assetKey||'';
+    $('asset-edit-meta').textContent=(item.name||'')+' · '+(item.assetKey||'')+(item.ip?' · '+item.ip:'')+(item.mac?' · '+item.mac:'');
+    var nameEl=$('asset-edit-name');
+    nameEl.value=item.displayName||'';
+    nameEl.placeholder=item.rawName?('留空沿用：'+item.rawName):'如：办公室打印机';
+    $('asset-edit-category').value=item.category||'';
+    $('asset-edit-note').value=item.note||'';
+    $('asset-edit-error').textContent='';
+    var clearBtn=$('asset-edit-clear');
+    if(clearBtn) clearBtn.disabled=!isAnnotated(item);
+    openAssetModal();
+  }
+  async function afterAnnotationChange(){
+    var tasks=[loadAssets({silent:true})];
+    if(window.NetworkAnnotations&&typeof window.NetworkAnnotations.reload==='function'){
+      tasks.push(Promise.resolve(window.NetworkAnnotations.reload()).catch(function(){}));
+    }
+    await Promise.all(tasks);
+  }
+  async function saveAssetAnnotation(){
+    var key=String(($('asset-edit-key')||{}).value||'').trim();
+    if(!key) return;
+    var btn=$('asset-edit-save');
+    if(btn&&btn.disabled) return;
+    var name=String(($('asset-edit-name')||{}).value||'').trim();
+    var category=String(($('asset-edit-category')||{}).value||'').trim();
+    var note=String(($('asset-edit-note')||{}).value||'').trim();
+    var payload={deviceKey:key,displayName:name,category:category,note:note};
+    if(btn){ btn.disabled=true; btn.textContent='保存中…'; }
+    $('asset-edit-error').textContent='';
+    try{
+      var resp=await fetch(ANN_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status+' '+(resp.statusText||'')));
+      closeAssetModal();
+      if(window.toast) window.toast(data&&data.deleted?'设备标注已清除':'设备标注已保存');
+      await afterAnnotationChange();
+    }catch(err){
+      $('asset-edit-error').textContent='保存失败：'+errorText(err);
+      if(window.toast) window.toast('保存标注失败：'+errorText(err));
+    }finally{
+      if(btn){ btn.disabled=false; btn.textContent='保存'; }
+    }
+  }
+  async function clearAssetAnnotation(){
+    var key=String(($('asset-edit-key')||{}).value||'').trim();
+    if(!key) return;
+    if(!window.confirm('确认清除该设备的名称、类型与备注标注？清除后恢复路由器/原始名称。')) return;
+    var btn=$('asset-edit-clear');
+    if(btn&&btn.disabled) return;
+    if(btn) btn.disabled=true;
+    $('asset-edit-error').textContent='';
+    try{
+      var resp=await fetch(ANN_API+'/'+encodeURIComponent(key),{method:'DELETE'});
+      var data=null; try{ data=await resp.json(); }catch(parseErr){ data=null; }
+      if(!resp.ok) throw new Error((data&&data.error)?data.error:('HTTP '+resp.status+' '+(resp.statusText||'')));
+      closeAssetModal();
+      if(window.toast) window.toast('设备标注已清除');
+      await afterAnnotationChange();
+    }catch(err){
+      $('asset-edit-error').textContent='清除失败：'+errorText(err);
+      if(window.toast) window.toast('清除标注失败：'+errorText(err));
+    }finally{
+      if(btn) btn.disabled=false;
+    }
+  }
+  function handleAuth(item){
+    var a=item.authorization||{};
+    if(a.bound){
+      if(window.go) window.go('credentials');
+      return;
+    }
+    if(window.CredentialsPage&&typeof window.CredentialsPage.openBind==='function'){
+      try{ window.CredentialsPage.openBind('',item.assetKey,''); return; }catch(err){}
+    }
+    if(window.go) window.go('credentials');
+  }
+  function focusTopology(item){
+    if(window.go) window.go('topology');
+    var key=item.assetKey||'';
+    setTimeout(function(){
+      if(typeof window.focusTopologyDevice==='function') window.focusTopologyDevice(key);
+      else if(window.toast) window.toast('已切换到网络拓扑页');
+    },40);
+  }
+  function exportCsv(){
+    var rows=sortedFiltered();
+    var header=['设备名称','原始名称','分类','IP','MAC','连接方式','频段','在线状态','授权状态','凭证名称','备注','来源','网关','本机','最近验证时间'];
+    function cell(v){
+      var s=String(v==null?'':v);
+      return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    }
+    var lines=[header.map(cell).join(',')];
+    rows.forEach(function(it){
+      var a=it.authorization||{};
+      lines.push([
+        it.name||'', it.rawName||'', it.category||'', it.ip||'', it.mac||'',
+        connText(it), it.band||'', onlineText(it.online), authStatusText(a), a.credentialName||'',
+        it.note||'', sourceText(it.sources), it.isGateway?'是':'否', it.isSelf?'是':'否',
+        a.lastVerifiedAtUtc?fmtTime(a.lastVerifiedAtUtc):''
+      ].map(cell).join(','));
+    });
+    var csv='\ufeff'+lines.join('\r\n')+'\r\n';
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var d=new Date();
+    var filename='assets-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())+'.csv';
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=filename; a.style.display='none';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },1000);
+    if(window.toast) window.toast('已导出 '+rows.length+' 条资产到 '+filename);
+  }
+
+  function bindEvents(){
+    var refresh=$('asset-refresh');
+    if(refresh) refresh.addEventListener('click',function(e){ e.preventDefault(); loadAssets({silent:false}); });
+    var exp=$('asset-export');
+    if(exp) exp.addEventListener('click',function(e){ e.preventDefault(); exportCsv(); });
+    var search=$('asset-search');
+    if(search) search.addEventListener('input',function(){ state.search=search.value; state.page=1; renderAll(); });
+    var connSel=$('asset-filter-conn');
+    if(connSel) connSel.addEventListener('change',function(){ state.conn=connSel.value; state.page=1; renderAll(); });
+    var catSel=$('asset-filter-cat');
+    if(catSel) catSel.addEventListener('change',function(){ state.cat=catSel.value; state.page=1; renderAll(); });
+    var sizeSel=$('asset-page-size');
+    if(sizeSel) sizeSel.addEventListener('change',function(){ var n=parseInt(sizeSel.value,10); state.pageSize=(n>0?n:20); state.page=1; renderTable(); });
+    var tabs=$('asset-tabs');
+    if(tabs) tabs.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('[data-asset-tab]');
+      if(!a) return;
+      e.preventDefault();
+      state.tab=a.getAttribute('data-asset-tab')||'all';
+      state.page=1;
+      renderAll();
+    });
+    var page=$('page-assets');
+    if(page) page.addEventListener('click',function(e){
+      var th=e.target.closest&&e.target.closest('th[data-sort]');
+      if(!th) return;
+      var key=th.getAttribute('data-sort');
+      if(!key) return;
+      if(state.sortKey===key) state.sortDir=state.sortDir==='asc'?'desc':'asc';
+      else { state.sortKey=key; state.sortDir=(key==='online')?'desc':'asc'; }
+      state.page=1;
+      renderTable();
+      updateSortIndicators();
+    });
+    var tbody=$('asset-tbody');
+    if(tbody) tbody.addEventListener('click',function(e){
+      var t=e.target.closest&&e.target.closest('[data-asset-action]');
+      if(!t) return;
+      e.preventDefault();
+      var action=t.getAttribute('data-asset-action');
+      var key=t.getAttribute('data-key');
+      if(!key){ var tr=t.closest('tr'); if(tr) key=tr.getAttribute('data-key'); }
+      var item=key?state.byKey[key]:null;
+      if(!item) return;
+      if(action==='edit') openEdit(item);
+      else if(action==='auth') handleAuth(item);
+      else if(action==='topology') focusTopology(item);
+    });
+    var pagerBtns=$('asset-pager-btns');
+    if(pagerBtns) pagerBtns.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-asset-page]');
+      if(!b||b.disabled) return;
+      e.preventDefault();
+      var v=b.getAttribute('data-asset-page');
+      if(v==='prev') state.page--;
+      else if(v==='next') state.page++;
+      else { var p=parseInt(v,10); if(isFinite(p)) state.page=p; }
+      renderTable();
+      var tableWrap=page&&page.querySelector('.asset-table-wrap');
+      if(tableWrap&&tableWrap.scrollTo) try{ tableWrap.scrollTo({top:0}); }catch(err){}
+    });
+    var modal=$('asset-edit-modal');
+    if(modal) modal.addEventListener('click',function(e){
+      if(e.target===modal){ closeAssetModal(); return; }
+      var id=e.target.id;
+      if(id==='asset-edit-cancel'){ e.preventDefault(); closeAssetModal(); }
+      else if(id==='asset-edit-save'){ e.preventDefault(); saveAssetAnnotation(); }
+      else if(id==='asset-edit-clear'){ e.preventDefault(); clearAssetAnnotation(); }
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){ var m=$('asset-edit-modal'); if(m&&m.classList.contains('open')) closeAssetModal(); }
+    });
+    window.addEventListener('pp-credentials-updated',function(){
+      if(!state.active) return;
+      loadAssets({silent:true});
+    });
+  }
+
+  function init(){
+    populateEditCategories();
+    bindEvents();
+    updateSortIndicators();
+    var page=$('page-assets');
+    if(page&&page.classList.contains('active')){
+      state.active=true;
+      loadAssets({silent:true});
+    }
+  }
+  window.edgeOnAssetsShown=function(){
+    state.active=true;
+    loadAssets({silent:true});
+  };
+  window.edgeOnAssetsHidden=function(){
+    state.active=false;
+    state.reqId++;
+    if(state.abort){ try{ state.abort.abort(); }catch(e){} state.abort=null; }
+    state.loading=false;
+    var btn=$('asset-refresh');
+    if(btn){ btn.disabled=false; btn.textContent='刷新资产'; }
+  };
+  window.AssetsPage={
+    load:loadAssets,
+    exportCsv:exportCsv,
+    stats:function(){ return (state.data&&state.data.stats)||{}; },
+    getState:function(){ return state; }
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();
+</script>
+
 </body>
 </html>

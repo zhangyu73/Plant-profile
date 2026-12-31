@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using PlantProfile.Contracts;
 using PlantProfile.Core;
 using Microsoft.Data.Sqlite;
+using System.Globalization;
 
 namespace PlantProfile.Infrastructure;
 
@@ -37,6 +38,9 @@ public sealed class SqliteStore : IConfigurationStore, IAsyncDisposable
             CREATE TABLE IF NOT EXISTS ProtocolMethodConfigs (Id TEXT PRIMARY KEY, Protocol TEXT NOT NULL, Method TEXT NOT NULL, DisplayName TEXT NOT NULL, Direction TEXT NOT NULL, Address TEXT NOT NULL, DataType TEXT NOT NULL, Host TEXT NULL, Port INTEGER NULL, Enabled INTEGER NOT NULL, RequestJson TEXT NOT NULL, SourceDraftId TEXT NULL, CreatedAtUtc TEXT NOT NULL, UpdatedAtUtc TEXT NOT NULL, UNIQUE(Protocol, Method, Address));
             CREATE TABLE IF NOT EXISTS AuditLogs (Id TEXT PRIMARY KEY, Action TEXT NOT NULL, Actor TEXT NOT NULL, Details TEXT NOT NULL, CreatedAtUtc TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS OutboxMessages (Id TEXT PRIMARY KEY, Payload TEXT NOT NULL, Status TEXT NOT NULL, CreatedAtUtc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS DeviceAnnotations (DeviceKey TEXT PRIMARY KEY, DisplayName TEXT NOT NULL DEFAULT '', Category TEXT NOT NULL DEFAULT '', Note TEXT NOT NULL DEFAULT '', UpdatedAtUtc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS ManagedCredentials (Id TEXT PRIMARY KEY, Name TEXT NOT NULL, ResourceType TEXT NOT NULL, Host TEXT NOT NULL, Port INTEGER NOT NULL, Username TEXT NOT NULL DEFAULT '', SecretSource TEXT NOT NULL DEFAULT 'keychain', SecretRef TEXT NOT NULL DEFAULT '', Enabled INTEGER NOT NULL DEFAULT 1, Status TEXT NOT NULL DEFAULT 'unverified', LastVerifiedAtUtc TEXT NULL, LastError TEXT NOT NULL DEFAULT '', Notes TEXT NOT NULL DEFAULT '', CreatedAtUtc TEXT NOT NULL, UpdatedAtUtc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS AssetCredentialBindings (AssetKey TEXT NOT NULL, CredentialId TEXT NOT NULL REFERENCES ManagedCredentials(Id) ON DELETE CASCADE, Capability TEXT NOT NULL, CreatedAtUtc TEXT NOT NULL, UNIQUE(AssetKey, Capability));
             INSERT OR IGNORE INTO Settings(Key, Value) VALUES ('ConfigVersion', '0');
             INSERT OR IGNORE INTO SchemaMigrations(Version, AppliedAtUtc) VALUES (1, $now);
             ";
@@ -189,6 +193,252 @@ public sealed class SqliteStore : IConfigurationStore, IAsyncDisposable
         finally { _gate.Release(); }
     }
 
+    public async Task<IReadOnlyList<DeviceAnnotation>> ListDeviceAnnotationsAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand(); command.CommandText = "SELECT DeviceKey,DisplayName,Category,Note,UpdatedAtUtc FROM DeviceAnnotations ORDER BY DeviceKey";
+        var result = new List<DeviceAnnotation>(); await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken)) result.Add(ReadDeviceAnnotation(reader)); return result;
+    }
+
+    public async Task<DeviceAnnotation> UpsertDeviceAnnotationAsync(string deviceKey, string displayName, string category, string note, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var annotation = new DeviceAnnotation(deviceKey, displayName, category, note, DateTime.UtcNow);
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO DeviceAnnotations(DeviceKey,DisplayName,Category,Note,UpdatedAtUtc) VALUES($deviceKey,$displayName,$category,$note,$updatedAtUtc) ON CONFLICT(DeviceKey) DO UPDATE SET DisplayName=excluded.DisplayName,Category=excluded.Category,Note=excluded.Note,UpdatedAtUtc=excluded.UpdatedAtUtc";
+            command.Parameters.AddWithValue("$deviceKey", annotation.DeviceKey);
+            command.Parameters.AddWithValue("$displayName", annotation.DisplayName);
+            command.Parameters.AddWithValue("$category", annotation.Category);
+            command.Parameters.AddWithValue("$note", annotation.Note);
+            command.Parameters.AddWithValue("$updatedAtUtc", annotation.UpdatedAtUtc.ToString("O"));
+            await command.ExecuteNonQueryAsync(cancellationToken);
+            return annotation;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<bool> DeleteDeviceAnnotationAsync(string deviceKey, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand(); command.CommandText = "DELETE FROM DeviceAnnotations WHERE DeviceKey=$deviceKey"; command.Parameters.AddWithValue("$deviceKey", deviceKey);
+            return await command.ExecuteNonQueryAsync(cancellationToken) > 0;
+        }
+        finally { _gate.Release(); }
+    }
+
+
+    public async Task<IReadOnlyList<ManagedCredential>> ListManagedCredentialsAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT Id,Name,ResourceType,Host,Port,Username,SecretSource,SecretRef,Enabled,Status,LastVerifiedAtUtc,LastError,Notes,CreatedAtUtc,UpdatedAtUtc FROM ManagedCredentials ORDER BY CreatedAtUtc, Id";
+        var result = new List<ManagedCredential>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken)) result.Add(ReadManagedCredential(reader));
+        return result;
+    }
+
+    public async Task<ManagedCredential?> GetManagedCredentialAsync(string id, CancellationToken cancellationToken)
+    {
+        await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT Id,Name,ResourceType,Host,Port,Username,SecretSource,SecretRef,Enabled,Status,LastVerifiedAtUtc,LastError,Notes,CreatedAtUtc,UpdatedAtUtc FROM ManagedCredentials WHERE Id=$id";
+        command.Parameters.AddWithValue("$id", id);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        return await reader.ReadAsync(cancellationToken) ? ReadManagedCredential(reader) : null;
+    }
+
+    public async Task<ManagedCredential> InsertManagedCredentialAsync(ManagedCredential credential, (string AssetKey, string Capability)? binding, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            await using (var command = connection.CreateCommand())
+            {
+                command.Transaction = (SqliteTransaction)transaction;
+                command.CommandText = "INSERT INTO ManagedCredentials(Id,Name,ResourceType,Host,Port,Username,SecretSource,SecretRef,Enabled,Status,LastVerifiedAtUtc,LastError,Notes,CreatedAtUtc,UpdatedAtUtc) VALUES($id,$name,$resourceType,$host,$port,$username,$secretSource,$secretRef,$enabled,$status,$lastVerifiedAtUtc,$lastError,$notes,$createdAtUtc,$updatedAtUtc)";
+                AddManagedCredentialParameters(command, credential);
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+            if (binding.HasValue && !string.IsNullOrWhiteSpace(binding.Value.AssetKey))
+            {
+                await using var bind = connection.CreateCommand();
+                bind.Transaction = (SqliteTransaction)transaction;
+                bind.CommandText = "INSERT INTO AssetCredentialBindings(AssetKey,CredentialId,Capability,CreatedAtUtc) VALUES($assetKey,$credentialId,$capability,$createdAtUtc) ON CONFLICT(AssetKey,Capability) DO UPDATE SET CredentialId=excluded.CredentialId,CreatedAtUtc=excluded.CreatedAtUtc";
+                bind.Parameters.AddWithValue("$assetKey", binding.Value.AssetKey);
+                bind.Parameters.AddWithValue("$credentialId", credential.Id);
+                bind.Parameters.AddWithValue("$capability", binding.Value.Capability);
+                bind.Parameters.AddWithValue("$createdAtUtc", DateTime.UtcNow.ToString("O"));
+                await bind.ExecuteNonQueryAsync(cancellationToken);
+            }
+            await transaction.CommitAsync(cancellationToken);
+            return credential;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<ManagedCredential> UpdateManagedCredentialAsync(ManagedCredential credential, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE ManagedCredentials SET Name=$name,ResourceType=$resourceType,Host=$host,Port=$port,Username=$username,Enabled=$enabled,Status=$status,LastVerifiedAtUtc=$lastVerifiedAtUtc,LastError=$lastError,Notes=$notes,UpdatedAtUtc=$updatedAtUtc WHERE Id=$id";
+            command.Parameters.AddWithValue("$id", credential.Id);
+            command.Parameters.AddWithValue("$name", credential.Name);
+            command.Parameters.AddWithValue("$resourceType", credential.ResourceType);
+            command.Parameters.AddWithValue("$host", credential.Host);
+            command.Parameters.AddWithValue("$port", credential.Port);
+            command.Parameters.AddWithValue("$username", credential.Username);
+            command.Parameters.AddWithValue("$enabled", credential.Enabled ? 1 : 0);
+            command.Parameters.AddWithValue("$status", credential.Status);
+            command.Parameters.AddWithValue("$lastVerifiedAtUtc", (object?)credential.LastVerifiedAtUtc?.ToString("O") ?? DBNull.Value);
+            command.Parameters.AddWithValue("$lastError", credential.LastError);
+            command.Parameters.AddWithValue("$notes", credential.Notes);
+            command.Parameters.AddWithValue("$updatedAtUtc", credential.UpdatedAtUtc.ToString("O"));
+            if (await command.ExecuteNonQueryAsync(cancellationToken) == 0) throw new KeyNotFoundException("Credential not found.");
+            return credential;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<bool> UpdateCredentialVerificationAsync(string id, string status, DateTime? lastVerifiedAtUtc, string lastError, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE ManagedCredentials SET Status=$status,LastVerifiedAtUtc=$lastVerifiedAtUtc,LastError=$lastError WHERE Id=$id";
+            command.Parameters.AddWithValue("$id", id);
+            command.Parameters.AddWithValue("$status", status);
+            command.Parameters.AddWithValue("$lastVerifiedAtUtc", (object?)lastVerifiedAtUtc?.ToString("O") ?? DBNull.Value);
+            command.Parameters.AddWithValue("$lastError", lastError ?? string.Empty);
+            return await command.ExecuteNonQueryAsync(cancellationToken) > 0;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<bool> DeleteManagedCredentialAsync(string id, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            await using (var bindings = connection.CreateCommand())
+            {
+                bindings.Transaction = (SqliteTransaction)transaction;
+                bindings.CommandText = "DELETE FROM AssetCredentialBindings WHERE CredentialId=$id";
+                bindings.Parameters.AddWithValue("$id", id);
+                await bindings.ExecuteNonQueryAsync(cancellationToken);
+            }
+            int affected;
+            await using (var command = connection.CreateCommand())
+            {
+                command.Transaction = (SqliteTransaction)transaction;
+                command.CommandText = "DELETE FROM ManagedCredentials WHERE Id=$id";
+                command.Parameters.AddWithValue("$id", id);
+                affected = await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+            await transaction.CommitAsync(cancellationToken);
+            return affected > 0;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<IReadOnlyList<AssetCredentialBinding>> ListAssetCredentialBindingsAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT AssetKey,CredentialId,Capability,CreatedAtUtc FROM AssetCredentialBindings ORDER BY AssetKey, Capability";
+        var result = new List<AssetCredentialBinding>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken)) result.Add(ReadAssetCredentialBinding(reader));
+        return result;
+    }
+
+    public async Task<AssetCredentialBinding> UpsertCredentialBindingAsync(string assetKey, string credentialId, string capability, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using (var exists = connection.CreateCommand())
+            {
+                exists.CommandText = "SELECT 1 FROM ManagedCredentials WHERE Id=$id";
+                exists.Parameters.AddWithValue("$id", credentialId);
+                if (await exists.ExecuteScalarAsync(cancellationToken) is null) throw new KeyNotFoundException("Credential not found.");
+            }
+            var createdAt = DateTime.UtcNow;
+            await using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO AssetCredentialBindings(AssetKey,CredentialId,Capability,CreatedAtUtc) VALUES($assetKey,$credentialId,$capability,$createdAtUtc) ON CONFLICT(AssetKey,Capability) DO UPDATE SET CredentialId=excluded.CredentialId,CreatedAtUtc=excluded.CreatedAtUtc";
+            command.Parameters.AddWithValue("$assetKey", assetKey);
+            command.Parameters.AddWithValue("$credentialId", credentialId);
+            command.Parameters.AddWithValue("$capability", capability);
+            command.Parameters.AddWithValue("$createdAtUtc", createdAt.ToString("O"));
+            await command.ExecuteNonQueryAsync(cancellationToken);
+            return new AssetCredentialBinding(assetKey, credentialId, capability, createdAt);
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<int> DeleteCredentialBindingAsync(string credentialId, string assetKey, string? capability, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = Open(); await connection.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            var hasCapability = !string.IsNullOrWhiteSpace(capability);
+            command.CommandText = hasCapability
+                ? "DELETE FROM AssetCredentialBindings WHERE CredentialId=$credentialId AND AssetKey=$assetKey AND Capability=$capability"
+                : "DELETE FROM AssetCredentialBindings WHERE CredentialId=$credentialId AND AssetKey=$assetKey";
+            command.Parameters.AddWithValue("$credentialId", credentialId);
+            command.Parameters.AddWithValue("$assetKey", assetKey);
+            if (hasCapability) command.Parameters.AddWithValue("$capability", capability!.Trim());
+            return await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        finally { _gate.Release(); }
+    }
+
+    private static void AddManagedCredentialParameters(SqliteCommand c, ManagedCredential x)
+    {
+        c.Parameters.AddWithValue("$id", x.Id);
+        c.Parameters.AddWithValue("$name", x.Name);
+        c.Parameters.AddWithValue("$resourceType", x.ResourceType);
+        c.Parameters.AddWithValue("$host", x.Host);
+        c.Parameters.AddWithValue("$port", x.Port);
+        c.Parameters.AddWithValue("$username", x.Username);
+        c.Parameters.AddWithValue("$secretSource", x.SecretSource);
+        c.Parameters.AddWithValue("$secretRef", x.SecretRef);
+        c.Parameters.AddWithValue("$enabled", x.Enabled ? 1 : 0);
+        c.Parameters.AddWithValue("$status", x.Status);
+        c.Parameters.AddWithValue("$lastVerifiedAtUtc", (object?)x.LastVerifiedAtUtc?.ToString("O") ?? DBNull.Value);
+        c.Parameters.AddWithValue("$lastError", x.LastError);
+        c.Parameters.AddWithValue("$notes", x.Notes);
+        c.Parameters.AddWithValue("$createdAtUtc", x.CreatedAtUtc.ToString("O"));
+        c.Parameters.AddWithValue("$updatedAtUtc", x.UpdatedAtUtc.ToString("O"));
+    }
+    private static ManagedCredential ReadManagedCredential(SqliteDataReader r) => new(
+        r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4), r.GetString(5), r.GetString(6), r.GetString(7),
+        r.GetInt32(8) == 1, r.GetString(9),
+        r.IsDBNull(10) ? null : DateTime.Parse(r.GetString(10), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        r.GetString(11), r.GetString(12),
+        DateTime.Parse(r.GetString(13), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        DateTime.Parse(r.GetString(14), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+    private static AssetCredentialBinding ReadAssetCredentialBinding(SqliteDataReader r) => new(r.GetString(0), r.GetString(1), r.GetString(2), DateTime.Parse(r.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+
     private static async Task EnsureVersionAsync(SqliteConnection connection, System.Data.Common.DbTransaction transaction, long expected, CancellationToken token)
     {
         await using var command = connection.CreateCommand(); command.Transaction = (SqliteTransaction)transaction; command.CommandText = "SELECT Value FROM Settings WHERE Key='ConfigVersion'"; var actual = long.Parse((string?)await command.ExecuteScalarAsync(token) ?? "0"); if (actual != expected) throw new InvalidOperationException($"Configuration version conflict. Expected {expected}, actual {actual}.");
@@ -203,5 +453,6 @@ public sealed class SqliteStore : IConfigurationStore, IAsyncDisposable
     private static Device ReadDevice(SqliteDataReader r) => new(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetInt32(5), r.GetInt32(6) == 1, DateTime.Parse(r.GetString(7)), DateTime.Parse(r.GetString(8)));
     private static ProtocolMethodConfig ReadProtocolMethodConfig(SqliteDataReader r) => new(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.IsDBNull(7) ? null : r.GetString(7), r.IsDBNull(8) ? null : r.GetInt32(8), r.GetInt32(9) == 1, r.GetString(10), r.IsDBNull(11) ? null : r.GetString(11), DateTime.Parse(r.GetString(12)), DateTime.Parse(r.GetString(13)));
     private static PointDefinition ReadPoint(SqliteDataReader r) => new(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetInt32(5), r.IsDBNull(6) ? null : r.GetString(6), r.GetDouble(7), r.GetDouble(8), r.GetInt32(9) == 1, DateTime.Parse(r.GetString(10)), DateTime.Parse(r.GetString(11)));
+    private static DeviceAnnotation ReadDeviceAnnotation(SqliteDataReader r) => new(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), DateTime.Parse(r.GetString(4), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
     public ValueTask DisposeAsync() { _gate.Dispose(); return ValueTask.CompletedTask; }
 }

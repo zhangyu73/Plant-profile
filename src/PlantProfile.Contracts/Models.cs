@@ -3,6 +3,8 @@ namespace PlantProfile.Contracts;
 public enum QualityCode { Good, Bad, Uncertain, NotConnected }
 
 public sealed record Device(string Id, string Code, string Name, string Protocol, string Host, int Port, bool Enabled, DateTime CreatedAtUtc, DateTime UpdatedAtUtc);
+public sealed record DeviceAnnotation(string DeviceKey, string DisplayName, string Category, string Note, DateTime UpdatedAtUtc);
+public sealed record DeviceAnnotationRequest(string? DeviceKey = null, string? DisplayName = null, string? Category = null, string? Note = null);
 public sealed record PointDefinition(string Id, string DeviceId, string Code, string Address, string DataType, int ScanIntervalMs, string? Unit, double Scale, double Offset, bool Enabled, DateTime CreatedAtUtc, DateTime UpdatedAtUtc);
 public sealed record CollectorStatus(string DeviceId, string State, DateTime? StartedAtUtc, DateTime? LastSampleAtUtc, long SamplesRead, string? LastError);
 public sealed record HealthSnapshot(string Status, string Version, DateTime StartedAtUtc, long UptimeSeconds, string Storage, string Mqtt, string Driver, long ConfigVersion);
@@ -48,3 +50,17 @@ public sealed record PlcValueWriteResult(bool Success, QualityCode Quality, stri
 // 协议级单值读写请求（不依赖设备表，用于协议管理页直接测试读写能力）
 public sealed record ProtocolValueReadRequest(string Host, int Port, string Address, string DataType, IReadOnlyDictionary<string, string>? Parameters = null);
 public sealed record ProtocolValueWriteRequest(string Host, int Port, string Address, string DataType, object? Value, IReadOnlyDictionary<string, string>? Parameters = null);
+
+// 凭证与授权：SQLite 仅存元数据与引用，密钥由系统钥匙串保存
+public sealed record ManagedCredential(string Id, string Name, string ResourceType, string Host, int Port, string Username, string SecretSource, string SecretRef, bool Enabled, string Status, DateTime? LastVerifiedAtUtc, string LastError, string Notes, DateTime CreatedAtUtc, DateTime UpdatedAtUtc);
+public sealed record AssetCredentialBinding(string AssetKey, string CredentialId, string Capability, DateTime CreatedAtUtc);
+public sealed record CredentialCreateRequest(string? Name = null, string? ResourceType = null, string? Host = null, int? Port = null, string? Username = null, string? Password = null, string? Notes = null, bool? Enabled = null, string? AssetKey = null, string? Capability = null);
+public sealed record CredentialUpdateRequest(string? Name = null, string? ResourceType = null, string? Host = null, int? Port = null, string? Username = null, string? Password = null, string? Notes = null, bool? Enabled = null);
+public sealed record CredentialBindingRequest(string? AssetKey = null, string? Capability = null);
+public sealed record CredentialBindingView(string AssetKey, string CredentialId, string Capability, DateTime CreatedAtUtc);
+public sealed record CredentialView(string Id, string Name, string ResourceType, string Host, int Port, string Username, string SecretSource, string SecretRef, bool Enabled, string Status, DateTime? LastVerifiedAtUtc, string LastError, string Notes, bool ReadOnly, bool LoginSupported, IReadOnlyList<CredentialBindingView> Bindings, DateTime CreatedAtUtc, DateTime UpdatedAtUtc);
+public sealed record CredentialResourceType(string Code, string Label, int DefaultPort, bool LoginSupported, string Hint);
+public sealed record CredentialStats(int Total, int Enabled, int Authorized, int Failed, int Unverified, int BoundAssets, bool EnvFallbackConfigured);
+public sealed record RouterSessionInfo(string Source, string CredentialId, string CredentialName, bool Configured, bool Connected, string LastWarning, DateTime? LastVerifiedAtUtc);
+public sealed record CredentialListResponse(IReadOnlyList<CredentialView> Items, IReadOnlyList<CredentialBindingView> Bindings, CredentialStats Stats, IReadOnlyList<CredentialResourceType> ResourceTypes, RouterSessionInfo RouterSession);
+

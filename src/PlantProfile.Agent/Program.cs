@@ -12,6 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<SqliteStore>();
 builder.Services.AddSingleton<IConfigurationStore>(sp => sp.GetRequiredService<SqliteStore>());
 builder.Services.AddSingleton<DiagnosticHub>();
+builder.Services.AddSingleton<ISecretStore, MacKeychainSecretStore>();
+builder.Services.AddSingleton<RouterRuntimeStatus>();
+builder.Services.AddSingleton<CredentialService>();
+builder.Services.AddSingleton<HuaweiRouterClient>();
+builder.Services.AddSingleton<NetworkStatusService>();
 builder.Services.AddSingleton<IProtocolCatalog, ProtocolCatalog>();
 builder.Services.AddSingleton<IMqttOutboxRuntime, MqttOutboxRuntime>();
 builder.Services.AddSingleton<ICollectorCoordinator, CollectorCoordinator>();
@@ -73,6 +78,174 @@ app.MapGet("/", () => ServeConsolePrototype(app.Environment));
 app.MapGet("/console", () => ServeConsolePrototype(app.Environment));
 
 app.MapGet("/api/health", async (IConfigurationStore db, IMqttOutboxRuntime mqtt, IEnumerable<IPlcDriver> drivers, CancellationToken token) => Results.Ok(new HealthSnapshot("healthy", version, startedAt, (long)(DateTime.UtcNow - startedAt).TotalSeconds, "ready", mqtt.GetStatus().State, string.Join(",", drivers.Select(x => x.Protocol)), await db.GetConfigVersionAsync(token))));
+app.MapGet("/api/console/network/status", async (HttpContext http, NetworkStatusService network) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    return Results.Ok(await network.CollectAsync(http.RequestAborted));
+});
+app.MapGet("/api/console/network/metrics", async (HttpContext http, NetworkStatusService network) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    return Results.Ok(await network.CollectMetricsAsync(http.RequestAborted));
+});
+// 资产盘点：只读汇总华为路由器（在线+离线）、本机 ARP/本机/网关、设备标注与凭证授权绑定。
+// 复用路由器会话与快照缓存，接口内部降级，绝不返回 500。
+app.MapGet("/api/console/assets", async (HttpContext http, NetworkStatusService network) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    try
+    {
+        return Results.Ok(await network.CollectAssetsAsync(http.RequestAborted));
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning("资产盘点接口异常：{Type}", ex.GetType().Name);
+        return Results.Ok(new
+        {
+            generatedAtUtc = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture),
+            durationMs = 0,
+            sources = Array.Empty<object>(),
+            stats = new { total = 0, online = 0, offline = 0, unknown = 0, wired = 0, wifi24 = 0, wifi5 = 0, gateway = 0, self = 0, annotated = 0, authorized = 0, bound = 0, unbound = 0, failed = 0 },
+            warnings = new[] { "资产盘点接口异常：" + ex.GetType().Name },
+            items = Array.Empty<object>()
+        });
+    }
+});
+app.MapGet("/api/console/network/annotations", async (HttpContext http, SqliteStore annotationStore, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    return Results.Ok(new { items = await annotationStore.ListDeviceAnnotationsAsync(token) });
+});
+app.MapPost("/api/console/network/annotations", async (HttpContext http, SqliteStore annotationStore, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    DeviceAnnotationRequest? request;
+    try
+    {
+        request = await JsonSerializer.DeserializeAsync<DeviceAnnotationRequest>(http.Request.Body, new JsonSerializerOptions(JsonSerializerDefaults.Web), token);
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { error = "请求体不是有效的 JSON。" });
+    }
+    if (request is null) return Results.BadRequest(new { error = "请求体不能为空。" });
+    var deviceKey = (request.DeviceKey ?? string.Empty).Trim();
+    var displayName = (request.DisplayName ?? string.Empty).Trim();
+    var category = (request.Category ?? string.Empty).Trim();
+    var note = (request.Note ?? string.Empty).Trim();
+    if (deviceKey.Length == 0) return Results.BadRequest(new { error = "deviceKey 不能为空。" });
+    if (deviceKey.Length > 120) return Results.BadRequest(new { error = "deviceKey 长度不能超过 120 个字符。" });
+    if (displayName.Length > 64) return Results.BadRequest(new { error = "displayName 长度不能超过 64 个字符。" });
+    if (category.Length > 40) return Results.BadRequest(new { error = "category 长度不能超过 40 个字符。" });
+    if (note.Length > 500) return Results.BadRequest(new { error = "note 长度不能超过 500 个字符。" });
+    if (displayName.Length == 0 && category.Length == 0 && note.Length == 0)
+    {
+        await annotationStore.DeleteDeviceAnnotationAsync(deviceKey, token);
+        return Results.Ok(new { deleted = true, deviceKey });
+    }
+    return Results.Ok(await annotationStore.UpsertDeviceAnnotationAsync(deviceKey, displayName, category, note, token));
+});
+app.MapDelete("/api/console/network/annotations/{deviceKey}", async (string deviceKey, HttpContext http, SqliteStore annotationStore, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    var key = (deviceKey ?? string.Empty).Trim();
+    if (key.Length == 0) return Results.BadRequest(new { error = "deviceKey 不能为空。" });
+    if (key.Length > 120) return Results.BadRequest(new { error = "deviceKey 长度不能超过 120 个字符。" });
+    var deleted = await annotationStore.DeleteDeviceAnnotationAsync(key, token);
+    return Results.Ok(new { deleted, deviceKey = key });
+});
+// 凭证与授权 API：统一管理受限资源凭据（首个使用者：华为路由器接入）。
+// 当前控制台无登录体系：所有凭证 API 沿用 loopback-only 限制，后续接入「平台与账号」权限。
+// 响应只返回脱敏元数据与绑定引用，永不返回 secret/password/cookie/proof。
+app.MapGet("/api/console/credentials", async (HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    try { return Results.Ok(await credentials.ListAsync(token)); }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapPost("/api/console/credentials", async (HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    var (request, parseError) = await ReadConsoleJsonAsync<CredentialCreateRequest>(http, token);
+    if (parseError is not null) return parseError;
+    try
+    {
+        var item = await credentials.CreateAsync(request!, token);
+        return Results.Ok(new { item, message = "凭证已创建（密钥已写入系统钥匙串）" });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapPut("/api/console/credentials/{id}", async (string id, HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    var (request, parseError) = await ReadConsoleJsonAsync<CredentialUpdateRequest>(http, token);
+    if (parseError is not null) return parseError;
+    try
+    {
+        var item = await credentials.UpdateAsync(id, request!, token);
+        return Results.Ok(new { item, message = "凭证已更新" });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapDelete("/api/console/credentials/{id}", async (string id, HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    try
+    {
+        await credentials.DeleteAsync(id, token);
+        return Results.Ok(new { deleted = true, id });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapPost("/api/console/credentials/{id}/test", async (string id, HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    try
+    {
+        var result = await credentials.TestAsync(id, token);
+        return Results.Ok(new { ok = result.Ok, status = result.Status, message = result.Message, item = result.Item });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapPost("/api/console/credentials/{id}/bindings", async (string id, HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    var (request, parseError) = await ReadConsoleJsonAsync<CredentialBindingRequest>(http, token);
+    if (parseError is not null) return parseError;
+    try
+    {
+        var binding = await credentials.BindAssetAsync(id, request!, token);
+        return Results.Ok(new { binding, message = "资产绑定已保存" });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapDelete("/api/console/credentials/{id}/bindings/{assetKey}", async (string id, string assetKey, string? capability, HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    try
+    {
+        var removed = await credentials.UnbindAsync(id, assetKey, capability, token);
+        return Results.Ok(new { removed, id, assetKey });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
+app.MapGet("/api/console/authorization/status", async (string? assetKey, HttpContext http, CredentialService credentials, CancellationToken token) =>
+{
+    if (!LocalConsoleAllowed(http)) return Results.Json(new { error = "仅允许本机 loopback 访问。" }, statusCode: StatusCodes.Status403Forbidden);
+    try
+    {
+        var list = await credentials.ListAsync(token);
+        var key = (assetKey ?? string.Empty).Trim();
+        if (key.Length > 0)
+        {
+            var bindings = list.Bindings.Where(b => string.Equals(b.AssetKey, key, StringComparison.OrdinalIgnoreCase)).ToList();
+            var items = list.Items.Where(i => bindings.Any(b => string.Equals(b.CredentialId, i.Id, StringComparison.OrdinalIgnoreCase))).ToList();
+            return Results.Ok(new { assetKey = key, bound = bindings.Count > 0, bindings, items });
+        }
+        return Results.Ok(new { bindings = list.Bindings, items = list.Items });
+    }
+    catch (Exception ex) { return CredentialError(ex, app.Logger); }
+});
 app.MapGet("/api/config/version", async (IConfigurationStore db, CancellationToken token) => Results.Ok(new { version = await db.GetConfigVersionAsync(token) }));
 
 app.MapGet("/api/simulators/modbus-tcp", () =>
@@ -761,6 +934,28 @@ static async Task<ProtocolMethodConfigPointBindingResult> BindProtocolMethodConf
     }
 
     return new ProtocolMethodConfigPointBindingResult(config, device, point, deviceCreated, pointCreated);
+}
+static async Task<(T? Value, IResult? Error)> ReadConsoleJsonAsync<T>(HttpContext http, CancellationToken token) where T : class
+{
+    try
+    {
+        var value = await JsonSerializer.DeserializeAsync<T>(http.Request.Body, new JsonSerializerOptions(JsonSerializerDefaults.Web), token);
+        if (value is null) return (null, Results.BadRequest(new { error = "请求体不能为空。" }));
+        return (value, null);
+    }
+    catch (JsonException)
+    {
+        return (null, Results.BadRequest(new { error = "请求体不是有效的 JSON。" }));
+    }
+}
+static IResult CredentialError(Exception ex, ILogger logger)
+{
+    if (ex is ArgumentException || ex is InvalidOperationException) return Results.BadRequest(new { error = ex.Message });
+    if (ex is KeyNotFoundException) return Results.NotFound(new { error = ex.Message });
+    if (ex is SecretStoreException) return Results.Json(new { error = ex.Message }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    if (ex is OperationCanceledException) return Results.StatusCode(StatusCodes.Status408RequestTimeout);
+    logger.LogWarning("凭证接口异常：{Type}", ex.GetType().Name);
+    return Results.Json(new { error = "凭证操作失败，请稍后重试。" }, statusCode: StatusCodes.Status500InternalServerError);
 }
 static string NormalizeCode(string? value, string fallback)
 {
